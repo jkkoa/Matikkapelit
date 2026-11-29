@@ -4,18 +4,16 @@
  */
 window.MATIKKA_GAMES = [
   {
-    id: 'pikaluku',
-    title: 'Pikaluku',
-    desc: 'Tunnista määrä silmäyksellä',
-    href: './games/pikaluku/',
-    art: './img/pikaluku-tile.webp',
+    id: 'subitisaatio',
+    title: 'Subitisaatio',
+    href: './games/subitisaatio/',
+    art: './img/subitisaatio-tile.webp',
     ready: true
   }
   /* Planned next games:
   {
     id: 'maaravertailu',
     title: 'Määrävertailu',
-    desc: 'Kummassa on enemmän?',
     href: './games/maaravertailu/',
     art: './img/maaravertailu-tile.webp',
     ready: true
@@ -23,7 +21,6 @@ window.MATIKKA_GAMES = [
   {
     id: 'lukusuora',
     title: 'Lukusuora',
-    desc: 'Etsi luvun paikka suoralta',
     href: './games/lukusuora/',
     art: './img/lukusuora-tile.webp',
     ready: true
@@ -31,7 +28,6 @@ window.MATIKKA_GAMES = [
   {
     id: 'laskumato',
     title: 'Laskumato',
-    desc: 'Yhdistä luvut tavoitesummaksi',
     href: './games/laskumato/',
     art: './img/laskumato-tile.webp',
     ready: true

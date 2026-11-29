@@ -1,10 +1,10 @@
 # Matikkapelit
 
-Esikoulun matematiikkapelejä iPadeille ja kosketustauluille. Staattinen offline-kelpoinen PWA ilman kirjautumisia, nimiä tai analytiikkaa.
+Esikoulun matematiikkapelejä iPadeille ja kosketustauluille. Staattinen, äänetön ja offline-kelpoinen PWA ilman kirjautumisia, nimiä tai analytiikkaa.
 
 ## Pelit
 
-- **Pikaluku** (`games/pikaluku/`) — Pikalukulautaset / subitisointi (`1–5`, `1–10`, `5–10`). Esitysmuodot: ryhmitellyt pisteet, pikalukulautaset, kymppiruudukko, sormet ja nopat. Sisältää iPad-pelaajatilan ja kosketustaulun `Taulu`-tilan.
+- **Subitisaatio** (`games/subitisaatio/`) — Määrän tunnistaminen silmäyksellä (`1–5`, `1–10`, `5–10`). Valittavat esitystavat: pisteet, lautaset, kymppiruudukko, sormet ja nopat. Sisältää `iPad`- ja `Taulu`-tilat.
 
 ## Suunnitellut lisäykset
 

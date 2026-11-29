@@ -1,12 +1,14 @@
-/* Pikaluku (Flash Subitizer) — Game Engine */
+/* Subitisaatio — Game Engine (Audio-Free, Fast Persistent Setup DOM) */
 (() => {
-  const { MatikkaAudio, MatikkaUI, MatikkaScheduler, MatikkaQuantities } = window;
+  const { MatikkaUI, MatikkaScheduler, MatikkaQuantities } = window;
 
   MatikkaUI.registerSW('../../sw.js');
 
   /* ========================================================================
      CONFIG OPTIONS
      ======================================================================== */
+  const ROUND_LENGTH = 10;
+
   const RANGES = [
     { id: '1-5', label: '1–5', min: 1, max: 5 },
     { id: '1-10', label: '1–10', min: 1, max: 10 },
@@ -14,32 +16,29 @@
   ];
 
   const FORMATS = [
-    { id: 'mixed', label: 'Sekaisin' },
-    { id: 'dots-prog', label: 'Pisteet' },
+    { id: 'subgroups', label: 'Pisteet' },
+    { id: 'dots', label: 'Lautaset' },
     { id: 'tenframe', label: 'Kymppiruudukko' },
     { id: 'fingers', label: 'Sormet' },
     { id: 'dice', label: 'Nopat' }
   ];
 
   const SPEEDS = [
-    { id: 'slow', label: '2,0 s', ms: 2000 },
+    { id: 'slow', label: '2 s', ms: 2000 },
     { id: 'normal', label: '1,5 s', ms: 1500 },
-    { id: 'fast', label: '1,0 s', ms: 1000 }
+    { id: 'fast', label: '1 s', ms: 1000 }
   ];
 
   const MODES = [
-    { id: 'player', label: 'Pelaaja' },
+    { id: 'player', label: 'iPad' },
     { id: 'teacher', label: 'Taulu' }
   ];
 
-  const LENGTHS = [8, 10, 12];
-
   const config = {
     rangeId: '1-10',
-    formatId: 'mixed',
+    formats: new Set(FORMATS.map(f => f.id)),
     speedId: 'normal',
-    modeId: 'player',
-    roundLength: 10
+    modeId: 'player'
   };
 
   /* ========================================================================
@@ -49,17 +48,14 @@
     setupScreen: document.getElementById('setup-screen'),
     gameScreen: document.getElementById('game-screen'),
     setupHome: document.getElementById('btn-setup-home'),
-    setupMute: document.getElementById('btn-setup-mute'),
     setupRange: document.getElementById('setup-range'),
     setupFormat: document.getElementById('setup-format'),
     setupSpeed: document.getElementById('setup-speed'),
     setupMode: document.getElementById('setup-mode'),
-    setupLength: document.getElementById('setup-length'),
     btnStart: document.getElementById('btn-start'),
 
     progressDots: document.getElementById('progress-dots'),
     btnPeek: document.getElementById('btn-peek'),
-    btnMute: document.getElementById('btn-mute'),
     btnExit: document.getElementById('btn-exit'),
 
     stageCard: document.getElementById('stage-card'),
@@ -81,66 +77,116 @@
     btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
-    exitStep1: document.getElementById('exit-step-1'),
-    exitStep2: document.getElementById('exit-step-2'),
     btnModalCancel: document.getElementById('btn-modal-cancel'),
-    btnModalStep2: document.getElementById('btn-modal-step2'),
-    btnModalBack: document.getElementById('btn-modal-back'),
     btnModalConfirm: document.getElementById('btn-modal-confirm'),
 
     endScreen: document.getElementById('end-screen'),
-    endLine: document.getElementById('end-line'),
+    btnEndSetup: document.getElementById('btn-end-setup'),
     btnEndAgain: document.getElementById('btn-end-again')
   };
 
   /* ========================================================================
-     SHARED SHELL WIRING
+     STATIC ICONS & EXIT MODAL
      ======================================================================== */
   el.setupHome.innerHTML = MatikkaUI.ICON_HOME;
-  const syncSetupMute = MatikkaUI.wireMuteButton(el.setupMute);
-  const syncGameMute = MatikkaUI.wireMuteButton(el.btnMute);
+  el.btnPeek.innerHTML = MatikkaUI.ICON_EYE;
+  el.btnCurtainLook.innerHTML = MatikkaUI.ICON_EYE;
+  el.btnNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
+  el.btnGmPeek.innerHTML = MatikkaUI.ICON_EYE;
+  el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
 
   MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,
     modal: el.exitModal,
-    step1: el.exitStep1,
-    step2: el.exitStep2,
     cancelBtn: el.btnModalCancel,
-    toStep2Btn: el.btnModalStep2,
-    backBtn: el.btnModalBack,
-    confirmRestartBtn: el.btnModalConfirm,
-    onRestart: returnToSetup
+    confirmBtn: el.btnModalConfirm,
+    onConfirm: returnToSetup
   });
 
   /* ========================================================================
-     SETUP SCREEN RENDERING
+     SETUP SCREEN — BUILT ONCE, TOGGLED IN PLACE (ZERO DOM REBUILD)
      ======================================================================== */
-  function renderSegGroup(container, options, currentVal, onPick) {
-    container.innerHTML = options.map(opt => {
-      const val = typeof opt === 'object' ? opt.id : opt;
-      const label = typeof opt === 'object' ? opt.label : String(opt);
-      const active = val === currentVal ? ' active' : '';
-      return `<button type="button" class="seg-btn${active}" data-val="${val}">${label}</button>`;
-    }).join('');
+  const setupButtons = {
+    range: [],
+    format: [],
+    speed: [],
+    mode: []
+  };
 
-    container.querySelectorAll('.seg-btn').forEach(btn => {
+  function buildSingleSelect(container, options, onPick) {
+    const btns = [];
+    const frag = document.createDocumentFragment();
+    for (const opt of options) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.dataset.val = opt.id;
+      btn.textContent = opt.label;
       btn.addEventListener('click', () => {
-        MatikkaAudio.unlock();
-        MatikkaAudio.playTap();
-        const raw = btn.dataset.val;
-        const parsed = typeof currentVal === 'number' ? Number(raw) : raw;
-        onPick(parsed);
-        renderSetup();
+        onPick(opt.id);
+        syncSetupState();
       });
-    });
+      btns.push(btn);
+      frag.appendChild(btn);
+    }
+    container.appendChild(frag);
+    return btns;
   }
 
-  function renderSetup() {
-    renderSegGroup(el.setupRange, RANGES, config.rangeId, v => { config.rangeId = v; });
-    renderSegGroup(el.setupFormat, FORMATS, config.formatId, v => { config.formatId = v; });
-    renderSegGroup(el.setupSpeed, SPEEDS, config.speedId, v => { config.speedId = v; });
-    renderSegGroup(el.setupMode, MODES, config.modeId, v => { config.modeId = v; });
-    renderSegGroup(el.setupLength, LENGTHS, config.roundLength, v => { config.roundLength = v; });
+  function buildMultiSelect(container, options, setRef) {
+    const btns = [];
+    const frag = document.createDocumentFragment();
+    for (const opt of options) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.dataset.val = opt.id;
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => {
+        if (setRef.has(opt.id)) {
+          setRef.delete(opt.id);
+        } else {
+          setRef.add(opt.id);
+        }
+        syncSetupState();
+      });
+      btns.push(btn);
+      frag.appendChild(btn);
+    }
+    container.appendChild(frag);
+    return btns;
+  }
+
+  function syncSetupState() {
+    for (const b of setupButtons.range) {
+      const on = b.dataset.val === config.rangeId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    for (const b of setupButtons.format) {
+      const on = config.formats.has(b.dataset.val);
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    for (const b of setupButtons.speed) {
+      const on = b.dataset.val === config.speedId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    for (const b of setupButtons.mode) {
+      const on = b.dataset.val === config.modeId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    el.btnStart.disabled = config.formats.size === 0;
+  }
+
+  function initSetup() {
+    setupButtons.range = buildSingleSelect(el.setupRange, RANGES, v => { config.rangeId = v; });
+    setupButtons.format = buildMultiSelect(el.setupFormat, FORMATS, config.formats);
+    setupButtons.speed = buildSingleSelect(el.setupSpeed, SPEEDS, v => { config.speedId = v; });
+    setupButtons.mode = buildSingleSelect(el.setupMode, MODES, v => { config.modeId = v; });
+    syncSetupState();
   }
 
   /* ========================================================================
@@ -152,8 +198,9 @@
   let currentFormat = 'subgroups';
   let hadMissThisTurn = false;
   let usedPeekThisTurn = false;
-  let cleanStreak = 0;
   let flashTimer = null;
+  let flashRaf1 = null;
+  let flashRaf2 = null;
   let canAdvance = false;
 
   function getRange() {
@@ -164,10 +211,18 @@
     return (SPEEDS.find(s => s.id === config.speedId) || SPEEDS[1]).ms;
   }
 
-  function clearFlashTimer() {
+  function clearFlashTimers() {
     if (flashTimer) {
       clearTimeout(flashTimer);
       flashTimer = null;
+    }
+    if (flashRaf1) {
+      cancelAnimationFrame(flashRaf1);
+      flashRaf1 = null;
+    }
+    if (flashRaf2) {
+      cancelAnimationFrame(flashRaf2);
+      flashRaf2 = null;
     }
     el.flashBar.classList.remove('active');
     el.flashBarFill.style.transition = 'none';
@@ -175,41 +230,33 @@
   }
 
   function chooseFormatForTurn() {
-    if (config.formatId === 'tenframe') return 'tenframe';
-    if (config.formatId === 'fingers') return 'fingers';
-    if (config.formatId === 'dice') return 'dice';
-    if (config.formatId === 'dots-prog') {
-      if (cleanStreak >= 4 && Math.random() < 0.55) {
-        return 'dots';
-      }
-      return 'subgroups';
-    }
-    const pool = cleanStreak >= 4
-      ? ['subgroups', 'tenframe', 'dots', 'fingers', 'dice']
-      : ['subgroups', 'tenframe', 'fingers', 'dice'];
-    return pool[Math.floor(Math.random() * pool.length)];
+    const active = Array.from(config.formats);
+    if (active.length === 0) return 'subgroups';
+    return active[Math.floor(Math.random() * active.length)];
   }
 
   function buildKeypad() {
     const range = getRange();
     const isSmall = range.max <= 5;
-    const minBtn = 1;
     const maxBtn = isSmall ? 5 : 10;
 
     el.answerDock.classList.toggle('compact', isSmall || config.modeId === 'teacher');
 
-    let html = '';
-    for (let n = minBtn; n <= maxBtn; n++) {
-      html += `<button type="button" class="num-btn" data-num="${n}" disabled>${n}</button>`;
-    }
-    el.keypad.innerHTML = html;
-
-    el.keypad.querySelectorAll('.num-btn').forEach(btn => {
+    const frag = document.createDocumentFragment();
+    for (let n = 1; n <= maxBtn; n++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'num-btn';
+      btn.dataset.num = String(n);
+      btn.textContent = String(n);
+      btn.disabled = true;
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
-        handleAnswerTap(Number(btn.dataset.num), btn);
+        handleAnswerTap(n, btn);
       });
-    });
+      frag.appendChild(btn);
+    }
+    el.keypad.replaceChildren(frag);
   }
 
   function setKeypadEnabled(enabled) {
@@ -224,24 +271,33 @@
 
   function resetKeypadVisuals() {
     el.keypad.querySelectorAll('.num-btn').forEach(btn => {
-      btn.classList.remove('wrong', 'correct');
+      btn.classList.remove('wrong');
       btn.disabled = true;
     });
   }
 
   function renderProgress() {
     const { completed, total } = session.progress();
-    let html = '';
-    for (let i = 0; i < total; i++) {
-      const cls = i < completed ? ' done' : (i === completed ? ' current' : '');
-      html += `<span class="prog-dot${cls}"></span>`;
+    const dots = el.progressDots.children;
+    if (dots.length !== total) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < total; i++) {
+        const span = document.createElement('span');
+        span.className = 'prog-dot';
+        frag.appendChild(span);
+      }
+      el.progressDots.replaceChildren(frag);
     }
-    el.progressDots.innerHTML = html;
+    for (let i = 0; i < total; i++) {
+      const dot = el.progressDots.children[i];
+      dot.classList.toggle('done', i < completed);
+      dot.classList.toggle('current', i === completed);
+    }
   }
 
   function startRound() {
-    MatikkaAudio.unlock();
-    clearFlashTimer();
+    if (config.formats.size === 0) return;
+    clearFlashTimers();
 
     const range = getRange();
     const pool = [];
@@ -249,18 +305,15 @@
 
     session = MatikkaScheduler.createSession({
       pool,
-      roundLength: config.roundLength,
+      roundLength: ROUND_LENGTH,
       maxExtraTurns: config.modeId === 'teacher' ? 0 : 4,
       maxRequeuesPerKey: 2
     });
-    cleanStreak = 0;
 
     el.endScreen.classList.add('hidden');
     el.setupScreen.classList.add('hidden');
     el.gameScreen.classList.remove('hidden');
     el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
-
-    if (syncGameMute) syncGameMute();
 
     buildKeypad();
     if (config.modeId === 'teacher') {
@@ -279,17 +332,16 @@
   }
 
   function returnToSetup() {
-    clearFlashTimer();
+    clearFlashTimers();
     phase = 'idle';
     canAdvance = false;
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
     el.setupScreen.classList.remove('hidden');
-    if (syncSetupMute) syncSetupMute();
   }
 
   function prepareTurn() {
-    clearFlashTimer();
+    clearFlashTimers();
     const item = session.current();
     if (!item) {
       finishRound();
@@ -305,14 +357,12 @@
 
     renderProgress();
 
-    // Generate fresh visual layout underneath closed curtain
     el.stimulusLayer.innerHTML = MatikkaQuantities.render(currentValue, currentFormat);
 
-    el.stageCard.classList.remove('state-correct', 'state-retry', 'clickable');
+    el.stageCard.classList.remove('state-correct', 'state-retry');
     el.revealBadge.classList.add('hidden');
     el.revealBadge.classList.remove('teacher');
 
-    // Close curtain and show Katso button
     el.curtain.classList.remove('open');
     el.btnCurtainLook.classList.remove('hidden');
     el.curtainQuestion.classList.add('hidden');
@@ -333,7 +383,7 @@
 
   function runFlash(isPeek = false) {
     if (phase !== 'ready' && phase !== 'answering') return;
-    clearFlashTimer();
+    clearFlashTimers();
 
     if (isPeek) {
       usedPeekThisTurn = true;
@@ -342,7 +392,6 @@
     phase = 'flashing';
     const duration = getFlashMs();
 
-    MatikkaAudio.playFlash();
     el.btnCurtainLook.classList.add('hidden');
     el.curtainQuestion.classList.add('hidden');
     el.btnPeek.disabled = true;
@@ -353,21 +402,25 @@
       el.btnGmReveal.disabled = true;
     }
 
-    // Lift curtain
     el.curtain.classList.add('open');
 
-    // Subtle hairline bar sweep
+    // Start flash-bar sweep cleanly without synchronous layout reflow
     el.flashBar.classList.add('active');
     el.flashBarFill.style.transition = 'none';
     el.flashBarFill.style.transform = 'scaleX(1)';
-    void el.flashBarFill.offsetWidth;
-    el.flashBarFill.style.transition = `transform ${duration}ms linear`;
-    el.flashBarFill.style.transform = 'scaleX(0)';
+    flashRaf1 = requestAnimationFrame(() => {
+      flashRaf1 = null;
+      flashRaf2 = requestAnimationFrame(() => {
+        flashRaf2 = null;
+        if (phase !== 'flashing') return;
+        el.flashBarFill.style.transition = `transform ${duration}ms linear`;
+        el.flashBarFill.style.transform = 'scaleX(0)';
+      });
+    });
 
     flashTimer = setTimeout(() => {
       flashTimer = null;
       el.flashBar.classList.remove('active');
-      // Drop curtain
       el.curtain.classList.remove('open');
       el.curtainQuestion.classList.remove('hidden');
 
@@ -397,22 +450,12 @@
     if (val === currentValue) {
       phase = 'verified';
 
-      const clean = !hadMissThisTurn && !usedPeekThisTurn;
-      if (clean) {
-        cleanStreak += 1;
-      } else {
-        cleanStreak = 0;
-      }
-
       session.record({ correct: !hadMissThisTurn, assisted: usedPeekThisTurn });
       renderProgress();
-
-      MatikkaAudio.playCorrect(cleanStreak);
 
       setKeypadEnabled(false);
       el.btnPeek.disabled = true;
 
-      // Lift curtain immediately to verify visually
       el.curtain.classList.add('open');
       el.stageCard.classList.remove('state-retry');
       el.stageCard.classList.add('state-correct');
@@ -420,17 +463,13 @@
       el.revealBadge.textContent = String(currentValue);
       el.revealBadge.classList.remove('hidden');
 
-      // Swap immediately to Seuraava (no delayed timer race) and arm on next frame
       el.keypad.classList.add('hidden');
       el.nextBar.classList.remove('hidden');
       enableAdvanceNextFrame();
     } else {
-      // Gentle correction: lift curtain immediately so child can inspect and tap the right number
       hadMissThisTurn = true;
-      cleanStreak = 0;
       phase = 'retry';
 
-      MatikkaAudio.playMiss();
       btn.classList.add('wrong');
       btn.disabled = true;
       el.btnPeek.disabled = true;
@@ -446,7 +485,6 @@
 
     session.record({ correct: true, assisted: false });
     renderProgress();
-    MatikkaAudio.playCorrect(session.progress().completed);
 
     el.curtain.classList.add('open');
     el.stageCard.classList.add('state-correct');
@@ -464,7 +502,6 @@
   function nextTurn() {
     if (phase !== 'verified' || !canAdvance) return;
     canAdvance = false;
-    MatikkaAudio.playTap();
     if (session.isDone()) {
       finishRound();
     } else {
@@ -473,16 +510,9 @@
   }
 
   function finishRound() {
-    clearFlashTimer();
+    clearFlashTimers();
     phase = 'idle';
     canAdvance = false;
-    MatikkaAudio.playWin();
-    const lines = [
-      'Hienosti nähty!',
-      'Tarkka silmä!',
-      'Kierros valmis!'
-    ];
-    el.endLine.textContent = lines[Math.floor(Math.random() * lines.length)];
     el.endScreen.classList.remove('hidden');
   }
 
@@ -496,7 +526,6 @@
     runFlash(false);
   });
 
-  // Tapping anywhere on the ready curtain also starts the flash cleanly
   el.curtain.addEventListener('click', () => {
     if (phase === 'ready') {
       runFlash(false);
@@ -514,8 +543,8 @@
   el.btnGmReveal.addEventListener('click', revealForTeacher);
   el.btnGmNext.addEventListener('click', nextTurn);
 
+  el.btnEndSetup.addEventListener('click', returnToSetup);
   el.btnEndAgain.addEventListener('click', startRound);
 
-  // Initial setup render
-  renderSetup();
+  initSetup();
 })();

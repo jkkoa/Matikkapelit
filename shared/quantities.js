@@ -1,6 +1,6 @@
-/* Matikkapelit — Reusable SVG Quantity Renderer
- * Shared by Pikaluku (Flash Subitizer) and future Määrävertailu.
- * Clean ThinkMath-style solid black dots/ten-frames and minimalist silhouette hands.
+/* Matikkapelit — Reusable Quantity Renderer
+ * Shared by Subitisaatio and future Määrävertailu.
+ * Clean ThinkMath-style solid black dots/ten-frames and approved closed-wrist WebP hands.
  */
 window.MatikkaQuantities = (() => {
   const INK = '#262A2F';
@@ -17,6 +17,7 @@ window.MatikkaQuantities = (() => {
   if (typeof Image !== 'undefined') {
     for (let i = 1; i <= 5; i++) {
       const preload = new Image();
+      preload.decoding = 'async';
       preload.src = `${HANDS_BASE}hand-${i}.webp`;
     }
   }
@@ -29,7 +30,7 @@ window.MatikkaQuantities = (() => {
     return min + Math.random() * (max - min);
   }
 
-  /* Solid ThinkMath-style black dot */
+  /* Crisp ThinkMath solid black dot */
   function svgDot(cx, cy, r) {
     return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${INK}" />`;
   }
@@ -37,10 +38,10 @@ window.MatikkaQuantities = (() => {
   /* Canonical mini-constellations normalized around (0, 0) within [-1, 1] */
   const MINI_PATTERNS = {
     1: [[0, 0]],
-    2: [[-0.68, 0], [0.68, 0]],
+    2: [[-0.65, 0], [0.65, 0]],
     3: [[0, -0.62], [-0.68, 0.5], [0.68, 0.5]],
-    4: [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]],
-    5: [[-0.72, -0.68], [0.72, -0.68], [0, 0], [-0.72, 0.68], [0.72, 0.68]]
+    4: [[-0.62, -0.62], [0.62, -0.62], [-0.62, 0.62], [0.62, 0.62]],
+    5: [[-0.78, -0.74], [0.78, -0.74], [0, 0], [-0.78, 0.74], [0.78, 0.74]]
   };
 
   function placeCluster(count, cx, cy, scale, angleDeg, dotR) {
@@ -81,7 +82,7 @@ window.MatikkaQuantities = (() => {
 
     // Standard ThinkMath left-to-right top row (1-5), then bottom row (6-10)
     let dots = '';
-    const dotR = 25;
+    const dotR = 22;
     for (let i = 0; i < n; i++) {
       const r = Math.floor(i / 5);
       const c = i % 5;
@@ -106,7 +107,7 @@ window.MatikkaQuantities = (() => {
     `;
   }
 
-  /* 2. CONCEPTUAL SUBGROUP DOTS (ThinkMath solid black dots with clear spatial separation) */
+  /* 2. GROUPED DOTS (Pisteet — crisp spatial subgroups with generous breathing room) */
   const SUBGROUP_SPLITS = {
     1: [[1]],
     2: [[2]],
@@ -121,60 +122,48 @@ window.MatikkaQuantities = (() => {
   };
 
   function renderSubgroups(n) {
-    const W = 520;
+    const W = 540;
     const H = 320;
     const parts = pick(SUBGROUP_SPLITS[n] || [[Math.min(5, n)]]);
     const ordered = parts.length === 2 && Math.random() < 0.45 ? [parts[1], parts[0]] : parts;
-    const dotR = n <= 5 ? 25 : 22;
+    const dotR = ordered.length === 3 ? 14 : (n <= 5 ? 17 : 15.5);
 
     let inner = '';
     if (ordered.length === 1) {
-      inner = placeCluster(ordered[0], W / 2, H / 2, 74, rand(-20, 20), dotR);
+      inner = placeCluster(ordered[0], W / 2, H / 2, 80, rand(-18, 18), dotR);
     } else if (ordered.length === 2) {
-      const vertical = Math.random() < 0.25 && n <= 7;
+      const vertical = Math.random() < 0.22 && n <= 7;
       if (vertical) {
-        inner += placeCluster(ordered[0], W / 2 + rand(-10, 10), 92, 44, rand(-14, 14), dotR);
-        inner += placeCluster(ordered[1], W / 2 + rand(-10, 10), 228, 44, rand(-14, 14), dotR);
+        inner += placeCluster(ordered[0], W / 2 + rand(-10, 10), 86, 48, rand(-12, 12), dotR);
+        inner += placeCluster(ordered[1], W / 2 + rand(-10, 10), 234, 48, rand(-12, 12), dotR);
       } else {
-        const s0 = ordered[0] >= 4 ? 54 : 48;
-        const s1 = ordered[1] >= 4 ? 54 : 48;
-        inner += placeCluster(ordered[0], 144 + rand(-8, 6), H / 2 + rand(-10, 10), s0, rand(-14, 14), dotR);
-        inner += placeCluster(ordered[1], 376 + rand(-6, 8), H / 2 + rand(-10, 10), s1, rand(-14, 14), dotR);
+        const s0 = ordered[0] >= 5 ? 64 : (ordered[0] >= 4 ? 58 : 52);
+        const s1 = ordered[1] >= 5 ? 64 : (ordered[1] >= 4 ? 58 : 52);
+        inner += placeCluster(ordered[0], 144 + rand(-6, 6), H / 2 + rand(-10, 10), s0, rand(-12, 12), dotR);
+        inner += placeCluster(ordered[1], 396 + rand(-6, 6), H / 2 + rand(-10, 10), s1, rand(-12, 12), dotR);
       }
     } else {
-      inner += placeCluster(ordered[0], 122, 160 + rand(-10, 10), 40, rand(-12, 12), 20);
-      inner += placeCluster(ordered[1], 260, 160 + rand(-10, 10), 40, rand(-12, 12), 20);
-      inner += placeCluster(ordered[2], 398, 160 + rand(-10, 10), 40, rand(-12, 12), 20);
+      inner += placeCluster(ordered[0], 118, 160 + rand(-10, 10), 46, rand(-10, 10), dotR);
+      inner += placeCluster(ordered[1], 270, 160 + rand(-10, 10), 46, rand(-10, 10), dotR);
+      inner += placeCluster(ordered[2], 422, 160 + rand(-10, 10), 46, rand(-10, 10), dotR);
     }
 
     return `
       <svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä">
-        <rect x="26" y="18" width="${W - 52}" height="${H - 36}" rx="32" fill="${CREAM_PLATE}" stroke="${PLATE_RIM}" stroke-width="3" />
+        <rect x="20" y="16" width="${W - 40}" height="${H - 32}" rx="32" fill="${CREAM_PLATE}" stroke="${PLATE_RIM}" stroke-width="3" />
         ${inner}
       </svg>
     `;
   }
 
-  /* 3. IRREGULAR BLACK DOT PLATE (Pikalukulautanen) */
-  function renderIrregularDots(n) {
-    if (n >= 6 && Math.random() < 0.5) {
-      return renderSubgroups(n);
-    }
-
-    const W = 520;
-    const H = 320;
-    const cx = W / 2;
-    const cy = H / 2;
-    const plateR = 142;
-    const dotR = n <= 5 ? 24 : 20;
-    const minDist = dotR * 2.85;
+  /* 3. ROUND DOT PLATE (Lautaset — always a round plate with clean well-spaced black dots) */
+  function samplePlatePoints(n, cx, cy, usableR, minDist) {
     const pts = [];
-
     for (let i = 0; i < n; i++) {
       let placed = false;
-      for (let attempt = 0; attempt < 180; attempt++) {
+      for (let attempt = 0; attempt < 220; attempt++) {
         const angle = Math.random() * Math.PI * 2;
-        const dist = Math.sqrt(Math.random()) * (plateR - dotR - 18);
+        const dist = Math.sqrt(Math.random()) * usableR;
         const x = cx + Math.cos(angle) * dist;
         const y = cy + Math.sin(angle) * dist;
         if (pts.every(p => Math.hypot(p.x - x, p.y - y) >= minDist)) {
@@ -183,12 +172,35 @@ window.MatikkaQuantities = (() => {
           break;
         }
       }
-      if (!placed) {
-        return renderSubgroups(n);
-      }
+      if (!placed) return null;
+    }
+    return pts;
+  }
+
+  function renderIrregularDots(n) {
+    const W = 520;
+    const H = 320;
+    const cx = W / 2;
+    const cy = H / 2;
+    const plateR = 146;
+    const dotR = n <= 5 ? 16.5 : 14.5;
+    const usableR = plateR - dotR - 20;
+
+    // Try wide spacing first, relax slightly only if needed for 9-10
+    let pts = samplePlatePoints(n, cx, cy, usableR, dotR * 3.6);
+    if (!pts) pts = samplePlatePoints(n, cx, cy, usableR, dotR * 3.1);
+
+    let dots = '';
+    if (pts) {
+      dots = pts.map(p => svgDot(p.x, p.y, dotR)).join('');
+    } else {
+      // Deterministic clean fallback inside the round plate (two spatial groups)
+      const leftN = Math.ceil(n / 2);
+      const rightN = n - leftN;
+      dots = placeCluster(leftN, cx - 54, cy, 42, rand(-15, 15), dotR)
+           + placeCluster(rightN, cx + 54, cy, 42, rand(-15, 15), dotR);
     }
 
-    const dots = pts.map(p => svgDot(p.x, p.y, dotR)).join('');
     return `
       <svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä lautasella">
         <circle cx="${cx}" cy="${cy}" r="${plateR}" fill="${CREAM_PLATE}" stroke="${INK}" stroke-width="4.5" />
@@ -258,15 +270,15 @@ window.MatikkaQuantities = (() => {
     if (clamped <= 5) {
       return `
         <div class="qty-hands single" role="img" aria-label="${clamped} sormea">
-          <img class="qty-hand" src="${HANDS_BASE}hand-${clamped}.webp" alt="" draggable="false" />
+          <img class="qty-hand" src="${HANDS_BASE}hand-${clamped}.webp" alt="" decoding="async" draggable="false" />
         </div>
       `;
     }
     const rightCount = clamped - 5;
     return `
       <div class="qty-hands pair" role="img" aria-label="${clamped} sormea">
-        <img class="qty-hand mirror" src="${HANDS_BASE}hand-5.webp" alt="" draggable="false" />
-        <img class="qty-hand" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" draggable="false" />
+        <img class="qty-hand mirror" src="${HANDS_BASE}hand-5.webp" alt="" decoding="async" draggable="false" />
+        <img class="qty-hand" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="async" draggable="false" />
       </div>
     `;
   }

@@ -1,6 +1,6 @@
-/* Pikaluku (Flash Subitizer) — iPad Landscape First + Clevertouch Taulu */
+/* Subitisaatio — iPad Landscape First + Clevertouch Taulu */
 
-.pikaluku-screen {
+.subit-screen {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -37,7 +37,7 @@
   border-radius: 50%;
   border: 2px solid var(--border-strong);
   background: var(--surface);
-  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
 .prog-dot.done {
@@ -58,40 +58,8 @@
   flex-shrink: 0;
 }
 
-.btn-peek {
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 13px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  transition: transform 90ms ease, background-color 110ms ease, opacity 120ms ease;
-}
-
-.btn-peek svg {
-  width: 21px;
-  height: 21px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.btn-peek:active:not(:disabled) {
-  transform: scale(0.95);
-  background: var(--bg-panel);
-}
-
-.btn-peek:disabled {
-  opacity: 0.4;
+.btn-peek-icon:disabled {
+  opacity: 0.35;
   cursor: default;
 }
 
@@ -118,7 +86,7 @@
   align-items: center;
   justify-content: center;
   padding: clamp(14px, 2.2vh, 26px);
-  transition: border-color 180ms ease;
+  transition: border-color 160ms ease;
 }
 
 .stage-card.state-correct {
@@ -127,10 +95,6 @@
 
 .stage-card.state-retry {
   border-color: var(--ochre);
-}
-
-.stage-card.clickable {
-  cursor: pointer;
 }
 
 .stimulus-layer {
@@ -168,7 +132,7 @@
   justify-content: center;
   line-height: 1;
   box-shadow: 0 6px 16px rgba(42, 38, 32, 0.08);
-  animation: badgePop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: badgePop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .reveal-badge.teacher {
@@ -210,9 +174,10 @@
   background: var(--accent);
   transform-origin: left center;
   transform: scaleX(0);
+  will-change: transform;
 }
 
-/* CURTAIN OVERLAY (Warm tactile tabletop cloth) */
+/* CURTAIN OVERLAY (GPU-composited tabletop cloth) */
 .curtain {
   position: absolute;
   inset: 0;
@@ -221,13 +186,14 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  transform: translateY(0%);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 10;
 }
 
 .curtain.open {
-  transform: translateY(-103%);
+  transform: translate3d(0, -103%, 0);
   pointer-events: none;
 }
 
@@ -242,37 +208,32 @@
 }
 
 .curtain-cta {
-  min-width: clamp(190px, 24vw, 250px);
-  min-height: clamp(76px, 11vh, 96px);
-  padding: 0 32px;
-  border-radius: 20px;
+  width: clamp(112px, 14vh, 138px);
+  height: clamp(112px, 14vh, 138px);
+  border-radius: 28px;
   border: 2.5px solid var(--bear-border);
   background: var(--surface);
   color: var(--ink);
-  font-family: inherit;
-  font-size: clamp(1.5rem, 2.8vw, 2rem);
-  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
   box-shadow: var(--shadow-card);
   transition: transform 90ms ease, background-color 110ms ease;
 }
 
 .curtain-cta svg {
-  width: clamp(30px, 3.6vw, 38px);
-  height: clamp(30px, 3.6vw, 38px);
-  stroke: var(--accent);
+  width: clamp(48px, 6.2vh, 62px);
+  height: clamp(48px, 6.2vh, 62px);
+  stroke: var(--ink);
   fill: none;
-  stroke-width: 2.4;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .curtain-cta:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
   background: var(--bg-board);
 }
 
@@ -340,14 +301,6 @@
   opacity: 0.55;
 }
 
-.num-btn.correct {
-  background: var(--sage);
-  border-color: var(--sage);
-  color: #FFFFFF;
-  opacity: 1;
-  transform: scale(1.03);
-}
-
 .dock-action-bar {
   display: flex;
   align-items: center;
@@ -357,38 +310,54 @@
 }
 
 .dock-action-bar button {
-  min-height: clamp(62px, 9.5vh, 78px);
+  min-height: clamp(64px, 9.6vh, 80px);
   font-size: clamp(1.25rem, 2.2vw, 1.55rem);
   padding: 0 36px;
   flex: 1 1 0;
-  max-width: 340px;
+  max-width: 280px;
 }
 
 .btn-next {
   background: var(--sage);
 }
 
+.btn-next svg,
+.btn-gm-icon svg {
+  width: 34px;
+  height: 34px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn-gm-icon {
+  max-width: 140px !important;
+  padding: 0 !important;
+}
+
 /* GAME MASTER (TAULU) MODE — LARGER STAGE FOR CLEVERTOUCH */
-.pikaluku-screen.mode-teacher .stage-card {
+.subit-screen.mode-teacher .stage-card {
   width: min(100%, 960px);
   max-height: none;
 }
 
-.pikaluku-screen.mode-teacher .qty-svg {
+.subit-screen.mode-teacher .qty-svg {
   max-width: 740px;
   max-height: 500px;
 }
 
-.pikaluku-screen.mode-teacher .answer-dock {
+.subit-screen.mode-teacher .answer-dock {
   width: min(100%, 960px);
 }
 
 @media (max-height: 680px) {
-  .pikaluku-screen {
+  .subit-screen {
     gap: 8px;
   }
   .answer-dock {
-    min-height: 122px;
+    --dock-h: 122px;
   }
   .num-btn {
     min-height: 54px;
