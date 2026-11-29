@@ -13,12 +13,17 @@ window.MatikkaQuantities = (() => {
     return src ? new URL('../img/hands/', src).href : '../../img/hands/';
   })();
 
-  // Preload all 5 hand assets so 1.0 s flashes never pop in late on iPad
+  // Preload & decode all 5 hand assets into memory so turns never pop in late on iPad
+  const PRELOADED_HANDS = [];
   if (typeof Image !== 'undefined') {
     for (let i = 1; i <= 5; i++) {
       const preload = new Image();
-      preload.decoding = 'async';
+      preload.decoding = 'sync';
       preload.src = `${HANDS_BASE}hand-${i}.webp`;
+      if (typeof preload.decode === 'function') {
+        preload.decode().catch(() => {});
+      }
+      PRELOADED_HANDS.push(preload);
     }
   }
 
@@ -270,15 +275,15 @@ window.MatikkaQuantities = (() => {
     if (clamped <= 5) {
       return `
         <div class="qty-hands single" role="img" aria-label="${clamped} sormea">
-          <img class="qty-hand" src="${HANDS_BASE}hand-${clamped}.webp" alt="" decoding="async" draggable="false" />
+          <img class="qty-hand" src="${HANDS_BASE}hand-${clamped}.webp" alt="" decoding="sync" draggable="false" />
         </div>
       `;
     }
     const rightCount = clamped - 5;
     return `
       <div class="qty-hands pair" role="img" aria-label="${clamped} sormea">
-        <img class="qty-hand mirror" src="${HANDS_BASE}hand-5.webp" alt="" decoding="async" draggable="false" />
-        <img class="qty-hand" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="async" draggable="false" />
+        <img class="qty-hand mirror" src="${HANDS_BASE}hand-5.webp" alt="" decoding="sync" draggable="false" />
+        <img class="qty-hand" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="sync" draggable="false" />
       </div>
     `;
   }

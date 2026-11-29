@@ -1,4 +1,4 @@
-/* Lukumäärien vertailu — Game Engine (Audio-Free, Fast Persistent Setup DOM) */
+/* Lukumäärien vertailu — Game Engine (Audio-Free, Zero Pop-In, Instant Pointerdown) */
 (() => {
   const { MatikkaUI, MatikkaScheduler, MatikkaQuantities } = window;
 
@@ -41,14 +41,21 @@
     { id: 'teacher', label: 'Taulu' }
   ];
 
-  // Preload crocodile WebP sprites so button/slot swaps are instant on iPad
-  const CROC_OPEN_SRC = '../../img/croc/croc-open.webp';
-  const CROC_EQUAL_SRC = '../../img/croc/croc-equal.webp';
+  // Retain & decode WebP assets into GPU memory during setup so gameplay has 0 pop-in
+  const PRELOADED_ASSETS = [];
   if (typeof Image !== 'undefined') {
-    for (const src of [CROC_OPEN_SRC, CROC_EQUAL_SRC]) {
+    for (const src of [
+      '../../img/croc/croc-open.webp',
+      '../../img/croc/croc-equal.webp',
+      '../../img/karhu-win.webp'
+    ]) {
       const img = new Image();
-      img.decoding = 'async';
+      img.decoding = 'sync';
       img.src = src;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+      PRELOADED_ASSETS.push(img);
     }
   }
 
@@ -60,6 +67,31 @@
     crocId: 'off',
     modeId: 'player'
   };
+
+  /* ========================================================================
+     FAST INSTANT TAP HELPER (pointerdown for 0ms iPad feel + keyboard support)
+     ======================================================================== */
+  function bindFastTap(node, handler) {
+    if (!node) return;
+    let lastTouchTime = 0;
+
+    node.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button > 0) return;
+      if (node.disabled) return;
+      lastTouchTime = performance.now();
+      e.preventDefault();
+      node.classList.add('pressed');
+      handler(e);
+      setTimeout(() => node.classList.remove('pressed'), 90);
+    });
+
+    // Fallback for keyboard Enter/Space activation or synthetic clicks
+    node.addEventListener('click', (e) => {
+      if (performance.now() - lastTouchTime < 450) return;
+      if (node.disabled) return;
+      handler(e);
+    });
+  }
 
   /* ========================================================================
      DOM ELEMENTS
@@ -87,12 +119,15 @@
     badgeRight: document.getElementById('badge-right'),
     alignLeft: document.getElementById('align-left'),
     alignRight: document.getElementById('align-right'),
+
     compareSlot: document.getElementById('compare-slot'),
+    slotPlaceholder: document.getElementById('slot-placeholder'),
+    slotStick: document.getElementById('slot-stick'),
+    slotCrocOpen: document.getElementById('slot-croc-open'),
+    slotCrocEqual: document.getElementById('slot-croc-equal'),
 
     symbolBar: document.getElementById('symbol-bar'),
     symbolBtns: Array.from(document.querySelectorAll('#symbol-bar .sym-btn')),
-    equalBar: document.getElementById('equal-bar'),
-    btnEqual: document.getElementById('btn-equal'),
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
     teacherBar: document.getElementById('teacher-bar'),
@@ -124,7 +159,7 @@
   });
 
   /* ========================================================================
-     SYMBOL & CROCODILE RENDERERS
+     SYMBOL & SCAFFOLD RENDERERS
      ======================================================================== */
   const STICK_SVG = {
     gt: `<svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true"><polyline points="24,20 76,50 24,80"></polyline></svg>`,
@@ -132,21 +167,7 @@
     lt: `<svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true"><polyline points="76,20 24,50 76,80"></polyline></svg>`
   };
 
-  function renderRelationVisual(rel, useCroc) {
-    if (!useCroc) {
-      return STICK_SVG[rel] || STICK_SVG.eq;
-    }
-    // croc-open.webp opens to the RIGHT (<); mirror horizontally for LEFT (>)
-    if (rel === 'gt') {
-      return `<img class="croc-img mirror" src="${CROC_OPEN_SRC}" alt="" decoding="async" draggable="false" />`;
-    }
-    if (rel === 'lt') {
-      return `<img class="croc-img" src="${CROC_OPEN_SRC}" alt="" decoding="async" draggable="false" />`;
-    }
-    return `<img class="croc-img" src="${CROC_EQUAL_SRC}" alt="" decoding="async" draggable="false" />`;
-  }
-
-  /* ThinkMath OT 7 1-to-1 aligned dot strip (left-aligned, grouped in fives) */
+  /* ThinkMath OT 7 1-to-1 aligned dot strip (> = < mode retry scaffold only) */
   function renderAlignStrip(n, maxRange) {
     const twoRows = maxRange > 10;
     const perRow = 10;
@@ -203,7 +224,7 @@
       btn.className = 'seg-btn';
       btn.dataset.val = opt.id;
       btn.textContent = opt.label;
-      btn.addEventListener('click', () => {
+      bindFastTap(btn, () => {
         onPick(opt.id);
         syncSetupState();
       });
@@ -223,9 +244,8 @@
       btn.className = 'seg-btn';
       btn.dataset.val = opt.id;
       btn.textContent = opt.label;
-      btn.addEventListener('click', () => {
-        if (btn.disabled) return;
-        if (getRange().numbersOnly) return;
+      bindFastTap(btn, () => {
+        if (btn.disabled || getRange().numbersOnly) return;
         if (setRef.has(opt.id)) {
           setRef.delete(opt.id);
         } else {
@@ -290,7 +310,7 @@
   }
 
   /* ========================================================================
-     BALANCED PAIR GENERATOR (ThinkMath: equal + close +/-1..2 + wider spread)
+     BALANCED PAIR GENERATOR (Equal pairs only in > = < mode)
      ======================================================================== */
   function shuffle(arr) {
     const out = arr.slice();
@@ -301,7 +321,7 @@
     return out;
   }
 
-  function buildPairPool(range) {
+  function buildPairPool(range, allowEqual) {
     const { min, max } = range;
     const span = max - min;
     const equals = [];
@@ -309,7 +329,7 @@
     const wide = [];
 
     for (let a = min; a <= max; a++) {
-      equals.push(`${a}-${a}`);
+      if (allowEqual) equals.push(`${a}-${a}`);
       for (let b = a + 1; b <= max; b++) {
         const diff = b - a;
         if (diff <= (span <= 5 ? 1 : 2)) {
@@ -328,13 +348,18 @@
       }
     };
 
-    // 2 equal (20%), 4 close (40%), 4 wider (40%)
-    addFrom(equals, 2);
-    addFrom(close, 4);
-    addFrom(wide, 4);
+    if (allowEqual) {
+      // > = < mode: 2 equal (20%), 4 close (40%), 4 wider (40%)
+      addFrom(equals, 2);
+      addFrom(close, 4);
+      addFrom(wide, 4);
+    } else {
+      // Enemmän / Vähemmän: strictly unequal pairs (5 close, 5 wider)
+      addFrom(close, 5);
+      addFrom(wide, 5);
+    }
 
-    // Fallback fill if range is very tight
-    const all = shuffle([...close, ...wide, ...equals]);
+    const all = shuffle([...close, ...wide, ...(allowEqual ? equals : [])]);
     for (const k of all) {
       if (picked.length >= ROUND_LENGTH) break;
       if (!picked.includes(k)) picked.push(k);
@@ -349,7 +374,6 @@
       return [f, f];
     }
     const left = active[Math.floor(Math.random() * active.length)];
-    // Encourage cross-format transfer (~68% mixed, ~32% same)
     if (Math.random() < 0.68) {
       const others = active.filter(f => f !== left);
       const right = others[Math.floor(Math.random() * others.length)];
@@ -367,7 +391,7 @@
   let rightVal = 1;
   let leftFmt = 'numeral';
   let rightFmt = 'numeral';
-  let correctRel = 'eq'; // 'gt' | 'eq' | 'lt'
+  let correctRel = 'gt'; // 'gt' | 'eq' | 'lt'
   let hadMissThisTurn = false;
   let canAdvance = false;
   let lastSideBias = null;
@@ -409,9 +433,11 @@
   function syncDockVisualsForRound() {
     const useCroc = config.crocId === 'on';
     for (const btn of el.symbolBtns) {
-      btn.innerHTML = renderRelationVisual(btn.dataset.rel, useCroc);
+      const stickEl = btn.querySelector('.sym-stick');
+      const crocEl = btn.querySelector('.sym-croc');
+      if (stickEl) stickEl.classList.toggle('hidden', useCroc);
+      if (crocEl) crocEl.classList.toggle('hidden', !useCroc);
     }
-    el.btnEqual.innerHTML = renderRelationVisual('eq', useCroc);
   }
 
   function startRound() {
@@ -419,7 +445,8 @@
     if (activeFormats.length === 0) return;
 
     const range = getRange();
-    const pool = buildPairPool(range);
+    const allowEqual = config.taskId === 'symbol';
+    const pool = buildPairPool(range, allowEqual);
 
     session = MatikkaScheduler.createSession({
       pool,
@@ -436,7 +463,6 @@
     el.gameScreen.classList.remove('hidden');
     el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
 
-    // Task pill only for Enemmän / Vähemmän (zero text in > = < mode)
     if (config.taskId === 'more') {
       el.taskPill.textContent = 'Enemmän';
       el.taskPill.classList.remove('hidden');
@@ -459,12 +485,49 @@
     el.setupScreen.classList.remove('hidden');
   }
 
+  function resetSlotVisuals() {
+    const isCardTapTask = config.taskId !== 'symbol';
+    el.compareSlot.classList.remove('filled', 'teacher', 'croc-filled');
+    el.compareSlot.classList.toggle('quiet', isCardTapTask);
+
+    el.slotPlaceholder.classList.toggle('hidden', isCardTapTask);
+    el.slotStick.classList.add('hidden');
+    el.slotCrocOpen.classList.add('hidden');
+    el.slotCrocEqual.classList.add('hidden');
+  }
+
+  function showSlotVisual(rel, useCroc, isTeacher) {
+    el.compareSlot.classList.remove('quiet');
+    el.compareSlot.classList.add('filled');
+    el.compareSlot.classList.toggle('teacher', isTeacher);
+    el.compareSlot.classList.toggle('croc-filled', useCroc);
+
+    el.slotPlaceholder.classList.add('hidden');
+    el.slotStick.classList.add('hidden');
+    el.slotCrocOpen.classList.add('hidden');
+    el.slotCrocEqual.classList.add('hidden');
+
+    if (!useCroc) {
+      el.slotStick.innerHTML = STICK_SVG[rel] || STICK_SVG.eq;
+      el.slotStick.classList.remove('hidden');
+      return;
+    }
+
+    if (rel === 'eq') {
+      el.slotCrocEqual.classList.remove('hidden');
+    } else {
+      // croc-open.webp opens RIGHT (<); mirror horizontally for LEFT (>)
+      el.slotCrocOpen.classList.toggle('mirror', rel === 'gt');
+      el.slotCrocOpen.classList.remove('hidden');
+    }
+  }
+
   function resetTurnUI() {
     const isPlayer = config.modeId === 'player';
     const isCardTap = isPlayer && config.taskId !== 'symbol';
 
-    el.cardLeft.classList.remove('state-correct', 'state-teacher-focus', 'state-retry', 'state-wrong');
-    el.cardRight.classList.remove('state-correct', 'state-teacher-focus', 'state-retry', 'state-wrong');
+    el.cardLeft.classList.remove('state-correct', 'state-teacher-focus', 'state-retry', 'state-wrong', 'pressed');
+    el.cardRight.classList.remove('state-correct', 'state-teacher-focus', 'state-retry', 'state-wrong', 'pressed');
     el.cardLeft.classList.toggle('tappable', isCardTap);
     el.cardRight.classList.toggle('tappable', isCardTap);
 
@@ -476,31 +539,26 @@
     el.alignLeft.classList.add('hidden');
     el.alignRight.classList.add('hidden');
 
-    el.compareSlot.classList.remove('filled', 'teacher', 'croc-filled');
-    el.compareSlot.innerHTML = '<span class="slot-placeholder" aria-hidden="true">?</span>';
+    resetSlotVisuals();
 
     for (const btn of el.symbolBtns) {
-      btn.classList.remove('wrong');
+      btn.classList.remove('wrong', 'pressed');
       btn.disabled = false;
     }
-    el.btnEqual.classList.remove('wrong');
-    el.btnEqual.disabled = false;
 
     el.nextBar.classList.add('hidden');
 
     if (!isPlayer) {
       el.symbolBar.classList.add('hidden');
-      el.equalBar.classList.add('hidden');
       el.teacherBar.classList.remove('hidden');
       el.btnGmReveal.classList.remove('hidden');
       el.btnGmNext.classList.add('hidden');
     } else if (config.taskId === 'symbol') {
       el.symbolBar.classList.remove('hidden');
-      el.equalBar.classList.add('hidden');
       el.teacherBar.classList.add('hidden');
     } else {
+      // Enemmän / Vähemmän: tap the card only, nothing in the dock until verified
       el.symbolBar.classList.add('hidden');
-      el.equalBar.classList.remove('hidden');
       el.teacherBar.classList.add('hidden');
     }
   }
@@ -568,7 +626,6 @@
     el.cardLeft.classList.remove('tappable', 'state-retry', 'state-wrong');
     el.cardRight.classList.remove('tappable', 'state-retry', 'state-wrong');
 
-    // Highlight target card(s)
     if (correctRel === 'eq') {
       el.cardLeft.classList.add(focusClass);
       el.cardRight.classList.add(focusClass);
@@ -579,13 +636,8 @@
       (targetIsLeft ? el.cardLeft : el.cardRight).classList.add(focusClass);
     }
 
-    // Center slot shows comparison symbol or crocodile
-    el.compareSlot.innerHTML = renderRelationVisual(correctRel, useCroc);
-    el.compareSlot.classList.add('filled');
-    if (isTeacher) el.compareSlot.classList.add('teacher');
-    if (useCroc) el.compareSlot.classList.add('croc-filled');
+    showSlotVisual(correctRel, useCroc, isTeacher);
 
-    // Show numeral reveal badges on non-numeral cards
     const leftTarget = correctRel === 'eq' || (config.taskId === 'less' ? leftVal < rightVal : leftVal > rightVal);
     const rightTarget = correctRel === 'eq' || (config.taskId === 'less' ? rightVal < leftVal : rightVal > leftVal);
 
@@ -609,12 +661,10 @@
     renderProgress();
 
     for (const btn of el.symbolBtns) btn.disabled = true;
-    el.btnEqual.disabled = true;
 
     revealComparison(false);
 
     el.symbolBar.classList.add('hidden');
-    el.equalBar.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
     enableAdvanceNextFrame();
   }
@@ -640,7 +690,10 @@
       el.cardRight.classList.add('state-retry');
     }
 
-    showAlignScaffold();
+    // Only show 1-to-1 dot scaffold in > = < mode (Enemmän/Vähemmän stays pure card tap)
+    if (config.taskId === 'symbol') {
+      showAlignScaffold();
+    }
   }
 
   function handleSymbolTap(rel, btn) {
@@ -667,17 +720,6 @@
       completeCorrectPlayerTurn();
     } else {
       handleMiss(cardEl);
-    }
-  }
-
-  function handleEqualTap() {
-    if (phase !== 'answering' && phase !== 'retry') return;
-    if (config.modeId !== 'player' || config.taskId === 'symbol') return;
-
-    if (correctRel === 'eq') {
-      completeCorrectPlayerTurn();
-    } else {
-      handleMiss(el.btnEqual);
     }
   }
 
@@ -711,30 +753,26 @@
   }
 
   /* ========================================================================
-     EVENT LISTENERS
+     EVENT LISTENERS (INSTANT POINTERDOWN)
      ======================================================================== */
-  el.btnStart.addEventListener('click', startRound);
+  bindFastTap(el.btnStart, startRound);
 
   for (const btn of el.symbolBtns) {
-    btn.addEventListener('click', () => {
+    bindFastTap(btn, () => {
       if (btn.disabled) return;
       handleSymbolTap(btn.dataset.rel, btn);
     });
   }
 
-  el.cardLeft.addEventListener('click', () => handleCardTap('left', el.cardLeft));
-  el.cardRight.addEventListener('click', () => handleCardTap('right', el.cardRight));
-  el.btnEqual.addEventListener('click', () => {
-    if (el.btnEqual.disabled) return;
-    handleEqualTap();
-  });
+  bindFastTap(el.cardLeft, () => handleCardTap('left', el.cardLeft));
+  bindFastTap(el.cardRight, () => handleCardTap('right', el.cardRight));
 
-  el.btnNext.addEventListener('click', nextTurn);
-  el.btnGmReveal.addEventListener('click', revealForTeacher);
-  el.btnGmNext.addEventListener('click', nextTurn);
+  bindFastTap(el.btnNext, nextTurn);
+  bindFastTap(el.btnGmReveal, revealForTeacher);
+  bindFastTap(el.btnGmNext, nextTurn);
 
-  el.btnEndSetup.addEventListener('click', returnToSetup);
-  el.btnEndAgain.addEventListener('click', startRound);
+  bindFastTap(el.btnEndSetup, returnToSetup);
+  bindFastTap(el.btnEndAgain, startRound);
 
   initSetup();
 })();
