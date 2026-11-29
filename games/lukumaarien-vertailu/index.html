@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF8F3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Lukumäärien vertailu" />
+  <title>Lukumäärien vertailu – Matikkapelit</title>
+  <link rel="manifest" href="../../manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="../../icons/icon-192.svg" />
+  <link rel="stylesheet" href="../../shared/style.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- SETUP SCREEN -->
+  <main id="setup-screen" class="screen setup-screen">
+    <div class="setup-shell">
+      <header class="setup-header">
+        <div class="setup-header-left">
+          <a id="btn-setup-home" class="icon-btn" href="../../index.html" aria-label="Päävalikko"></a>
+          <h1>Lukumäärien vertailu</h1>
+        </div>
+      </header>
+
+      <div class="setup-grid">
+        <section class="setup-col">
+          <div class="setup-group">
+            <span class="setup-label">Luvut</span>
+            <div id="setup-range" class="seg-row" role="group" aria-label="Luvut"></div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Kuvat</span>
+            <div id="setup-format" class="seg-row" role="group" aria-label="Kuvat"></div>
+          </div>
+        </section>
+
+        <section class="setup-col">
+          <div class="setup-group">
+            <span class="setup-label">Tapa</span>
+            <div id="setup-task" class="seg-row" role="group" aria-label="Tapa"></div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Krokotiili</span>
+            <div id="setup-croc" class="seg-row" role="group" aria-label="Krokotiili"></div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Tila</span>
+            <div id="setup-mode" class="seg-row" role="group" aria-label="Tila"></div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="setup-footer">
+        <button id="btn-start" type="button" class="btn-primary">Aloita</button>
+      </footer>
+    </div>
+  </main>
+
+  <!-- GAME SCREEN -->
+  <main id="game-screen" class="screen compare-screen hidden">
+    <header class="game-topbar">
+      <div id="progress-dots" class="progress-dots" aria-label="Edistyminen"></div>
+      <div id="task-pill" class="task-pill hidden" aria-live="polite"></div>
+      <div class="topbar-tools">
+        <button id="btn-exit" type="button" class="icon-btn" aria-label="Lopeta"></button>
+      </div>
+    </header>
+
+    <section class="stage-zone">
+      <div id="compare-stage" class="compare-stage">
+        <div id="card-left" class="compare-card" data-side="left">
+          <div id="stim-left" class="stimulus-layer"></div>
+          <div id="badge-left" class="reveal-badge hidden" aria-live="polite"></div>
+          <div id="align-left" class="align-strip hidden" aria-hidden="true"></div>
+        </div>
+
+        <div id="compare-slot" class="compare-slot" aria-live="polite">
+          <span class="slot-placeholder" aria-hidden="true">?</span>
+        </div>
+
+        <div id="card-right" class="compare-card" data-side="right">
+          <div id="stim-right" class="stimulus-layer"></div>
+          <div id="badge-right" class="reveal-badge hidden" aria-live="polite"></div>
+          <div id="align-right" class="align-strip hidden" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="answer-dock">
+      <!-- > = < MODE DOCK (iPad) -->
+      <div id="symbol-bar" class="symbol-bar" role="group" aria-label="Valitse merkki">
+        <button type="button" class="sym-btn" data-rel="gt" aria-label="Suurempi kuin"></button>
+        <button type="button" class="sym-btn" data-rel="eq" aria-label="Yhtä suuri kuin"></button>
+        <button type="button" class="sym-btn" data-rel="lt" aria-label="Pienempi kuin"></button>
+      </div>
+
+      <!-- ENEMMÄN / VÄHEMMÄN EQUAL BUTTON DOCK (iPad) -->
+      <div id="equal-bar" class="dock-action-bar hidden">
+        <button id="btn-equal" type="button" class="sym-btn sym-btn-equal" aria-label="Yhtä paljon"></button>
+      </div>
+
+      <!-- ICON-ONLY NEXT BAR (iPad) -->
+      <div id="next-bar" class="dock-action-bar hidden">
+        <button id="btn-next" type="button" class="btn-primary btn-next" aria-label="Seuraava"></button>
+      </div>
+
+      <!-- TAULU / GAME MASTER DOCK -->
+      <div id="teacher-bar" class="dock-action-bar hidden">
+        <button id="btn-gm-reveal" type="button" class="btn-primary">Näytä</button>
+        <button id="btn-gm-next" type="button" class="btn-primary btn-next hidden" aria-label="Seuraava"></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- SINGLE-STEP PROTECTED EXIT MODAL -->
+  <div id="exit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+    <div class="modal-card">
+      <h2 id="exit-title" class="modal-title">Lopetetaanko?</h2>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" type="button" class="btn-secondary">Jatka</button>
+        <button id="btn-modal-confirm" type="button" class="btn-danger">Lopeta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END OF ROUND SCREEN (NO PRAISE TEXT) -->
+  <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis">
+    <div class="end-card">
+      <div class="end-art">
+        <img src="../../img/karhu-win.webp" alt="" decoding="async" draggable="false" />
+      </div>
+      <div class="end-actions">
+        <button id="btn-end-setup" type="button" class="btn-secondary">Asetukset</button>
+        <button id="btn-end-again" type="button" class="btn-primary">Uudestaan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/scheduler.js"></script>
+  <script src="../../shared/quantities.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

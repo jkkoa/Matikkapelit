@@ -1,0 +1,465 @@
+/* Lukumäärien vertailu — iPad Landscape First + Clevertouch Taulu */
+
+.seg-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.compare-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: var(--bg-frame);
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  gap: clamp(10px, 1.6vh, 18px);
+}
+
+/* TOP BAR */
+.game-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  flex-shrink: 0;
+}
+
+.progress-dots {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(6px, 0.9vw, 10px);
+  padding: 6px 12px;
+  background: var(--bg-board);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+}
+
+.prog-dot {
+  width: clamp(14px, 1.5vw, 19px);
+  height: clamp(14px, 1.5vw, 19px);
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.prog-dot.done {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+
+.prog-dot.current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: scale(1.16);
+}
+
+.task-pill {
+  justify-self: center;
+  padding: 7px 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  color: var(--ink);
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.topbar-tools {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* CENTER STAGE (ALWAYS SIDE-BY-SIDE) */
+.stage-zone {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compare-stage {
+  width: min(100%, 980px);
+  height: 100%;
+  max-height: 470px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(78px, 10vw, 124px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 22px);
+}
+
+.compare-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: 26px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vh, 22px);
+  gap: 8px;
+  transition: transform 90ms ease, border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+.compare-card.tappable {
+  cursor: pointer;
+  border-color: var(--border-strong);
+}
+
+.compare-card.tappable:active {
+  transform: scale(0.98);
+  background: var(--bg-board);
+}
+
+.compare-card.state-correct {
+  border-color: var(--sage);
+  background: #F7FBF8;
+}
+
+.compare-card.state-teacher-focus {
+  border-color: var(--accent);
+  background: #F5F9FD;
+}
+
+.compare-card.state-retry {
+  border-color: var(--ochre);
+}
+
+.compare-card.state-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  opacity: 0.62;
+  cursor: default;
+}
+
+.stimulus-layer {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compare-card .qty-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 390px;
+  max-height: 310px;
+  display: block;
+}
+
+/* Scoped hand sizing for half-width side-by-side cards */
+.compare-card .qty-hands {
+  gap: clamp(6px, 1.2vw, 16px);
+}
+
+.compare-card .qty-hand {
+  height: 82%;
+  max-height: 230px;
+  max-width: 46%;
+}
+
+.compare-card .qty-hands.single .qty-hand {
+  height: 88%;
+  max-height: 260px;
+  max-width: 72%;
+}
+
+/* REVEAL NUMERAL BADGE */
+.reveal-badge {
+  position: absolute;
+  top: clamp(10px, 1.6vh, 16px);
+  right: clamp(10px, 1.6vw, 16px);
+  min-width: clamp(50px, 5.6vw, 68px);
+  height: clamp(50px, 5.6vw, 68px);
+  padding: 0 10px;
+  border-radius: 16px;
+  background: var(--sage-soft);
+  border: 2.5px solid var(--sage);
+  color: var(--sage);
+  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(42, 38, 32, 0.08);
+  animation: badgePop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-badge.neutral {
+  background: var(--bg-board);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.reveal-badge.teacher {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@keyframes badgePop {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* THINKMATH 1-TO-1 ALIGNED DOT SCAFFOLD (SHOWN ON MISS/RETRY ONLY) */
+.align-strip {
+  width: 100%;
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--bg-board);
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  animation: badgePop 180ms ease both;
+}
+
+.align-svg {
+  width: 100%;
+  height: auto;
+  max-height: 36px;
+  display: block;
+}
+
+.align-svg.two-row {
+  max-height: 52px;
+}
+
+/* CENTER COMPARISON SLOT */
+.compare-slot {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 124px;
+  border-radius: 24px;
+  border: 2.5px dashed var(--border-strong);
+  background: var(--bg-board);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.compare-slot.filled {
+  border-style: solid;
+  border-color: var(--sage);
+  background: var(--sage-soft);
+  color: var(--sage);
+  animation: badgePop 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.compare-slot.filled.teacher {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.compare-slot.filled.croc-filled {
+  background: var(--surface);
+}
+
+.slot-placeholder {
+  font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+  font-weight: 700;
+  color: var(--bear-border);
+  opacity: 0.34;
+  line-height: 1;
+}
+
+.rel-svg {
+  width: 72%;
+  height: 72%;
+  display: block;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.croc-img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.croc-img.mirror {
+  transform: scaleX(-1);
+}
+
+/* ANSWER DOCK — CONSTANT FIXED HEIGHT SO STAGE NEVER JUMPS */
+.answer-dock {
+  --dock-h: clamp(82px, 12.5vh, 108px);
+  flex: 0 0 var(--dock-h);
+  height: var(--dock-h);
+  width: min(100%, 760px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.symbol-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 20px);
+  width: min(100%, 560px);
+}
+
+.sym-btn {
+  height: clamp(72px, 10.8vh, 92px);
+  border-radius: 20px;
+  border: 2.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  box-shadow: 0 4px 10px rgba(42, 38, 32, 0.06);
+  transition: transform 80ms ease, background-color 120ms ease, border-color 120ms ease, opacity 140ms ease;
+}
+
+.sym-btn .rel-svg {
+  width: clamp(36px, 5.2vh, 48px);
+  height: clamp(36px, 5.2vh, 48px);
+}
+
+.sym-btn .croc-img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+}
+
+.sym-btn:active:not(:disabled) {
+  transform: scale(0.95);
+  background: var(--bg-panel);
+}
+
+.sym-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  box-shadow: none;
+}
+
+.sym-btn.wrong {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+  opacity: 0.5;
+}
+
+.sym-btn-equal {
+  width: min(100%, 200px);
+}
+
+.dock-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.dock-action-bar .btn-primary,
+.dock-action-bar .btn-secondary {
+  min-height: clamp(66px, 9.8vh, 84px);
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  padding: 0 36px;
+  flex: 1 1 0;
+  max-width: 280px;
+}
+
+.btn-next {
+  background: var(--sage);
+}
+
+.btn-next svg {
+  width: 34px;
+  height: 34px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* GAME MASTER (TAULU) MODE — LARGER STAGE FOR CLEVERTOUCH */
+.compare-screen.mode-teacher .compare-stage {
+  width: min(100%, 1160px);
+  max-height: none;
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 11vw, 148px) minmax(0, 1fr);
+}
+
+.compare-screen.mode-teacher .compare-card .qty-svg {
+  max-width: 480px;
+  max-height: 410px;
+}
+
+.compare-screen.mode-teacher .compare-card .qty-hand {
+  max-height: 300px;
+}
+
+.compare-screen.mode-teacher .compare-slot {
+  max-height: 148px;
+}
+
+@media (max-width: 680px) {
+  .compare-screen {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
+  }
+  .compare-stage {
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .compare-card {
+    border-radius: 18px;
+    padding: 8px;
+  }
+  .compare-slot {
+    border-radius: 16px;
+    padding: 6px;
+  }
+}
+
+@media (max-height: 660px) {
+  .compare-screen {
+    gap: 8px;
+  }
+  .answer-dock {
+    --dock-h: 74px;
+  }
+  .sym-btn {
+    height: 64px;
+  }
+}
