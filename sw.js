@@ -1,5 +1,5 @@
 /* Matikkapelit — Offline PWA Service Worker (Instant Stale-While-Revalidate) */
-const CACHE_NAME = 'matikkapelit-cache-v4';
+const CACHE_NAME = 'matikkapelit-cache-v5';
 
 const CORE_ASSETS = [
   './',
@@ -10,12 +10,15 @@ const CORE_ASSETS = [
   './fonts/andika-regular.woff2',
   './fonts/andika-bold.woff2',
   './img/subitisaatio-tile.webp',
+  './img/lukumaarien-vertailu-tile.webp',
   './img/karhu-win.webp',
   './img/hands/hand-1.webp',
   './img/hands/hand-2.webp',
   './img/hands/hand-3.webp',
   './img/hands/hand-4.webp',
   './img/hands/hand-5.webp',
+  './img/croc/croc-open.webp',
+  './img/croc/croc-equal.webp',
   './shared/style.css',
   './shared/games.js',
   './shared/scheduler.js',
@@ -24,7 +27,11 @@ const CORE_ASSETS = [
   './games/subitisaatio/',
   './games/subitisaatio/index.html',
   './games/subitisaatio/style.css',
-  './games/subitisaatio/app.js'
+  './games/subitisaatio/app.js',
+  './games/lukumaarien-vertailu/',
+  './games/lukumaarien-vertailu/index.html',
+  './games/lukumaarien-vertailu/style.css',
+  './games/lukumaarien-vertailu/app.js'
 ];
 
 self.addEventListener('install', event => {

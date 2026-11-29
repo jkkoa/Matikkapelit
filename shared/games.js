@@ -9,15 +9,15 @@ window.MATIKKA_GAMES = [
     href: './games/subitisaatio/',
     art: './img/subitisaatio-tile.webp',
     ready: true
+  },
+  {
+    id: 'lukumaarien-vertailu',
+    title: 'Lukumäärien vertailu',
+    href: './games/lukumaarien-vertailu/',
+    art: './img/lukumaarien-vertailu-tile.webp',
+    ready: true
   }
   /* Planned next games:
-  {
-    id: 'maaravertailu',
-    title: 'Määrävertailu',
-    href: './games/maaravertailu/',
-    art: './img/maaravertailu-tile.webp',
-    ready: true
-  },
   {
     id: 'lukusuora',
     title: 'Lukusuora',
