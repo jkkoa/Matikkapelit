@@ -44,7 +44,7 @@
   border-radius: 50%;
   border: 2px solid var(--border-strong);
   background: var(--surface);
-  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
 }
 
 .prog-dot.done {
@@ -80,7 +80,7 @@
   flex-shrink: 0;
 }
 
-/* CENTER STAGE (ALWAYS SIDE-BY-SIDE) */
+/* CENTER STAGE — COMPACT CARDS + GENEROUS CENTER SIGN/CROCODILE SQUARE */
 .stage-zone {
   flex: 1 1 0;
   min-height: 0;
@@ -90,13 +90,13 @@
 }
 
 .compare-stage {
-  width: min(100%, 980px);
+  width: min(100%, 920px);
   height: 100%;
-  max-height: 470px;
+  max-height: 410px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(78px, 10vw, 124px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(128px, 16vw, 176px) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(10px, 1.6vw, 22px);
+  gap: clamp(14px, 2vw, 26px);
 }
 
 .compare-card {
@@ -112,9 +112,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(12px, 2vh, 22px);
-  gap: 8px;
-  transition: transform 90ms ease, border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+  padding: clamp(14px, 2.2vh, 24px);
+  transition: transform 75ms ease, border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
 }
 
 .compare-card.tappable {
@@ -122,8 +121,9 @@
   border-color: var(--border-strong);
 }
 
-.compare-card.tappable:active {
-  transform: scale(0.98);
+.compare-card.tappable:active,
+.compare-card.tappable.pressed {
+  transform: scale(0.975);
   background: var(--bg-board);
 }
 
@@ -149,9 +149,8 @@
 }
 
 .stimulus-layer {
-  flex: 1 1 0;
-  min-height: 0;
   width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -160,48 +159,48 @@
 .compare-card .qty-svg {
   width: 100%;
   height: 100%;
-  max-width: 390px;
-  max-height: 310px;
+  max-width: 340px;
+  max-height: 270px;
   display: block;
 }
 
-/* Scoped hand sizing for half-width side-by-side cards */
+/* Scoped hand sizing for compact side-by-side cards */
 .compare-card .qty-hands {
-  gap: clamp(6px, 1.2vw, 16px);
+  gap: clamp(6px, 1vw, 14px);
 }
 
 .compare-card .qty-hand {
-  height: 82%;
-  max-height: 230px;
+  height: 80%;
+  max-height: 210px;
   max-width: 46%;
 }
 
 .compare-card .qty-hands.single .qty-hand {
-  height: 88%;
-  max-height: 260px;
-  max-width: 72%;
+  height: 86%;
+  max-height: 240px;
+  max-width: 70%;
 }
 
 /* REVEAL NUMERAL BADGE */
 .reveal-badge {
   position: absolute;
-  top: clamp(10px, 1.6vh, 16px);
-  right: clamp(10px, 1.6vw, 16px);
-  min-width: clamp(50px, 5.6vw, 68px);
-  height: clamp(50px, 5.6vw, 68px);
+  top: clamp(10px, 1.5vh, 14px);
+  right: clamp(10px, 1.5vw, 14px);
+  min-width: clamp(48px, 5.2vw, 64px);
+  height: clamp(48px, 5.2vw, 64px);
   padding: 0 10px;
-  border-radius: 16px;
+  border-radius: 15px;
   background: var(--sage-soft);
   border: 2.5px solid var(--sage);
   color: var(--sage);
-  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+  font-size: clamp(1.45rem, 2.6vw, 2.05rem);
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
   box-shadow: 0 4px 12px rgba(42, 38, 32, 0.08);
-  animation: badgePop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: softReveal 140ms ease-out both;
 }
 
 .reveal-badge.neutral {
@@ -216,10 +215,10 @@
   color: var(--accent);
 }
 
-@keyframes badgePop {
+@keyframes softReveal {
   from {
     opacity: 0;
-    transform: scale(0.75);
+    transform: scale(0.92);
   }
   to {
     opacity: 1;
@@ -227,52 +226,61 @@
   }
 }
 
-/* THINKMATH 1-TO-1 ALIGNED DOT SCAFFOLD (SHOWN ON MISS/RETRY ONLY) */
+/* THINKMATH 1-TO-1 ALIGNED DOT SCAFFOLD (OVERLAY — ZERO CARD ARTWORK JUMP, > = < MODE ONLY) */
 .align-strip {
-  width: 100%;
-  flex-shrink: 0;
-  padding: 6px 8px;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  padding: 5px 8px;
   border-radius: 12px;
-  background: var(--bg-board);
+  background: rgba(250, 248, 243, 0.94);
   border: 1.5px solid var(--border);
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  animation: badgePop 180ms ease both;
+  justify-content: center;
+  pointer-events: none;
+  animation: softReveal 140ms ease-out both;
 }
 
 .align-svg {
   width: 100%;
   height: auto;
-  max-height: 36px;
+  max-height: 28px;
   display: block;
 }
 
 .align-svg.two-row {
-  max-height: 52px;
+  max-height: 44px;
 }
 
-/* CENTER COMPARISON SLOT */
+/* CENTER COMPARISON SQUARE (MATCHES SQUARE DOCK BUTTONS) */
 .compare-slot {
   width: 100%;
   aspect-ratio: 1 / 1;
-  max-height: 124px;
-  border-radius: 24px;
+  max-height: 176px;
+  border-radius: 26px;
   border: 2.5px dashed var(--border-strong);
   background: var(--bg-board);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
-  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  padding: 12px;
+  transition: border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
+}
+
+.compare-slot.quiet {
+  opacity: 0;
+  border-color: transparent;
+  background: transparent;
 }
 
 .compare-slot.filled {
+  opacity: 1;
   border-style: solid;
   border-color: var(--sage);
   background: var(--sage-soft);
   color: var(--sage);
-  animation: badgePop 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .compare-slot.filled.teacher {
@@ -286,16 +294,25 @@
 }
 
 .slot-placeholder {
-  font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+  font-size: clamp(2.6rem, 5.2vw, 3.8rem);
   font-weight: 700;
   color: var(--bear-border);
   opacity: 0.34;
   line-height: 1;
 }
 
+.slot-visual {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: softReveal 140ms ease-out both;
+}
+
 .rel-svg {
-  width: 72%;
-  height: 72%;
+  width: 78%;
+  height: 78%;
   display: block;
   stroke: currentColor;
   fill: none;
@@ -305,8 +322,8 @@
 }
 
 .croc-img {
-  width: 92%;
-  height: 92%;
+  width: 94%;
+  height: 94%;
   object-fit: contain;
   display: block;
   pointer-events: none;
@@ -318,7 +335,7 @@
 
 /* ANSWER DOCK — CONSTANT FIXED HEIGHT SO STAGE NEVER JUMPS */
 .answer-dock {
-  --dock-h: clamp(82px, 12.5vh, 108px);
+  --dock-h: clamp(96px, 13.8vh, 120px);
   flex: 0 0 var(--dock-h);
   height: var(--dock-h);
   width: min(100%, 760px);
@@ -328,16 +345,19 @@
   justify-content: center;
 }
 
+/* SQUARE SIGN BUTTONS MATCHING THE CENTER SQUARE */
 .symbol-bar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 20px);
-  width: min(100%, 560px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.6vw, 28px);
 }
 
 .sym-btn {
-  height: clamp(72px, 10.8vh, 92px);
-  border-radius: 20px;
+  width: clamp(86px, 12.2vh, 108px);
+  height: clamp(86px, 12.2vh, 108px);
+  aspect-ratio: 1 / 1;
+  border-radius: 22px;
   border: 2.5px solid var(--border-strong);
   background: var(--surface);
   color: var(--ink);
@@ -345,24 +365,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 14px;
+  padding: 8px;
   box-shadow: 0 4px 10px rgba(42, 38, 32, 0.06);
-  transition: transform 80ms ease, background-color 120ms ease, border-color 120ms ease, opacity 140ms ease;
+  transition: transform 70ms ease, background-color 100ms ease, border-color 100ms ease, opacity 120ms ease;
 }
 
 .sym-btn .rel-svg {
-  width: clamp(36px, 5.2vh, 48px);
-  height: clamp(36px, 5.2vh, 48px);
+  width: 68%;
+  height: 68%;
 }
 
 .sym-btn .croc-img {
-  width: auto;
-  height: 100%;
-  max-width: 100%;
+  width: 94%;
+  height: 94%;
 }
 
-.sym-btn:active:not(:disabled) {
-  transform: scale(0.95);
+.sym-btn:active:not(:disabled),
+.sym-btn.pressed:not(:disabled) {
+  transform: scale(0.94);
   background: var(--bg-panel);
 }
 
@@ -376,11 +396,7 @@
   background: var(--danger-soft);
   border-color: var(--danger);
   color: var(--danger);
-  opacity: 0.5;
-}
-
-.sym-btn-equal {
-  width: min(100%, 200px);
+  opacity: 0.48;
 }
 
 .dock-action-bar {
@@ -393,7 +409,7 @@
 
 .dock-action-bar .btn-primary,
 .dock-action-bar .btn-secondary {
-  min-height: clamp(66px, 9.8vh, 84px);
+  min-height: clamp(68px, 10vh, 84px);
   font-size: clamp(1.25rem, 2.2vw, 1.55rem);
   padding: 0 36px;
   flex: 1 1 0;
@@ -416,22 +432,22 @@
 
 /* GAME MASTER (TAULU) MODE — LARGER STAGE FOR CLEVERTOUCH */
 .compare-screen.mode-teacher .compare-stage {
-  width: min(100%, 1160px);
-  max-height: none;
-  grid-template-columns: minmax(0, 1fr) clamp(96px, 11vw, 148px) minmax(0, 1fr);
+  width: min(100%, 1120px);
+  max-height: 520px;
+  grid-template-columns: minmax(0, 1fr) clamp(152px, 16.5vw, 206px) minmax(0, 1fr);
 }
 
 .compare-screen.mode-teacher .compare-card .qty-svg {
-  max-width: 480px;
-  max-height: 410px;
+  max-width: 440px;
+  max-height: 360px;
 }
 
 .compare-screen.mode-teacher .compare-card .qty-hand {
-  max-height: 300px;
+  max-height: 270px;
 }
 
 .compare-screen.mode-teacher .compare-slot {
-  max-height: 148px;
+  max-height: 206px;
 }
 
 @media (max-width: 680px) {
@@ -439,7 +455,7 @@
     padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
   }
   .compare-stage {
-    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr);
     gap: 8px;
   }
   .compare-card {
@@ -447,8 +463,13 @@
     padding: 8px;
   }
   .compare-slot {
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 6px;
+  }
+  .sym-btn {
+    width: 78px;
+    height: 78px;
+    border-radius: 18px;
   }
 }
 
@@ -456,10 +477,14 @@
   .compare-screen {
     gap: 8px;
   }
+  .compare-stage {
+    max-height: 340px;
+  }
   .answer-dock {
-    --dock-h: 74px;
+    --dock-h: 82px;
   }
   .sym-btn {
-    height: 64px;
+    width: 74px;
+    height: 74px;
   }
 }
