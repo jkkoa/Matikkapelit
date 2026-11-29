@@ -1,19 +1,5 @@
-/* Matikkapelit — Shared UI Utilities (Mute toggle, 2-step exit modal, PWA SW) */
+/* Matikkapelit — Shared UI Utilities (Icons, Exit modal, PWA SW) */
 window.MatikkaUI = (() => {
-  const ICON_SOUND_ON = `
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-      <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
-      <path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path>
-    </svg>`;
-
-  const ICON_SOUND_OFF = `
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
-      <line x1="22" y1="9" x2="16" y2="15"></line>
-      <line x1="16" y1="9" x2="22" y2="15"></line>
-    </svg>`;
-
   const ICON_CLOSE = `
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -26,71 +12,38 @@ window.MatikkaUI = (() => {
       <path d="M5.5 9.5V20h13V9.5"></path>
     </svg>`;
 
+  const ICON_EYE = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>`;
+
+  const ICON_ARROW_RIGHT = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+      <polyline points="13 6 19 12 13 18"></polyline>
+    </svg>`;
+
   function registerSW(swPath = './sw.js') {
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register(swPath).catch(() => {});
       });
     }
   }
 
-  function wireMuteButton(btn) {
-    if (!btn || !window.MatikkaAudio) return;
-    const render = () => {
-      const isMuted = window.MatikkaAudio.isMuted();
-      btn.innerHTML = isMuted ? ICON_SOUND_OFF : ICON_SOUND_ON;
-      btn.classList.toggle('muted', isMuted);
-      btn.setAttribute('aria-pressed', String(isMuted));
-      btn.setAttribute('aria-label', isMuted ? 'Äänet pois' : 'Äänet päällä');
-    };
-    render();
-    btn.addEventListener('click', () => {
-      window.MatikkaAudio.setMuted(!window.MatikkaAudio.isMuted());
-      render();
-      if (!window.MatikkaAudio.isMuted()) {
-        window.MatikkaAudio.playTap();
-      }
-    });
-    return render;
-  }
-
-  function wireExitModal({
-    triggerBtn,
-    modal,
-    step1,
-    step2,
-    cancelBtn,
-    toStep2Btn,
-    backBtn,
-    confirmRestartBtn,
-    onRestart
-  }) {
+  function wireExitModal({ triggerBtn, modal, cancelBtn, confirmBtn, onConfirm }) {
     if (!triggerBtn || !modal) return;
     triggerBtn.innerHTML = ICON_CLOSE;
 
-    const open = () => {
-      step1.classList.remove('hidden');
-      step2.classList.add('hidden');
-      modal.classList.remove('hidden');
-    };
-
-    const close = () => {
-      modal.classList.add('hidden');
-    };
+    const open = () => modal.classList.remove('hidden');
+    const close = () => modal.classList.add('hidden');
 
     triggerBtn.addEventListener('click', open);
     cancelBtn.addEventListener('click', close);
-    toStep2Btn.addEventListener('click', () => {
-      step1.classList.add('hidden');
-      step2.classList.remove('hidden');
-    });
-    backBtn.addEventListener('click', () => {
-      step2.classList.add('hidden');
-      step1.classList.remove('hidden');
-    });
-    confirmRestartBtn.addEventListener('click', () => {
+    confirmBtn.addEventListener('click', () => {
       close();
-      if (typeof onRestart === 'function') onRestart();
+      if (typeof onConfirm === 'function') onConfirm();
     });
     modal.addEventListener('click', (e) => {
       if (e.target === modal) close();
@@ -102,8 +55,9 @@ window.MatikkaUI = (() => {
   return {
     ICON_HOME,
     ICON_CLOSE,
+    ICON_EYE,
+    ICON_ARROW_RIGHT,
     registerSW,
-    wireMuteButton,
     wireExitModal
   };
 })();

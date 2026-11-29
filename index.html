@@ -18,20 +18,17 @@
     <div class="hub-shell">
       <header class="hub-header">
         <h1 class="hub-title">Matikkapelit</h1>
-        <button id="btn-mute" type="button" class="icon-btn" aria-label="Äänet"></button>
       </header>
 
       <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli"></nav>
     </div>
   </main>
 
-  <script src="./shared/audio.js"></script>
   <script src="./shared/ui.js"></script>
   <script src="./shared/games.js"></script>
   <script>
     (() => {
       window.MatikkaUI.registerSW('./sw.js');
-      window.MatikkaUI.wireMuteButton(document.getElementById('btn-mute'));
 
       const grid = document.getElementById('hub-grid');
       const readyGames = (window.MATIKKA_GAMES || []).filter(g => g.ready);
@@ -42,17 +39,11 @@
       grid.innerHTML = readyGames.map(game => `
         <a class="game-tile" href="${game.href}">
           <div class="game-tile-art">
-            <img src="${game.art}" alt="" draggable="false" />
+            <img src="${game.art}" alt="" decoding="async" draggable="false" />
           </div>
           <h2 class="game-tile-title">${game.title}</h2>
-          <p class="game-tile-desc">${game.desc}</p>
         </a>
       `).join('');
-
-      grid.addEventListener('click', () => {
-        window.MatikkaAudio.unlock();
-        window.MatikkaAudio.playTap();
-      });
     })();
   </script>
 </body>
