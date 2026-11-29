@@ -11,6 +11,10 @@
   <link rel="manifest" href="../../manifest.json" />
   <link rel="icon" type="image/svg+xml" href="../../icons/icon-192.svg" />
   <link rel="apple-touch-icon" href="../../icons/icon-192.svg" />
+  <link rel="preload" href="../../fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../img/croc/croc-open.webp" as="image" type="image/webp" />
+  <link rel="preload" href="../../img/croc/croc-equal.webp" as="image" type="image/webp" />
   <link rel="stylesheet" href="../../shared/style.css" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -80,8 +84,12 @@
           <div id="align-left" class="align-strip hidden" aria-hidden="true"></div>
         </div>
 
+        <!-- PERSISTENT SLOT LAYERS (ZERO IMG REBUILD / ZERO POP-IN) -->
         <div id="compare-slot" class="compare-slot" aria-live="polite">
-          <span class="slot-placeholder" aria-hidden="true">?</span>
+          <span id="slot-placeholder" class="slot-placeholder" aria-hidden="true">?</span>
+          <div id="slot-stick" class="slot-visual hidden" aria-hidden="true"></div>
+          <img id="slot-croc-open" class="croc-img slot-visual hidden" src="../../img/croc/croc-open.webp" alt="" decoding="sync" draggable="false" />
+          <img id="slot-croc-equal" class="croc-img slot-visual hidden" src="../../img/croc/croc-equal.webp" alt="" decoding="sync" draggable="false" />
         </div>
 
         <div id="card-right" class="compare-card" data-side="right">
@@ -93,16 +101,20 @@
     </section>
 
     <section class="answer-dock">
-      <!-- > = < MODE DOCK (iPad) -->
+      <!-- > = < MODE DOCK (iPad — MATCHING SQUARES WITH PERSISTENT IMAGES) -->
       <div id="symbol-bar" class="symbol-bar" role="group" aria-label="Valitse merkki">
-        <button type="button" class="sym-btn" data-rel="gt" aria-label="Suurempi kuin"></button>
-        <button type="button" class="sym-btn" data-rel="eq" aria-label="Yhtä suuri kuin"></button>
-        <button type="button" class="sym-btn" data-rel="lt" aria-label="Pienempi kuin"></button>
-      </div>
-
-      <!-- ENEMMÄN / VÄHEMMÄN EQUAL BUTTON DOCK (iPad) -->
-      <div id="equal-bar" class="dock-action-bar hidden">
-        <button id="btn-equal" type="button" class="sym-btn sym-btn-equal" aria-label="Yhtä paljon"></button>
+        <button type="button" class="sym-btn" data-rel="gt" aria-label="Suurempi kuin">
+          <svg viewBox="0 0 100 100" class="rel-svg sym-stick" aria-hidden="true"><polyline points="24,20 76,50 24,80"></polyline></svg>
+          <img class="croc-img mirror sym-croc hidden" src="../../img/croc/croc-open.webp" alt="" decoding="sync" draggable="false" />
+        </button>
+        <button type="button" class="sym-btn" data-rel="eq" aria-label="Yhtä suuri kuin">
+          <svg viewBox="0 0 100 100" class="rel-svg sym-stick" aria-hidden="true"><line x1="20" y1="36" x2="80" y2="36"></line><line x1="20" y1="64" x2="80" y2="64"></line></svg>
+          <img class="croc-img sym-croc hidden" src="../../img/croc/croc-equal.webp" alt="" decoding="sync" draggable="false" />
+        </button>
+        <button type="button" class="sym-btn" data-rel="lt" aria-label="Pienempi kuin">
+          <svg viewBox="0 0 100 100" class="rel-svg sym-stick" aria-hidden="true"><polyline points="76,20 24,50 76,80"></polyline></svg>
+          <img class="croc-img sym-croc hidden" src="../../img/croc/croc-open.webp" alt="" decoding="sync" draggable="false" />
+        </button>
       </div>
 
       <!-- ICON-ONLY NEXT BAR (iPad) -->
@@ -133,7 +145,7 @@
   <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis">
     <div class="end-card">
       <div class="end-art">
-        <img src="../../img/karhu-win.webp" alt="" decoding="async" draggable="false" />
+        <img src="../../img/karhu-win.webp" alt="" decoding="sync" draggable="false" />
       </div>
       <div class="end-actions">
         <button id="btn-end-setup" type="button" class="btn-secondary">Asetukset</button>
