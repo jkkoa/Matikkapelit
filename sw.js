@@ -1,5 +1,5 @@
 /* Matikkapelit — Offline PWA Service Worker (Instant Stale-While-Revalidate) */
-const CACHE_NAME = 'matikkapelit-cache-v8';
+const CACHE_NAME = 'matikkapelit-cache-v9';
 
 const CORE_ASSETS = [
   './',
