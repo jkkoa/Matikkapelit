@@ -47,7 +47,7 @@
     for (const src of [
       '../../img/croc/croc-open.webp',
       '../../img/croc/croc-equal.webp',
-      '../../img/space-win.svg'
+      '../../img/rocket.webp'
     ]) {
       const img = new Image();
       img.decoding = 'sync';

@@ -7,17 +7,17 @@ window.MATIKKA_GAMES = [
     id: 'subitisaatio',
     title: 'Subitisaatio',
     href: './games/subitisaatio/',
-    art: './img/planets/subitisaatio.svg',
+    art: './img/planets/subitisaatio.webp',
     ready: true
   },
   {
     id: 'lukumaarien-vertailu',
     title: 'Lukumäärien vertailu',
     href: './games/lukumaarien-vertailu/',
-    art: './img/planets/lukumaarien-vertailu.svg',
+    art: './img/planets/lukumaarien-vertailu.webp',
     ready: true
   }
-  /* Planned next games (replace placeholder .svg with Nano Banana .webp anytime):
+  /* Planned next games (planet art ready in ./img/planets/):
   {
     id: 'lukusuora',
     title: 'Lukusuora',
@@ -30,6 +30,13 @@ window.MATIKKA_GAMES = [
     title: 'Laskumato',
     href: './games/laskumato/',
     art: './img/planets/laskumato.webp',
+    ready: true
+  },
+  {
+    id: 'kymppiparit',
+    title: 'Kymppiparit',
+    href: './games/kymppiparit/',
+    art: './img/planets/kymppiparit.webp',
     ready: true
   }
   */
