@@ -3,9 +3,9 @@
  * Clean ThinkMath-style solid black dots/ten-frames and approved closed-wrist WebP hands.
  */
 window.MatikkaQuantities = (() => {
-  const INK = '#1E2541';
-  const CREAM_PLATE = '#FAF8F3';
-  const PLATE_RIM = '#C9C3B4';
+  const INK = '#1E293B';
+  const CREAM_PLATE = '#F4F7FA';
+  const PLATE_RIM = '#D2DCE6';
 
   // Resolve ../img/hands/ relative to shared/quantities.js regardless of page depth
   const HANDS_BASE = (() => {

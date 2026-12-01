@@ -1,16 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <!-- Connecting orbital arc -->
-  <ellipse cx="60" cy="62" rx="49" ry="18" transform="rotate(-14 60 62)" fill="none" stroke="#B8BEDC" stroke-width="3" stroke-dasharray="5 7" opacity="0.55"/>
-  <!-- Larger Left Planet (MORE) in Celestial Blue -->
-  <circle cx="46" cy="63" r="33" fill="#5A96D8"/>
-  <path d="M68 40 A32 32 0 0 1 25 87 A30 30 0 0 0 68 40 Z" fill="#3C73B5" opacity="0.55"/>
-  <path d="M25 46 A24 24 0 0 1 48 35" fill="none" stroke="#A6CEF5" stroke-width="4.5" stroke-linecap="round" opacity="0.8"/>
-  <circle cx="38" cy="56" r="5" fill="#A6CEF5" opacity="0.45"/>
-  <circle cx="53" cy="73" r="7" fill="#34659E" opacity="0.4"/>
-  <!-- Smaller Right Companion Moon (LESS) in Soft Coral -->
-  <circle cx="94" cy="48" r="16" fill="#F2937E"/>
-  <path d="M104 37 A15 15 0 0 1 84 59 A14 14 0 0 0 104 37 Z" fill="#D5725C" opacity="0.5"/>
-  <circle cx="89" cy="43" r="3.4" fill="#FDE1D9" opacity="0.8"/>
-  <!-- Subtle golden comparison chevron between the twin orbs -->
-  <path d="M68 78 L77 83.5 L68 89" fill="none" stroke="#F4C247" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Connecting orbit arc -->
+  <ellipse cx="60" cy="62" rx="49" ry="18" transform="rotate(-14 60 62)" fill="none" stroke="#9AA8B8" stroke-width="2.8" stroke-dasharray="5 7" stroke-linecap="round"/>
+  <!-- Larger Left Planet (MORE) in muted slate blue -->
+  <circle cx="46" cy="63" r="32" fill="#5D92C6" stroke="#2F3338" stroke-width="4.5"/>
+  <path d="M67 41 A30 30 0 0 1 25 85 A29 29 0 0 0 67 41 Z" fill="#4679AD" opacity="0.55"/>
+  <circle cx="38" cy="55" r="5" fill="#8BB7E0" opacity="0.6"/>
+  <circle cx="53" cy="73" r="6.5" fill="#4679AD" opacity="0.45"/>
+  <!-- Smaller Right Companion Moon (LESS) in muted terracotta coral -->
+  <circle cx="94" cy="48" r="15.5" fill="#DF866B" stroke="#2F3338" stroke-width="4.2"/>
+  <path d="M103 38 A14 14 0 0 1 85 58 A13 13 0 0 0 103 38 Z" fill="#C76D52" opacity="0.45"/>
+  <!-- Subtle comparison chevron -->
+  <path d="M68 78 L77 83.5 L68 89" fill="none" stroke="#2F3338" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
