@@ -1,4 +1,4 @@
-/* Lukumäärien vertailu — iPad Landscape First + Clevertouch Taulu */
+/* Lukumäärien vertailu — Space Theme (Twilight Frame + Bright Kuu ThinkMath Cards) */
 
 .seg-btn:disabled {
   opacity: 0.36;
@@ -11,7 +11,7 @@
   flex-direction: column;
   width: 100%;
   height: 100dvh;
-  background: var(--bg-frame);
+  background: var(--background);
   padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   gap: clamp(10px, 1.6vh, 18px);
 }
@@ -26,45 +26,48 @@
   flex-shrink: 0;
 }
 
-.progress-dots {
+.game-topbar .topbar-left {
   justify-self: start;
+}
+
+.progress-dots {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: clamp(6px, 0.9vw, 10px);
-  padding: 6px 12px;
-  background: var(--bg-board);
-  border: 1.5px solid var(--border);
-  border-radius: 999px;
+  flex-wrap: nowrap;
+  gap: clamp(5px, 0.72vw, 9px);
+  padding: 7px 12px;
+  background: var(--sunken);
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius-pill);
 }
 
 .prog-dot {
-  width: clamp(14px, 1.5vw, 19px);
-  height: clamp(14px, 1.5vw, 19px);
+  width: clamp(13px, 1.35vw, 18px);
+  height: clamp(13px, 1.35vw, 18px);
   border-radius: 50%;
-  border: 2px solid var(--border-strong);
+  border: 2px solid var(--outline);
   background: var(--surface);
   transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
 }
 
 .prog-dot.done {
-  background: var(--sage);
-  border-color: var(--sage);
+  background: var(--correct);
+  border-color: var(--correct);
 }
 
 .prog-dot.current {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  transform: scale(1.16);
+  border-color: var(--highlight);
+  background: var(--highlight);
+  transform: scale(1.18);
 }
 
 .task-pill {
   justify-self: center;
-  padding: 7px 20px;
-  border-radius: 999px;
+  padding: 8px 22px;
+  border-radius: var(--radius-pill);
   background: var(--surface);
-  border: 1.5px solid var(--border-strong);
-  color: var(--ink);
+  border: 2px solid var(--outline);
+  color: var(--text);
   font-size: clamp(1.05rem, 1.8vw, 1.25rem);
   font-weight: 700;
   line-height: 1.1;
@@ -80,7 +83,7 @@
   flex-shrink: 0;
 }
 
-/* CENTER STAGE — COMPACT CARDS + GENEROUS CENTER SIGN/CROCODILE SQUARE */
+/* CENTER STAGE — BRIGHT KUU CARDS + RECESSED COSMIC COMPARISON SQUARE */
 .stage-zone {
   flex: 1 1 0;
   min-height: 0;
@@ -103,9 +106,9 @@
   position: relative;
   width: 100%;
   height: 100%;
-  background: var(--surface);
-  border: 2.5px solid var(--border);
-  border-radius: 26px;
+  background: var(--tile);
+  border: 3px solid var(--tile-edge);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
   display: flex;
@@ -113,38 +116,40 @@
   align-items: center;
   justify-content: center;
   padding: clamp(14px, 2.2vh, 24px);
-  transition: transform 75ms ease, border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
+  transition: transform 75ms ease, border-color 120ms ease, background-color 120ms ease, box-shadow 75ms ease, opacity 120ms ease;
 }
 
 .compare-card.tappable {
   cursor: pointer;
-  border-color: var(--border-strong);
+  box-shadow: var(--tile-lift), var(--shadow-card);
 }
 
 .compare-card.tappable:active,
 .compare-card.tappable.pressed {
-  transform: scale(0.975);
-  background: var(--bg-board);
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-edge);
 }
 
 .compare-card.state-correct {
-  border-color: var(--sage);
-  background: #F7FBF8;
+  border-color: var(--correct);
+  background: var(--correct-soft);
 }
 
 .compare-card.state-teacher-focus {
-  border-color: var(--accent);
-  background: #F5F9FD;
+  border-color: var(--primary);
+  background: var(--teacher-soft);
 }
 
 .compare-card.state-retry {
-  border-color: var(--ochre);
+  border-color: var(--try-again);
 }
 
+/* Gentle Aprikoosi tried state — no red */
 .compare-card.state-wrong {
-  border-color: var(--danger);
-  background: var(--danger-soft);
-  opacity: 0.62;
+  border-color: var(--try-again);
+  background: var(--try-again-soft);
+  box-shadow: none;
+  opacity: 0.65;
   cursor: default;
 }
 
@@ -181,7 +186,7 @@
   max-width: 70%;
 }
 
-/* REVEAL NUMERAL BADGE */
+/* REVEAL NUMERAL BADGE (HIGH CONTRAST ON LIGHT KUU CARD) */
 .reveal-badge {
   position: absolute;
   top: clamp(10px, 1.5vh, 14px);
@@ -190,29 +195,29 @@
   height: clamp(48px, 5.2vw, 64px);
   padding: 0 10px;
   border-radius: 15px;
-  background: var(--sage-soft);
-  border: 2.5px solid var(--sage);
-  color: var(--sage);
+  background: var(--correct-soft);
+  border: 2.5px solid var(--correct-on-light);
+  color: var(--correct-on-light);
   font-size: clamp(1.45rem, 2.6vw, 2.05rem);
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
-  box-shadow: 0 4px 12px rgba(42, 38, 32, 0.08);
+  box-shadow: 0 4px 12px rgba(30, 37, 65, 0.12);
   animation: softReveal 140ms ease-out both;
 }
 
 .reveal-badge.neutral {
-  background: var(--bg-board);
-  border-color: var(--border-strong);
-  color: var(--ink);
+  background: var(--tile-surface);
+  border-color: var(--tile-edge);
+  color: var(--tile-text);
 }
 
 .reveal-badge.teacher {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--teacher-soft);
+  border-color: var(--teacher-on-light);
+  color: var(--teacher-on-light);
 }
 
 @keyframes softReveal {
@@ -234,8 +239,8 @@
   bottom: 10px;
   padding: 5px 8px;
   border-radius: 12px;
-  background: rgba(250, 248, 243, 0.94);
-  border: 1.5px solid var(--border);
+  background: rgba(250, 248, 243, 0.96);
+  border: 1.5px solid var(--tile-edge);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -259,9 +264,9 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   max-height: 176px;
-  border-radius: 26px;
-  border: 2.5px dashed var(--border-strong);
-  background: var(--bg-board);
+  border-radius: var(--radius-card);
+  border: 2.5px dashed var(--outline);
+  background: var(--sunken);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -278,26 +283,26 @@
 .compare-slot.filled {
   opacity: 1;
   border-style: solid;
-  border-color: var(--sage);
-  background: var(--sage-soft);
-  color: var(--sage);
+  border-color: var(--correct);
+  background: var(--correct-soft);
+  color: var(--correct-on-light);
 }
 
 .compare-slot.filled.teacher {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-color: var(--primary);
+  background: var(--teacher-soft);
+  color: var(--teacher-on-light);
 }
 
 .compare-slot.filled.croc-filled {
-  background: var(--surface);
+  background: var(--tile);
 }
 
 .slot-placeholder {
   font-size: clamp(2.6rem, 5.2vw, 3.8rem);
   font-weight: 700;
-  color: var(--bear-border);
-  opacity: 0.34;
+  color: var(--text-muted);
+  opacity: 0.45;
   line-height: 1;
 }
 
@@ -344,7 +349,7 @@
 
 /* ANSWER DOCK — CONSTANT FIXED HEIGHT SO STAGE NEVER JUMPS */
 .answer-dock {
-  --dock-h: clamp(96px, 13.8vh, 120px);
+  --dock-h: clamp(98px, 14vh, 122px);
   flex: 0 0 var(--dock-h);
   height: var(--dock-h);
   width: min(100%, 760px);
@@ -354,7 +359,7 @@
   justify-content: center;
 }
 
-/* SQUARE SIGN BUTTONS MATCHING THE CENTER SQUARE */
+/* SQUARE TACTILE MOON SIGN BUTTONS MATCHING THE CENTER SQUARE */
 .symbol-bar {
   display: flex;
   align-items: center;
@@ -367,16 +372,16 @@
   height: clamp(86px, 12.2vh, 108px);
   aspect-ratio: 1 / 1;
   border-radius: 22px;
-  border: 2.5px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
+  border: 2.5px solid var(--tile-edge);
+  background: var(--tile);
+  color: var(--tile-text);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 8px;
-  box-shadow: 0 4px 10px rgba(42, 38, 32, 0.06);
-  transition: transform 70ms ease, background-color 100ms ease, border-color 100ms ease, opacity 120ms ease;
+  box-shadow: var(--tile-lift);
+  transition: transform 70ms ease, background-color 100ms ease, border-color 100ms ease, box-shadow 70ms ease, opacity 120ms ease;
 }
 
 .sym-btn .rel-svg {
@@ -391,21 +396,23 @@
 
 .sym-btn:active:not(:disabled),
 .sym-btn.pressed:not(:disabled) {
-  transform: scale(0.94);
-  background: var(--bg-panel);
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-edge);
 }
 
 .sym-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.38;
   cursor: default;
   box-shadow: none;
 }
 
+/* Gentle Aprikoosi tried state — no red */
 .sym-btn.wrong {
-  background: var(--danger-soft);
-  border-color: var(--danger);
-  color: var(--danger);
-  opacity: 0.48;
+  background: var(--try-again-soft);
+  border-color: var(--try-again-on-light);
+  color: var(--try-again-on-light);
+  box-shadow: none;
+  opacity: 0.6;
 }
 
 .dock-action-bar {
@@ -426,7 +433,14 @@
 }
 
 .btn-next {
-  background: var(--sage);
+  background: var(--correct);
+  color: var(--on-feedback);
+  box-shadow: 0 4px 0 var(--correct-edge);
+}
+
+.btn-next:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--correct-edge);
 }
 
 .btn-next svg {
@@ -434,7 +448,7 @@
   height: 34px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 2.6;
+  stroke-width: 2.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

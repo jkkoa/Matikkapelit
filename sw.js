@@ -1,5 +1,5 @@
 /* Matikkapelit — Offline PWA Service Worker (Instant Stale-While-Revalidate) */
-const CACHE_NAME = 'matikkapelit-cache-v7';
+const CACHE_NAME = 'matikkapelit-cache-v8';
 
 const CORE_ASSETS = [
   './',
@@ -9,9 +9,9 @@ const CORE_ASSETS = [
   './icons/icon-512.svg',
   './fonts/andika-regular.woff2',
   './fonts/andika-bold.woff2',
-  './img/subitisaatio-tile.webp',
-  './img/lukumaarien-vertailu-tile.webp',
-  './img/karhu-win.webp',
+  './img/planets/subitisaatio.svg',
+  './img/planets/lukumaarien-vertailu.svg',
+  './img/space-win.svg',
   './img/hands/hand-1.webp',
   './img/hands/hand-2.webp',
   './img/hands/hand-3.webp',
