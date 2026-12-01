@@ -47,7 +47,7 @@
     for (const src of [
       '../../img/croc/croc-open.webp',
       '../../img/croc/croc-equal.webp',
-      '../../img/karhu-win.webp'
+      '../../img/space-win.svg'
     ]) {
       const img = new Image();
       img.decoding = 'sync';
@@ -186,7 +186,7 @@
       const col = i % perRow;
       const cx = padX + col * step + (col >= 5 ? groupGap : 0);
       const cy = row === 0 ? rowY1 : rowY2;
-      dots += `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="#262A2F" />`;
+      dots += `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="#1E2541" />`;
     }
 
     return `<svg viewBox="0 0 ${W} ${H}" class="align-svg${twoRows ? ' two-row' : ''}" aria-hidden="true">${dots}</svg>`;

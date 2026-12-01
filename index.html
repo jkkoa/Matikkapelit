@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="fi" data-theme="space">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF8F3" />
+  <meta name="theme-color" content="#1B2242" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Matikkapelit" />
   <title>Matikkapelit</title>
   <link rel="manifest" href="./manifest.json" />
@@ -17,9 +17,34 @@
 </head>
 <body>
   <main class="screen hub-screen">
+    <!-- Quiet static twilight starfield -->
+    <svg class="hub-starfield" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-80 210 Q600 85 1280 245" fill="none" stroke="#364376" stroke-width="2" stroke-dasharray="7 12" opacity="0.55" />
+      <path d="M-40 675 Q610 565 1260 695" fill="none" stroke="#364376" stroke-width="2" stroke-dasharray="7 12" opacity="0.4" />
+      <circle cx="96" cy="86" r="2.6" fill="#FBF5E8" opacity="0.45" />
+      <circle cx="248" cy="54" r="2.2" fill="#F4C247" opacity="0.6" />
+      <circle cx="430" cy="108" r="2" fill="#FBF5E8" opacity="0.32" />
+      <circle cx="690" cy="64" r="2.8" fill="#FBF5E8" opacity="0.48" />
+      <circle cx="920" cy="94" r="2.4" fill="#F4C247" opacity="0.58" />
+      <circle cx="1110" cy="66" r="2.2" fill="#B4A7F0" opacity="0.48" />
+      <circle cx="78" cy="610" r="2.4" fill="#FBF5E8" opacity="0.32" />
+      <circle cx="320" cy="712" r="2.2" fill="#B4A7F0" opacity="0.4" />
+      <circle cx="860" cy="724" r="2.4" fill="#FBF5E8" opacity="0.35" />
+      <circle cx="1125" cy="630" r="2.6" fill="#F4C247" opacity="0.52" />
+      <path d="M1040 165 L1042.5 173.5 L1051 176 L1042.5 178.5 L1040 187 L1037.5 178.5 L1029 176 L1037.5 173.5 Z" fill="#F4C247" opacity="0.55" />
+      <path d="M168 688 L170 694 L176 696 L170 698 L168 704 L166 698 L160 696 L166 694 Z" fill="#FBF5E8" opacity="0.38" />
+    </svg>
+
     <div class="hub-shell">
       <header class="hub-header">
-        <h1 class="hub-title">Matikkapelit</h1>
+        <div class="hub-brand">
+          <div class="hub-emblem" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path d="M16 3 L19 13 L29 16 L19 19 L16 29 L13 19 L3 16 L13 13 Z" fill="#F4C247" />
+            </svg>
+          </div>
+          <h1 class="hub-title">Matikkapelit</h1>
+        </div>
       </header>
 
       <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli"></nav>

@@ -1,11 +1,11 @@
-/* Subitisaatio — iPad Landscape First + Clevertouch Taulu */
+/* Subitisaatio — Space Theme (Twilight Frame + Bright Kuu ThinkMath Stage) */
 
 .subit-screen {
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100dvh;
-  background: var(--bg-frame);
+  background: var(--background);
   padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   gap: clamp(10px, 1.6vh, 18px);
 }
@@ -25,30 +25,30 @@
   align-items: center;
   flex-wrap: wrap;
   gap: clamp(6px, 0.9vw, 10px);
-  padding: 6px 12px;
-  background: var(--bg-board);
-  border: 1.5px solid var(--border);
-  border-radius: 999px;
+  padding: 8px 14px;
+  background: var(--sunken);
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius-pill);
 }
 
 .prog-dot {
   width: clamp(14px, 1.5vw, 19px);
   height: clamp(14px, 1.5vw, 19px);
   border-radius: 50%;
-  border: 2px solid var(--border-strong);
+  border: 2px solid var(--outline);
   background: var(--surface);
   transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
 .prog-dot.done {
-  background: var(--sage);
-  border-color: var(--sage);
+  background: var(--correct);
+  border-color: var(--correct);
 }
 
 .prog-dot.current {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  transform: scale(1.16);
+  border-color: var(--highlight);
+  background: var(--highlight);
+  transform: scale(1.18);
 }
 
 .topbar-tools {
@@ -63,7 +63,7 @@
   cursor: default;
 }
 
-/* CENTER STAGE */
+/* CENTER STAGE (ALWAYS-LIGHT KUU THINKMATH CARD) */
 .stage-zone {
   flex: 1 1 0;
   min-height: 0;
@@ -77,9 +77,9 @@
   width: min(100%, 760px);
   height: 100%;
   max-height: 470px;
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 26px;
+  background: var(--tile);
+  border: 3px solid var(--tile-edge);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
   display: flex;
@@ -90,11 +90,11 @@
 }
 
 .stage-card.state-correct {
-  border-color: var(--sage);
+  border-color: var(--correct);
 }
 
 .stage-card.state-retry {
-  border-color: var(--ochre);
+  border-color: var(--try-again);
 }
 
 .stimulus-layer {
@@ -113,7 +113,7 @@
   display: block;
 }
 
-/* REVEAL NUMERAL BADGE */
+/* REVEAL NUMERAL BADGE (HIGH CONTRAST ON LIGHT KUU CARD) */
 .reveal-badge {
   position: absolute;
   top: clamp(12px, 2vh, 20px);
@@ -122,23 +122,23 @@
   height: clamp(64px, 7.5vw, 88px);
   padding: 0 14px;
   border-radius: 20px;
-  background: var(--sage-soft);
-  border: 3px solid var(--sage);
-  color: var(--sage);
+  background: var(--correct-soft);
+  border: 3px solid var(--correct-on-light);
+  color: var(--correct-on-light);
   font-size: clamp(2.1rem, 4.2vw, 3.1rem);
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
-  box-shadow: 0 6px 16px rgba(42, 38, 32, 0.08);
+  box-shadow: 0 6px 16px rgba(30, 37, 65, 0.12);
   animation: badgePop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .reveal-badge.teacher {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--teacher-soft);
+  border-color: var(--teacher-on-light);
+  color: var(--teacher-on-light);
 }
 
 @keyframes badgePop {
@@ -159,7 +159,7 @@
   right: 0;
   bottom: 0;
   height: 6px;
-  background: rgba(216, 211, 200, 0.4);
+  background: rgba(30, 37, 65, 0.12);
   opacity: 0;
   transition: opacity 120ms ease;
 }
@@ -171,17 +171,17 @@
 .flash-bar-fill {
   width: 100%;
   height: 100%;
-  background: var(--accent);
+  background: var(--teacher-on-light);
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;
 }
 
-/* CURTAIN OVERLAY (GPU-composited tabletop cloth) */
+/* OBSERVATORY SHUTTER OVERLAY (GPU-composited) */
 .curtain {
   position: absolute;
   inset: 0;
-  background: var(--bear-bg);
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -201,7 +201,7 @@
   width: 100%;
   height: 100%;
   border-radius: 18px;
-  border: 2px dashed rgba(74, 68, 62, 0.24);
+  border: 2px dashed var(--hairline);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -211,43 +211,43 @@
   width: clamp(112px, 14vh, 138px);
   height: clamp(112px, 14vh, 138px);
   border-radius: 28px;
-  border: 2.5px solid var(--bear-border);
-  background: var(--surface);
-  color: var(--ink);
+  border: 2.5px solid var(--tile-edge);
+  background: var(--tile);
+  color: var(--tile-text);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-card);
-  transition: transform 90ms ease, background-color 110ms ease;
+  box-shadow: var(--tile-lift), 0 10px 24px rgba(8, 12, 26, 0.3);
+  transition: transform 80ms ease, box-shadow 80ms ease;
 }
 
 .curtain-cta svg {
   width: clamp(48px, 6.2vh, 62px);
   height: clamp(48px, 6.2vh, 62px);
-  stroke: var(--ink);
+  stroke: var(--tile-text);
   fill: none;
-  stroke-width: 2.2;
+  stroke-width: 2.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .curtain-cta:active {
-  transform: scale(0.95);
-  background: var(--bg-board);
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-edge);
 }
 
 .curtain-question {
   font-size: clamp(4.2rem, 11vh, 6.4rem);
   font-weight: 700;
-  color: var(--bear-border);
-  opacity: 0.32;
+  color: var(--text-muted);
+  opacity: 0.42;
   line-height: 1;
 }
 
 /* ANSWER DOCK — CONSTANT FIXED HEIGHT SO STAGE NEVER JUMPS */
 .answer-dock {
-  --dock-h: clamp(134px, 21vh, 174px);
+  --dock-h: clamp(140px, 21.5vh, 178px);
   flex: 0 0 var(--dock-h);
   height: var(--dock-h);
   width: min(100%, 760px);
@@ -258,47 +258,50 @@
 }
 
 .answer-dock.compact {
-  --dock-h: clamp(76px, 11vh, 96px);
+  --dock-h: clamp(78px, 11.2vh, 96px);
 }
 
 .keypad {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(8px, 1.3vw, 14px);
+  gap: clamp(10px, 1.4vw, 16px);
   width: 100%;
 }
 
+/* TACTILE WOODEN-BLOCK MOON TILES (4px SOLID LIP) */
 .num-btn {
-  min-height: clamp(60px, 9.2vh, 78px);
-  border-radius: 17px;
-  border: 2px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
+  min-height: clamp(64px, 9.2vh, 78px);
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--tile-edge);
+  background: var(--tile);
+  color: var(--tile-text);
   font-family: inherit;
-  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 3px 8px rgba(42, 38, 32, 0.05);
-  transition: transform 80ms ease, background-color 120ms ease, border-color 120ms ease, opacity 140ms ease;
+  box-shadow: var(--tile-lift);
+  transition: transform 75ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 75ms ease, opacity 140ms ease;
 }
 
 .num-btn:active:not(:disabled) {
-  transform: scale(0.95);
-  background: var(--bg-panel);
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-edge);
 }
 
 .num-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.38;
   cursor: default;
   box-shadow: none;
 }
 
+/* Gentle Aprikoosi tried state — no red */
 .num-btn.wrong {
-  background: var(--danger-soft);
-  border-color: var(--danger);
-  color: var(--danger);
-  opacity: 0.55;
+  background: var(--try-again-soft);
+  border-color: var(--try-again-on-light);
+  color: var(--try-again-on-light);
+  box-shadow: none;
+  opacity: 0.62;
 }
 
 .dock-action-bar {
@@ -318,7 +321,14 @@
 }
 
 .btn-next {
-  background: var(--sage);
+  background: var(--correct);
+  color: var(--on-feedback);
+  box-shadow: 0 4px 0 var(--correct-edge);
+}
+
+.btn-next:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--correct-edge);
 }
 
 .btn-next svg,
@@ -327,7 +337,7 @@
   height: 34px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 2.6;
+  stroke-width: 2.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -357,9 +367,9 @@
     gap: 8px;
   }
   .answer-dock {
-    --dock-h: 122px;
+    --dock-h: 126px;
   }
   .num-btn {
-    min-height: 54px;
+    min-height: 56px;
   }
 }

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <!-- Soft orbital halo behind star & rocket -->
+  <circle cx="110" cy="112" r="78" fill="#1B2242" opacity="0.55"/>
+  <circle cx="110" cy="112" r="78" fill="none" stroke="#7883B8" stroke-width="2.5" stroke-dasharray="6 8" opacity="0.55"/>
+  <!-- Quiet sparkle stars -->
+  <path d="M44 54 L47 63 L56 66 L47 69 L44 78 L41 69 L32 66 L41 63 Z" fill="#F4C247"/>
+  <path d="M178 62 L180 68 L186 70 L180 72 L178 78 L176 72 L170 70 L176 68 Z" fill="#FBF5E8" opacity="0.85"/>
+  <circle cx="172" cy="154" r="4" fill="#B4A7F0"/>
+  <circle cx="46" cy="148" r="3.5" fill="#74E0C6"/>
+  <!-- Big Honey Gold Reward Star -->
+  <path d="M110 38 L128 84 L177 87 L139 118 L152 166 L110 139 L68 166 L81 118 L43 87 L92 84 Z" fill="#F4C247" stroke="#E0A526" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M110 47 L123 82 L110 110 L97 82 Z" fill="#FBE08C" opacity="0.55"/>
+  <!-- Friendly Mini Rocket soaring across bottom-right -->
+  <g transform="translate(148, 134) rotate(32)">
+    <path d="M-6 22 Q0 36 6 22 Z" fill="#EE8C45"/>
+    <path d="M-3 22 Q0 30 3 22 Z" fill="#F4C247"/>
+    <path d="M-11 9 L-19 21 L-8 18 Z" fill="#F2937E"/>
+    <path d="M11 9 L19 21 L8 18 Z" fill="#F2937E"/>
+    <path d="M0 -26 C11 -14 14 4 11 19 L-11 19 C-14 4 -11 -14 0 -26 Z" fill="#F3F0E6"/>
+    <path d="M0 -26 C6 -20 9 -13 10 -7 L-10 -7 C-9 -13 -6 -20 0 -26 Z" fill="#F2937E"/>
+    <circle cx="0" cy="4" r="5.5" fill="#5A96D8" stroke="#1E2541" stroke-width="2.2"/>
+    <circle cx="-1.5" cy="2.5" r="1.6" fill="#FBF5E8" opacity="0.85"/>
+  </g>
+</svg>
