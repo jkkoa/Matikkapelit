@@ -62,9 +62,9 @@
   justify-self: center;
   padding: 7px 20px;
   border-radius: 999px;
-  background: var(--surface);
-  border: 1.5px solid var(--border-strong);
-  color: var(--ink);
+  background: var(--brand-soft);
+  border: 2px solid var(--brand-border);
+  color: var(--brand-ink);
   font-size: clamp(1.05rem, 1.8vw, 1.25rem);
   font-weight: 700;
   line-height: 1.1;
@@ -124,7 +124,8 @@
 .compare-card.tappable:active,
 .compare-card.tappable.pressed {
   transform: scale(0.975);
-  background: var(--bg-page);
+  background: var(--brand-soft);
+  border-color: var(--brand);
 }
 
 .compare-card.state-correct {
@@ -269,8 +270,8 @@
   aspect-ratio: 1 / 1;
   max-height: 176px;
   border-radius: 26px;
-  border: 2.5px dashed var(--border-strong);
-  background: var(--bg-page);
+  border: 2.5px dashed var(--brand-border);
+  background: var(--brand-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -305,8 +306,8 @@
 .slot-placeholder {
   font-size: clamp(2.6rem, 5.2vw, 3.8rem);
   font-weight: 700;
-  color: var(--curtain-border);
-  opacity: 0.34;
+  color: var(--brand-ink);
+  opacity: 0.45;
   line-height: 1;
 }
 
@@ -401,7 +402,8 @@
 .sym-btn:active:not(:disabled),
 .sym-btn.pressed:not(:disabled) {
   transform: scale(0.94);
-  background: var(--bg-game);
+  background: var(--brand-soft);
+  border-color: var(--brand);
 }
 
 .sym-btn:disabled {
@@ -433,6 +435,7 @@
 }
 
 .dock-action-bar .btn-primary,
+.dock-action-bar .btn-teacher,
 .dock-action-bar .btn-secondary {
   min-height: clamp(68px, 10vh, 84px);
   font-size: clamp(1.25rem, 2.2vw, 1.55rem);

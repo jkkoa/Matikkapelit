@@ -126,7 +126,7 @@ html, body {
   gap: 14px;
   padding: clamp(22px, 3vh, 32px) 22px;
   border-radius: var(--radius-card);
-  border: 2px solid var(--border);
+  border: 2px solid var(--brand-border);
   background: var(--brand-soft);
   color: var(--ink);
   text-decoration: none;
@@ -294,6 +294,9 @@ html, body {
    BUTTONS & TOOLS
    ========================================================================== */
 .btn-primary,
+.btn-brand,
+.btn-teacher,
+.btn-teacher-soft,
 .btn-secondary,
 .btn-danger,
 .btn-danger-outline {
@@ -310,10 +313,13 @@ html, body {
   justify-content: center;
   gap: 8px;
   text-decoration: none;
-  transition: transform 90ms ease, opacity 120ms ease, background-color 120ms ease;
+  transition: transform 90ms ease, opacity 120ms ease, background-color 120ms ease, border-color 120ms ease;
 }
 
 .btn-primary:active:not(:disabled),
+.btn-brand:active:not(:disabled),
+.btn-teacher:active:not(:disabled),
+.btn-teacher-soft:active:not(:disabled),
 .btn-secondary:active:not(:disabled),
 .btn-danger:active:not(:disabled),
 .btn-danger-outline:active:not(:disabled) {
@@ -325,10 +331,43 @@ html, body {
   color: #FFFFFF;
 }
 
-.btn-primary:disabled {
+.btn-brand {
+  background: var(--brand);
+  border-color: var(--brand-deep);
+  border-bottom-width: 5px;
+  color: #FFFFFF;
+}
+
+.btn-brand:active:not(:disabled) {
+  background: var(--brand-deep);
+  border-bottom-width: 2px;
+  transform: translateY(2px);
+}
+
+.btn-primary:disabled,
+.btn-brand:disabled {
   background: var(--btn-disabled-bg);
+  border-color: transparent;
+  border-bottom-width: 2px;
   color: var(--btn-disabled-ink);
   cursor: not-allowed;
+}
+
+.btn-teacher {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn-teacher-soft {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-teacher:disabled,
+.btn-teacher-soft:disabled {
+  opacity: 0.42;
+  cursor: default;
 }
 
 .btn-secondary {
@@ -402,12 +441,16 @@ html, body {
 
 .modal-card {
   width: min(100%, 400px);
-  background: var(--surface);
+  background: var(--danger-soft);
   border-radius: 22px;
-  border: 1.5px solid var(--border);
+  border: 2px solid var(--danger-border);
   box-shadow: var(--shadow-modal);
   padding: 28px 24px;
   text-align: center;
+}
+
+.modal-card .btn-secondary {
+  background: var(--surface);
 }
 
 .modal-title {

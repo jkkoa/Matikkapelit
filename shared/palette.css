@@ -24,6 +24,7 @@
   /* Teacher-only destructive actions (e.g. exit modal); never on kid answers */
   --danger: #C94842;
   --danger-soft: #FAEBEA;
+  --danger-border: rgba(201, 72, 66, 0.34);
 }
 
 /* ==========================================================================
@@ -45,9 +46,7 @@
   --brand-soft: #F7EDE9;
   --brand-deep: #984A2B;
   --brand-ink: #733821;
-
-  --curtain-bg: #EAE4D7;
-  --curtain-border: #5E564B;
+  --brand-border: rgba(185, 90, 53, 0.34);
 
   --btn-disabled-bg: #CFC9BC;
   --btn-disabled-ink: #FAF8F3;
@@ -81,9 +80,7 @@
   --brand-soft: #EFEDF5;
   --brand-deep: #584B87;
   --brand-ink: #423966;
-
-  --curtain-bg: #E2EAF2;
-  --curtain-border: #3E5168;
+  --brand-border: rgba(107, 92, 165, 0.34);
 
   --btn-disabled-bg: #BCC7D4;
   --btn-disabled-ink: #F4F7FA;
