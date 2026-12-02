@@ -167,7 +167,7 @@
   right: 0;
   bottom: 0;
   height: 6px;
-  background: rgba(180, 194, 210, 0.45);
+  background: var(--brand-soft);
   opacity: 0;
   transition: opacity 120ms ease;
 }
@@ -179,7 +179,7 @@
 .flash-bar-fill {
   width: 100%;
   height: 100%;
-  background: var(--accent);
+  background: var(--brand);
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;
@@ -189,7 +189,7 @@
 .curtain {
   position: absolute;
   inset: 0;
-  background: var(--curtain-bg);
+  background: var(--brand-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,7 +209,7 @@
   width: 100%;
   height: 100%;
   border-radius: 18px;
-  border: 2px dashed rgba(62, 81, 104, 0.24);
+  border: 2px dashed var(--brand-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -219,37 +219,39 @@
   width: clamp(112px, 14vh, 138px);
   height: clamp(112px, 14vh, 138px);
   border-radius: 28px;
-  border: 2.5px solid var(--curtain-border);
-  background: var(--surface);
-  color: var(--ink);
+  border: 2px solid var(--brand-deep);
+  border-bottom: 6px solid var(--brand-deep);
+  background: var(--brand);
+  color: #FFFFFF;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow-card);
-  transition: transform 90ms ease, background-color 110ms ease;
+  transition: transform 80ms ease, background-color 100ms ease, border-bottom-width 80ms ease;
 }
 
 .curtain-cta svg {
   width: clamp(48px, 6.2vh, 62px);
   height: clamp(48px, 6.2vh, 62px);
-  stroke: var(--ink);
+  stroke: currentColor;
   fill: none;
-  stroke-width: 2.2;
+  stroke-width: 2.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .curtain-cta:active {
-  transform: scale(0.95);
-  background: var(--bg-page);
+  transform: translateY(3px);
+  border-bottom-width: 3px;
+  background: var(--brand-deep);
 }
 
 .curtain-question {
   font-size: clamp(4.2rem, 11vh, 6.4rem);
   font-weight: 700;
-  color: var(--curtain-border);
-  opacity: 0.32;
+  color: var(--brand-ink);
+  opacity: 0.42;
   line-height: 1;
 }
 
@@ -293,7 +295,8 @@
 
 .num-btn:active:not(:disabled) {
   transform: scale(0.95);
-  background: var(--bg-game);
+  background: var(--brand-soft);
+  border-color: var(--brand);
 }
 
 .num-btn:disabled {

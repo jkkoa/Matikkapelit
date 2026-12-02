@@ -14,14 +14,13 @@ Reference document for adding future mini-games (**Lukusuora**, **Laskumato**, *
   - Correct / next button: `--sage: #3D855A`, `--sage-soft: #EAF4EE`
   - Try again (sole kid retry cue): `--ochre: #DF9E3E`, `--ochre-soft: #FBF3E4`
   - Teacher controls / current card: `--accent: #2E6FB8`, `--accent-soft: #E9F1FA`
-  - Exit confirmation (teacher-only — **never** on kid answers): `--danger: #C94842`, `--danger-soft: #FAEBEA`
+  - Exit confirmation (teacher-only — **never** on kid answers): `--danger: #C94842`, `--danger-soft: #FAEBEA` (exit modal background)
 - **Matikkapelit Cool Tokens (`data-theme="cool"`)**:
   - Page / game backgrounds: `--bg-page: #F4F7FA`, `--bg-game: #EBF0F6`
   - Card surface: `--surface: #FFFFFF`
   - Ink, ThinkMath dots & dark buttons: `--ink: #1E293B`, `--ink-soft: #55657A`, `--ink-faded: #7C8593` (faded wrong answer)
   - Borders: `--border: #D2DCE6`, `--border-strong: #B4C2D2`
-  - Signature dusty violet (icon & menu tiles only — never a game state): `--brand: #6B5CA5`, `--brand-soft: #EFEDF5`, `--brand-deep: #584B87`, `--brand-ink: #423966`
-  - Subitisaatio curtain cover: `--curtain-bg: #E2EAF2`, `--curtain-border: #3E5168`
+  - Signature dusty violet (icon, menu tiles, `Aloita`/`Uudestaan`, Subitisaatio curtain & eye CTA, comparison pill & `?` slot — never a feedback state): `--brand: #6B5CA5`, `--brand-soft: #EFEDF5`, `--brand-deep: #584B87`, `--brand-ink: #423966`
 - **Interaction & UX rules (iPad-first + Clevertouch `Taulu`)**:
   - **No-shame feedback**: Never show red on child-facing answers. Eliminated/tried answers fade cleanly to muted neutral (`--ink-faded` on `--bg-game`), while ochre (`--ochre` / `--ochre-soft`) alone signals "try again".
   - **Silent by design**: No audio engine or mute buttons.
