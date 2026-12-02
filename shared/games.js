@@ -12,7 +12,7 @@ window.MATIKKA_GAMES = [
   },
   {
     id: 'lukumaarien-vertailu',
-    title: 'Lukumäärien vertailu',
+    title: 'Vertailu',
     href: './games/lukumaarien-vertailu/',
     art: './img/planets/lukumaarien-vertailu.webp',
     ready: true

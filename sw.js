@@ -1,5 +1,8 @@
-/* Matikkapelit — Offline PWA Service Worker (Instant Stale-While-Revalidate) */
-const CACHE_NAME = 'matikkapelit-cache-v12';
+/* Matikkapelit — Offline PWA Service Worker
+ * Core app shell: Stale-While-Revalidate
+ * Media (/img/ and /fonts/): Precached and served Cache-First
+ */
+const CACHE_NAME = 'matikkapelit-cache-v13';
 
 const CORE_ASSETS = [
   './',
@@ -7,18 +10,6 @@ const CORE_ASSETS = [
   './manifest.json',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
-  './fonts/andika-regular.woff2',
-  './fonts/andika-bold.woff2',
-  './img/planets/subitisaatio.webp',
-  './img/planets/lukumaarien-vertailu.webp',
-  './img/rocket.webp',
-  './img/hands/hand-1.webp',
-  './img/hands/hand-2.webp',
-  './img/hands/hand-3.webp',
-  './img/hands/hand-4.webp',
-  './img/hands/hand-5.webp',
-  './img/croc/croc-open.webp',
-  './img/croc/croc-equal.webp',
   './shared/palette.css',
   './shared/style.css',
   './shared/games.js',
@@ -35,9 +26,22 @@ const CORE_ASSETS = [
   './games/lukumaarien-vertailu/app.js'
 ];
 
+const MEDIA_ASSETS = [
+  './fonts/andika-regular.woff2',
+  './fonts/andika-bold.woff2',
+  './img/planets/subitisaatio.webp',
+  './img/planets/lukumaarien-vertailu.webp',
+  './img/rocket.webp',
+  './img/hands/hand-1.webp',
+  './img/hands/hand-2.webp',
+  './img/hands/hand-3.webp',
+  './img/hands/hand-4.webp',
+  './img/hands/hand-5.webp'
+];
+
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then(cache => cache.addAll([...CORE_ASSETS, ...MEDIA_ASSETS]))
   );
   self.skipWaiting();
 });
@@ -58,15 +62,30 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Serve immediately from cache for snappy iPad menu transitions, refresh in background
-  event.respondWith(
-    caches.open(CACHE_NAME).then(async cache => {
-      const cached = await cache.match(req);
-      const networkPromise = fetch(req).then(res => {
+  const isMedia = /\/(img|fonts)\//.test(url.pathname);
+
+  if (isMedia) {
+    // Cache-First for static illustrations and fonts
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        const res = await fetch(req);
         if (res && res.ok) cache.put(req, res.clone());
         return res;
-      }).catch(() => cached);
-      return cached || networkPromise;
-    })
-  );
+      })
+    );
+  } else {
+    // Stale-While-Revalidate for core app shell
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        const cached = await cache.match(req);
+        const networkPromise = fetch(req).then(res => {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        }).catch(() => cached);
+        return cached || networkPromise;
+      })
+    );
+  }
 });

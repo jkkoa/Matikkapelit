@@ -1,11 +1,11 @@
-/* Lukumäärien vertailu — Game Engine (Audio-Free, Zero Pop-In, Instant Pointerdown) */
+/* Vertailu — Game Engine (Audio-Free, Pure Relational Signs, Zero Pop-In, 0ms Pointerdown) */
 (() => {
   const { MatikkaUI, MatikkaScheduler, MatikkaQuantities } = window;
 
   MatikkaUI.registerSW('../../sw.js');
 
   /* ========================================================================
-     CONFIG OPTIONS
+     CONFIG OPTIONS (Short 1-word labels + inline monochrome glyphs)
      ======================================================================== */
   const ROUND_LENGTH = 10;
 
@@ -19,7 +19,7 @@
   const FORMATS = [
     { id: 'subgroups', label: 'Pisteet' },
     { id: 'dots', label: 'Lautaset' },
-    { id: 'tenframe', label: 'Kymppiruudukko' },
+    { id: 'tenframe', label: 'Ruudukko' },
     { id: 'fingers', label: 'Sormet' },
     { id: 'dice', label: 'Nopat' },
     { id: 'numeral', label: 'Numerot' }
@@ -31,22 +31,16 @@
     { id: 'less', label: 'Vähemmän' }
   ];
 
-  const CROC_OPTIONS = [
-    { id: 'off', label: 'Ei' },
-    { id: 'on', label: 'Kyllä' }
-  ];
-
   const MODES = [
     { id: 'player', label: 'iPad' },
     { id: 'teacher', label: 'Taulu' }
   ];
 
-  // Retain & decode WebP assets into GPU memory during setup so gameplay has 0 pop-in
+  // Retain & decode WebP assets into GPU memory during setup so end screen has 0 pop-in
   const PRELOADED_ASSETS = [];
   if (typeof Image !== 'undefined') {
     for (const src of [
-      '../../img/croc/croc-open.webp',
-      '../../img/croc/croc-equal.webp',
+      '../../img/planets/lukumaarien-vertailu.webp',
       '../../img/rocket.webp'
     ]) {
       const img = new Image();
@@ -59,39 +53,13 @@
     }
   }
 
-  // Nothing checked in Kuvat by default
+  // Sensible default quantity formats pre-selected so Aloita is ready immediately
   const config = {
     rangeId: '1-10',
-    formats: new Set(),
+    formats: new Set(['subgroups', 'dots', 'tenframe', 'fingers', 'dice']),
     taskId: 'symbol',
-    crocId: 'off',
     modeId: 'player'
   };
-
-  /* ========================================================================
-     FAST INSTANT TAP HELPER (pointerdown for 0ms iPad feel + keyboard support)
-     ======================================================================== */
-  function bindFastTap(node, handler) {
-    if (!node) return;
-    let lastTouchTime = 0;
-
-    node.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary || e.button > 0) return;
-      if (node.disabled) return;
-      lastTouchTime = performance.now();
-      e.preventDefault();
-      node.classList.add('pressed');
-      handler(e);
-      setTimeout(() => node.classList.remove('pressed'), 90);
-    });
-
-    // Fallback for keyboard Enter/Space activation or synthetic clicks
-    node.addEventListener('click', (e) => {
-      if (performance.now() - lastTouchTime < 450) return;
-      if (node.disabled) return;
-      handler(e);
-    });
-  }
 
   /* ========================================================================
      DOM ELEMENTS
@@ -103,7 +71,6 @@
     setupRange: document.getElementById('setup-range'),
     setupFormat: document.getElementById('setup-format'),
     setupTask: document.getElementById('setup-task'),
-    setupCroc: document.getElementById('setup-croc'),
     setupMode: document.getElementById('setup-mode'),
     btnStart: document.getElementById('btn-start'),
 
@@ -123,8 +90,6 @@
     compareSlot: document.getElementById('compare-slot'),
     slotPlaceholder: document.getElementById('slot-placeholder'),
     slotStick: document.getElementById('slot-stick'),
-    slotCrocOpen: document.getElementById('slot-croc-open'),
-    slotCrocEqual: document.getElementById('slot-croc-equal'),
 
     symbolBar: document.getElementById('symbol-bar'),
     symbolBtns: Array.from(document.querySelectorAll('#symbol-bar .sym-btn')),
@@ -199,7 +164,6 @@
     range: [],
     format: [],
     task: [],
-    croc: [],
     mode: []
   };
 
@@ -224,7 +188,7 @@
       btn.className = 'seg-btn';
       btn.dataset.val = opt.id;
       btn.textContent = opt.label;
-      bindFastTap(btn, () => {
+      MatikkaUI.bindFastTap(btn, () => {
         onPick(opt.id);
         syncSetupState();
       });
@@ -241,10 +205,11 @@
     for (const opt of options) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'seg-btn';
+      btn.className = 'seg-btn seg-tile';
       btn.dataset.val = opt.id;
-      btn.textContent = opt.label;
-      bindFastTap(btn, () => {
+      const glyph = MatikkaUI.FORMAT_ICONS[opt.id] || '';
+      btn.innerHTML = `${glyph}<span>${opt.label}</span>`;
+      MatikkaUI.bindFastTap(btn, () => {
         if (btn.disabled || getRange().numbersOnly) return;
         if (setRef.has(opt.id)) {
           setRef.delete(opt.id);
@@ -285,12 +250,6 @@
       b.setAttribute('aria-pressed', String(on));
     }
 
-    for (const b of setupButtons.croc) {
-      const on = b.dataset.val === config.crocId;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
-    }
-
     for (const b of setupButtons.mode) {
       const on = b.dataset.val === config.modeId;
       b.classList.toggle('active', on);
@@ -304,7 +263,6 @@
     setupButtons.range = buildSingleSelect(el.setupRange, RANGES, v => { config.rangeId = v; });
     setupButtons.format = buildMultiSelect(el.setupFormat, FORMATS, config.formats);
     setupButtons.task = buildSingleSelect(el.setupTask, TASKS, v => { config.taskId = v; });
-    setupButtons.croc = buildSingleSelect(el.setupCroc, CROC_OPTIONS, v => { config.crocId = v; });
     setupButtons.mode = buildSingleSelect(el.setupMode, MODES, v => { config.modeId = v; });
     syncSetupState();
   }
@@ -412,32 +370,7 @@
   }
 
   function renderProgress() {
-    const { completed, total } = session.progress();
-    const dots = el.progressDots.children;
-    if (dots.length !== total) {
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i < total; i++) {
-        const span = document.createElement('span');
-        span.className = 'prog-dot';
-        frag.appendChild(span);
-      }
-      el.progressDots.replaceChildren(frag);
-    }
-    for (let i = 0; i < total; i++) {
-      const dot = el.progressDots.children[i];
-      dot.classList.toggle('done', i < completed);
-      dot.classList.toggle('current', i === completed);
-    }
-  }
-
-  function syncDockVisualsForRound() {
-    const useCroc = config.crocId === 'on';
-    for (const btn of el.symbolBtns) {
-      const stickEl = btn.querySelector('.sym-stick');
-      const crocEl = btn.querySelector('.sym-croc');
-      if (stickEl) stickEl.classList.toggle('hidden', useCroc);
-      if (crocEl) crocEl.classList.toggle('hidden', !useCroc);
-    }
+    MatikkaUI.renderProgressDots(el.progressDots, session.progress());
   }
 
   function startRound() {
@@ -473,7 +406,6 @@
       el.taskPill.classList.add('hidden');
     }
 
-    syncDockVisualsForRound();
     prepareTurn();
   }
 
@@ -487,39 +419,21 @@
 
   function resetSlotVisuals() {
     const isCardTapTask = config.taskId !== 'symbol';
-    el.compareSlot.classList.remove('filled', 'teacher', 'croc-filled');
+    el.compareSlot.classList.remove('filled', 'teacher');
     el.compareSlot.classList.toggle('quiet', isCardTapTask);
 
     el.slotPlaceholder.classList.toggle('hidden', isCardTapTask);
     el.slotStick.classList.add('hidden');
-    el.slotCrocOpen.classList.add('hidden');
-    el.slotCrocEqual.classList.add('hidden');
   }
 
-  function showSlotVisual(rel, useCroc, isTeacher) {
+  function showSlotVisual(rel, isTeacher) {
     el.compareSlot.classList.remove('quiet');
     el.compareSlot.classList.add('filled');
     el.compareSlot.classList.toggle('teacher', isTeacher);
-    el.compareSlot.classList.toggle('croc-filled', useCroc);
 
     el.slotPlaceholder.classList.add('hidden');
-    el.slotStick.classList.add('hidden');
-    el.slotCrocOpen.classList.add('hidden');
-    el.slotCrocEqual.classList.add('hidden');
-
-    if (!useCroc) {
-      el.slotStick.innerHTML = STICK_SVG[rel] || STICK_SVG.eq;
-      el.slotStick.classList.remove('hidden');
-      return;
-    }
-
-    if (rel === 'eq') {
-      el.slotCrocEqual.classList.remove('hidden');
-    } else {
-      // croc-open.webp opens RIGHT (<); mirror horizontally for LEFT (>)
-      el.slotCrocOpen.classList.toggle('mirror', rel === 'gt');
-      el.slotCrocOpen.classList.remove('hidden');
-    }
+    el.slotStick.innerHTML = STICK_SVG[rel] || STICK_SVG.eq;
+    el.slotStick.classList.remove('hidden');
   }
 
   function resetTurnUI() {
@@ -598,8 +512,14 @@
     renderProgress();
     resetTurnUI();
 
+    el.stimLeft.classList.add('is-swapping');
+    el.stimRight.classList.add('is-swapping');
     el.stimLeft.innerHTML = MatikkaQuantities.render(leftVal, leftFmt);
     el.stimRight.innerHTML = MatikkaQuantities.render(rightVal, rightFmt);
+    requestAnimationFrame(() => {
+      el.stimLeft.classList.remove('is-swapping');
+      el.stimRight.classList.remove('is-swapping');
+    });
   }
 
   function enableAdvanceNextFrame() {
@@ -620,7 +540,6 @@
   }
 
   function revealComparison(isTeacher) {
-    const useCroc = config.crocId === 'on';
     const focusClass = isTeacher ? 'state-teacher-focus' : 'state-correct';
 
     el.cardLeft.classList.remove('tappable', 'state-retry', 'state-wrong');
@@ -636,7 +555,7 @@
       (targetIsLeft ? el.cardLeft : el.cardRight).classList.add(focusClass);
     }
 
-    showSlotVisual(correctRel, useCroc, isTeacher);
+    showSlotVisual(correctRel, isTeacher);
 
     const leftTarget = correctRel === 'eq' || (config.taskId === 'less' ? leftVal < rightVal : leftVal > rightVal);
     const rightTarget = correctRel === 'eq' || (config.taskId === 'less' ? rightVal < leftVal : rightVal > leftVal);
@@ -753,26 +672,62 @@
   }
 
   /* ========================================================================
-     EVENT LISTENERS (INSTANT POINTERDOWN)
+     EVENT LISTENERS (0ms pointerdown + board/clicker keyboard shortcuts)
      ======================================================================== */
-  bindFastTap(el.btnStart, startRound);
+  MatikkaUI.bindFastTap(el.btnStart, startRound);
 
   for (const btn of el.symbolBtns) {
-    bindFastTap(btn, () => {
+    MatikkaUI.bindFastTap(btn, () => {
       if (btn.disabled) return;
       handleSymbolTap(btn.dataset.rel, btn);
     });
   }
 
-  bindFastTap(el.cardLeft, () => handleCardTap('left', el.cardLeft));
-  bindFastTap(el.cardRight, () => handleCardTap('right', el.cardRight));
+  MatikkaUI.bindFastTap(el.cardLeft, () => handleCardTap('left', el.cardLeft));
+  MatikkaUI.bindFastTap(el.cardRight, () => handleCardTap('right', el.cardRight));
 
-  bindFastTap(el.btnNext, nextTurn);
-  bindFastTap(el.btnGmReveal, revealForTeacher);
-  bindFastTap(el.btnGmNext, nextTurn);
+  MatikkaUI.bindFastTap(el.btnNext, nextTurn);
+  MatikkaUI.bindFastTap(el.btnGmReveal, revealForTeacher);
+  MatikkaUI.bindFastTap(el.btnGmNext, nextTurn);
 
-  bindFastTap(el.btnEndSetup, returnToSetup);
-  bindFastTap(el.btnEndAgain, startRound);
+  MatikkaUI.bindFastTap(el.btnEndSetup, returnToSetup);
+  MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
+
+  window.addEventListener('keydown', (e) => {
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
+      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+      return;
+    }
+    if (phase === 'answering' || phase === 'retry') {
+      if (config.modeId === 'teacher' && (e.code === 'Space' || e.key === 'Enter')) {
+        e.preventDefault();
+        revealForTeacher();
+      } else if (config.modeId === 'player') {
+        if (config.taskId === 'symbol') {
+          const map = { '>': 'gt', '1': 'gt', '=': 'eq', '2': 'eq', '<': 'lt', '3': 'lt' };
+          const rel = map[e.key];
+          if (rel) {
+            const btn = el.symbolBtns.find(b => b.dataset.rel === rel);
+            if (btn && !btn.disabled) {
+              e.preventDefault();
+              handleSymbolTap(rel, btn);
+            }
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          handleCardTap('left', el.cardLeft);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          handleCardTap('right', el.cardRight);
+        }
+      }
+    } else if (phase === 'verified') {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        nextTurn();
+      }
+    }
+  });
 
   initSetup();
 })();
