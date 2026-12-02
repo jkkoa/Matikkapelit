@@ -359,7 +359,7 @@
 
     el.stimulusLayer.innerHTML = MatikkaQuantities.render(currentValue, currentFormat);
 
-    el.stageCard.classList.remove('state-correct', 'state-retry');
+    el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
     el.revealBadge.classList.add('hidden');
     el.revealBadge.classList.remove('teacher');
 
@@ -487,7 +487,7 @@
     renderProgress();
 
     el.curtain.classList.add('open');
-    el.stageCard.classList.add('state-correct');
+    el.stageCard.classList.add('state-teacher-focus');
 
     el.revealBadge.textContent = String(currentValue);
     el.revealBadge.classList.add('teacher');

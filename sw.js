@@ -1,5 +1,5 @@
 /* Matikkapelit — Offline PWA Service Worker (Instant Stale-While-Revalidate) */
-const CACHE_NAME = 'matikkapelit-cache-v10';
+const CACHE_NAME = 'matikkapelit-cache-v11';
 
 const CORE_ASSETS = [
   './',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './img/hands/hand-5.webp',
   './img/croc/croc-open.webp',
   './img/croc/croc-equal.webp',
+  './shared/palette.css',
   './shared/style.css',
   './shared/games.js',
   './shared/scheduler.js',

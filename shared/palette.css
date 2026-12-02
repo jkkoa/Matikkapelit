@@ -1,0 +1,99 @@
+/* Shared Sibling Palette — Identical file across Kirjainpelit (warm) and Matikkapelit (cool)
+ * Activate a sibling theme via <html data-theme="warm"> or <html data-theme="cool">.
+ *
+ * Semantic rules:
+ * - State colors (sage, ochre, accent blue, danger red) are identical in both apps.
+ * - Danger red is teacher-only (e.g. exit confirmation) and NEVER shown on kid answers.
+ * - Wrong kid answers fade to muted neutral (--ink-faded on --bg-game); ochre alone signals "try again".
+ * - Each app has one non-state signature color (--brand) for icon, hub, and app identity.
+ */
+
+/* ==========================================================================
+   SHARED STATE COLORS (BOTH APPS)
+   ========================================================================== */
+:root {
+  --sage: #3D855A;
+  --sage-soft: #EAF4EE;
+
+  --ochre: #DF9E3E;
+  --ochre-soft: #FBF3E4;
+
+  --accent: #2E6FB8;
+  --accent-soft: #E9F1FA;
+
+  /* Teacher-only destructive actions (e.g. exit modal); never on kid answers */
+  --danger: #C94842;
+  --danger-soft: #FAEBEA;
+}
+
+/* ==========================================================================
+   KIRJAINPELIT — WARM SIBLING (TERRACOTTA SIGNATURE)
+   ========================================================================== */
+:root[data-theme="warm"] {
+  --bg-page: #FAF8F3;
+  --bg-game: #F3EFE6;
+  --surface: #FFFFFF;
+
+  --ink: #262A2F;
+  --ink-soft: #5E646C;
+  --ink-faded: #8C877E;
+
+  --border: #D8D3C8;
+  --border-strong: #BEB8AC;
+
+  --brand: #B95A35;
+  --brand-soft: #F7EDE9;
+  --brand-deep: #984A2B;
+  --brand-ink: #733821;
+
+  --curtain-bg: #EAE4D7;
+  --curtain-border: #5E564B;
+
+  --btn-disabled-bg: #CFC9BC;
+  --btn-disabled-ink: #FAF8F3;
+
+  --shadow-tile: 0 4px 12px rgba(38, 42, 47, 0.05);
+  --shadow-btn: 0 3px 8px rgba(38, 42, 47, 0.055);
+  --shadow-badge: 0 4px 12px rgba(38, 42, 47, 0.08);
+  --shadow-card: 0 8px 22px rgba(38, 42, 47, 0.075), 0 2px 5px rgba(38, 42, 47, 0.045);
+  --shadow-shell: 0 10px 30px rgba(38, 42, 47, 0.06);
+  --shadow-modal: 0 16px 40px rgba(38, 42, 47, 0.18);
+  --shadow-end: 0 18px 46px rgba(38, 42, 47, 0.2);
+  --backdrop: rgba(38, 42, 47, 0.44);
+}
+
+/* ==========================================================================
+   MATIKKAPELIT — COOL SIBLING (DUSTY VIOLET SIGNATURE)
+   ========================================================================== */
+:root[data-theme="cool"] {
+  --bg-page: #F4F7FA;
+  --bg-game: #EBF0F6;
+  --surface: #FFFFFF;
+
+  --ink: #1E293B;
+  --ink-soft: #55657A;
+  --ink-faded: #7C8593;
+
+  --border: #D2DCE6;
+  --border-strong: #B4C2D2;
+
+  --brand: #6B5CA5;
+  --brand-soft: #EFEDF5;
+  --brand-deep: #584B87;
+  --brand-ink: #423966;
+
+  --curtain-bg: #E2EAF2;
+  --curtain-border: #3E5168;
+
+  --btn-disabled-bg: #BCC7D4;
+  --btn-disabled-ink: #F4F7FA;
+
+  --shadow-tile: 0 4px 12px rgba(30, 41, 59, 0.05);
+  --shadow-btn: 0 3px 8px rgba(30, 41, 59, 0.055);
+  --shadow-badge: 0 4px 12px rgba(30, 41, 59, 0.08);
+  --shadow-card: 0 8px 22px rgba(30, 41, 59, 0.075), 0 2px 5px rgba(30, 41, 59, 0.045);
+  --shadow-shell: 0 10px 30px rgba(30, 41, 59, 0.06);
+  --shadow-modal: 0 16px 40px rgba(30, 41, 59, 0.18);
+  --shadow-end: 0 18px 46px rgba(30, 41, 59, 0.2);
+  --backdrop: rgba(30, 41, 59, 0.44);
+}
