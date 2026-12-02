@@ -4,8 +4,8 @@ Esikoulun matematiikkapelejä iPadeille ja kosketustauluille. Staattinen, ääne
 
 ## Pelit
 
-- **Subitisaatio** (`games/subitisaatio/`) — Määrän tunnistaminen silmäyksellä (`1–5`, `1–10`, `5–10`). Valittavat esitystavat: pisteet, lautaset, kymppiruudukko, sormet ja nopat. Sisältää `iPad`- ja `Taulu`-tilat.
-- **Lukumäärien vertailu** (`games/lukumaarien-vertailu/`) — Lukumäärien ja lukujen vertailu (`1–5`, `1–10`, `5–10`, `1–20` numeroilla). Tilat: `> = <`, `Enemmän`, `Vähemmän`, valinnainen krokotiili sekä `iPad`- ja `Taulu`-tilat.
+- **Subitisaatio** (`games/subitisaatio/`) — Määrän tunnistaminen silmäyksellä (`1–5`, `1–10`, `5–10`). Valittavat esitystavat: pisteet, lautaset, ruudukko, sormet ja nopat. Sisältää `iPad`- ja `Taulu`-tilat.
+- **Vertailu** (`games/lukumaarien-vertailu/`) — Lukumäärien ja lukujen vertailu (`1–5`, `1–10`, `5–10`, `1–20` numeroilla). Tilat: `> = <`, `Enemmän`, `Vähemmän` sekä `iPad`- ja `Taulu`-tilat.
 
 ## Suunnitellut lisäykset
 

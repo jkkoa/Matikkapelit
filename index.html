@@ -17,7 +17,7 @@
 </head>
 <body>
   <main class="screen hub-screen">
-    <div class="hub-shell">
+    <div class="hub-container">
       <header class="hub-header">
         <div class="hub-brand">
           <img class="hub-icon" src="./icons/icon-192.svg" alt="" decoding="sync" draggable="false" />
@@ -27,6 +27,14 @@
 
       <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli"></nav>
     </div>
+
+    <!-- Calm curved lunar horizon (100% still) -->
+    <svg class="hub-horizon" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,118 Q720,10 1440,118 L1440,170 L0,170 Z" fill="var(--horizon-back)" />
+      <ellipse cx="320" cy="128" rx="64" ry="14" fill="var(--horizon-front)" />
+      <ellipse cx="1010" cy="116" rx="48" ry="11" fill="var(--horizon-front)" />
+      <ellipse cx="1210" cy="144" rx="28" ry="7" fill="var(--horizon-front)" />
+    </svg>
   </main>
 
   <script src="./shared/ui.js"></script>
@@ -37,9 +45,6 @@
 
       const grid = document.getElementById('hub-grid');
       const readyGames = (window.MATIKKA_GAMES || []).filter(g => g.ready);
-      if (readyGames.length === 1) {
-        grid.classList.add('single-game');
-      }
 
       grid.innerHTML = readyGames.map(game => `
         <a class="game-tile" href="${game.href}">

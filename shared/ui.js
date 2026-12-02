@@ -1,4 +1,4 @@
-/* Matikkapelit — Shared UI Utilities (Icons, Exit modal, PWA SW) */
+/* Matikkapelit — Shared UI Utilities (Icons, Fast Tap, Progress, Exit Modal, PWA SW) */
 window.MatikkaUI = (() => {
   const ICON_CLOSE = `
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -24,6 +24,48 @@ window.MatikkaUI = (() => {
       <polyline points="13 6 19 12 13 18"></polyline>
     </svg>`;
 
+  /* Crisp monochrome mini-glyphs for Kuvat setup pills */
+  const FORMAT_ICONS = {
+    subgroups: `
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="6" cy="7" r="2.2" fill="currentColor" stroke="none"></circle>
+        <circle cx="14" cy="7" r="2.2" fill="currentColor" stroke="none"></circle>
+        <circle cx="10" cy="14" r="2.2" fill="currentColor" stroke="none"></circle>
+      </svg>`,
+    dots: `
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.5"></circle>
+        <circle cx="7.4" cy="8.2" r="1.4" fill="currentColor" stroke="none"></circle>
+        <circle cx="12.6" cy="8.6" r="1.4" fill="currentColor" stroke="none"></circle>
+        <circle cx="10" cy="12.8" r="1.4" fill="currentColor" stroke="none"></circle>
+      </svg>`,
+    tenframe: `
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="2" y="5" width="16" height="10" rx="2"></rect>
+        <line x1="2" y1="10" x2="18" y2="10"></line>
+        <line x1="7.3" y1="5" x2="7.3" y2="15"></line>
+        <line x1="12.7" y1="5" x2="12.7" y2="15"></line>
+      </svg>`,
+    fingers: `
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M6.5 11V5.5a1.2 1.2 0 0 1 2.4 0V10"></path>
+        <path d="M8.9 9.8V4.2a1.2 1.2 0 0 1 2.4 0V10"></path>
+        <path d="M11.3 10V5.8a1.2 1.2 0 0 1 2.4 0V13a4.5 4.5 0 0 1-4.5 4.5h-.8A4.2 4.2 0 0 1 4.2 13.3V10.5a1.2 1.2 0 0 1 2.3-.4"></path>
+      </svg>`,
+    dice: `
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="3" y="3" width="14" height="14" rx="3"></rect>
+        <circle cx="7" cy="7" r="1.3" fill="currentColor" stroke="none"></circle>
+        <circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none"></circle>
+        <circle cx="13" cy="13" r="1.3" fill="currentColor" stroke="none"></circle>
+      </svg>`,
+    numeral: `
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M7 6.5 L10 4 V16"></path>
+        <line x1="7" y1="16" x2="13" y2="16"></line>
+      </svg>`
+  };
+
   function registerSW(swPath = './sw.js') {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
@@ -32,16 +74,63 @@ window.MatikkaUI = (() => {
     }
   }
 
+  /* 0ms iPad pointerdown tap with visual depression & keyboard click fallback */
+  function bindFastTap(node, handler) {
+    if (!node) return;
+    let lastTouchTime = 0;
+
+    node.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button > 0) return;
+      if (node.disabled) return;
+      lastTouchTime = performance.now();
+      e.preventDefault();
+      node.classList.add('pressed');
+      handler(e);
+      setTimeout(() => node.classList.remove('pressed'), 90);
+    });
+
+    node.addEventListener('click', (e) => {
+      if (performance.now() - lastTouchTime < 450) return;
+      if (node.disabled) return;
+      handler(e);
+    });
+  }
+
+  function renderProgressDots(container, { completed, total, openEnded = false }) {
+    if (!container) return;
+    if (openEnded) {
+      container.classList.add('hidden');
+      return;
+    }
+
+    container.classList.remove('hidden');
+    if (container.children.length !== total) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < total; i++) {
+        const span = document.createElement('span');
+        span.className = 'prog-dot';
+        frag.appendChild(span);
+      }
+      container.replaceChildren(frag);
+    }
+
+    for (let i = 0; i < total; i++) {
+      const dot = container.children[i];
+      dot.classList.toggle('done', i < completed);
+      dot.classList.toggle('current', i === completed);
+    }
+  }
+
   function wireExitModal({ triggerBtn, modal, cancelBtn, confirmBtn, onConfirm }) {
-    if (!triggerBtn || !modal) return;
+    if (!triggerBtn || !modal) return null;
     triggerBtn.innerHTML = ICON_CLOSE;
 
     const open = () => modal.classList.remove('hidden');
     const close = () => modal.classList.add('hidden');
 
-    triggerBtn.addEventListener('click', open);
-    cancelBtn.addEventListener('click', close);
-    confirmBtn.addEventListener('click', () => {
+    bindFastTap(triggerBtn, open);
+    bindFastTap(cancelBtn, close);
+    bindFastTap(confirmBtn, () => {
       close();
       if (typeof onConfirm === 'function') onConfirm();
     });
@@ -57,7 +146,10 @@ window.MatikkaUI = (() => {
     ICON_CLOSE,
     ICON_EYE,
     ICON_ARROW_RIGHT,
+    FORMAT_ICONS,
     registerSW,
+    bindFastTap,
+    renderProgressDots,
     wireExitModal
   };
 })();

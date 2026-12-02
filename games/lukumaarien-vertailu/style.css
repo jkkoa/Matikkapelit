@@ -1,64 +1,21 @@
-/* Lukumäärien vertailu — iPad Landscape First + Clevertouch Taulu */
-
-.seg-btn:disabled {
-  opacity: 0.36;
-  cursor: not-allowed;
-  transform: none;
-}
+/* Vertailu — iPad Landscape First + Clevertouch Taulu */
 
 .compare-screen {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   background: var(--bg-game);
   padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   gap: clamp(10px, 1.6vh, 18px);
 }
 
-/* TOP BAR */
-.game-topbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  flex-shrink: 0;
-}
-
-.progress-dots {
-  justify-self: start;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: clamp(6px, 0.9vw, 10px);
-  padding: 6px 12px;
-  background: var(--bg-page);
-  border: 1.5px solid var(--border);
-  border-radius: 999px;
-}
-
-.prog-dot {
-  width: clamp(14px, 1.5vw, 19px);
-  height: clamp(14px, 1.5vw, 19px);
-  border-radius: 50%;
-  border: 2px solid var(--border-strong);
-  background: var(--surface);
-  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
-}
-
-.prog-dot.done {
-  background: var(--sage);
-  border-color: var(--sage);
-}
-
-.prog-dot.current {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  transform: scale(1.16);
-}
-
+/* CENTER TOP BAR PILL (Enemmän / Vähemmän) */
 .task-pill {
+  grid-column: 2;
   justify-self: center;
   padding: 7px 20px;
   border-radius: 999px;
@@ -71,17 +28,10 @@
   letter-spacing: -0.01em;
 }
 
-.topbar-tools {
-  grid-column: 3;
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-/* CENTER STAGE — COMPACT CARDS + GENEROUS CENTER SIGN/CROCODILE SQUARE */
+/* CENTER STAGE — COMPACT CARDS + GENEROUS CENTER SIGN SQUARE */
 .stage-zone {
+  position: relative;
+  z-index: 1;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
@@ -105,41 +55,45 @@
   height: 100%;
   background: var(--surface);
   border: 2.5px solid var(--border);
-  border-radius: 26px;
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: clamp(14px, 2.2vh, 24px);
-  transition: transform 75ms ease, border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
+  transition: transform 75ms ease, border-bottom-width 75ms ease, border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
 }
 
 .compare-card.tappable {
   cursor: pointer;
   border-color: var(--border-strong);
+  border-bottom-width: 5px;
 }
 
 .compare-card.tappable:active,
 .compare-card.tappable.pressed {
-  transform: scale(0.975);
+  transform: translateY(3px);
+  border-bottom-width: 2.5px;
   background: var(--brand-soft);
   border-color: var(--brand);
 }
 
 .compare-card.state-correct {
   border-color: var(--sage);
+  border-bottom-width: 2.5px;
   background: var(--sage-soft);
 }
 
 .compare-card.state-teacher-focus {
   border-color: var(--accent);
+  border-bottom-width: 2.5px;
   background: var(--accent-soft);
 }
 
 .compare-card.state-retry {
-  border-color: var(--ochre);
+  border-color: var(--ochre-deep);
   border-width: 3px;
   background: var(--ochre-soft);
 }
@@ -147,6 +101,7 @@
 /* No red on kid answers: fade already-tried card to muted neutral */
 .compare-card.state-wrong {
   border-color: var(--border);
+  border-bottom-width: 2.5px;
   background: var(--bg-game);
   box-shadow: none;
   cursor: default;
@@ -163,7 +118,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 120ms ease, filter 120ms ease;
+  transition: opacity 140ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 120ms ease;
+}
+
+.stimulus-layer.is-swapping {
+  opacity: 0;
+  transform: scale(0.97);
 }
 
 .compare-card .qty-svg {
@@ -200,7 +160,7 @@
   height: clamp(48px, 5.2vw, 64px);
   padding: 0 10px;
   border-radius: 15px;
-  background: var(--sage-soft);
+  background: var(--surface);
   border: 2.5px solid var(--sage);
   color: var(--sage);
   font-size: clamp(1.45rem, 2.6vw, 2.05rem);
@@ -220,7 +180,7 @@
 }
 
 .reveal-badge.teacher {
-  background: var(--accent-soft);
+  background: var(--surface);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -269,7 +229,7 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   max-height: 176px;
-  border-radius: 26px;
+  border-radius: var(--radius-card);
   border: 2.5px dashed var(--brand-border);
   background: var(--brand-soft);
   display: flex;
@@ -297,10 +257,6 @@
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
-}
-
-.compare-slot.filled.croc-filled {
-  background: var(--surface);
 }
 
 .slot-placeholder {
@@ -340,21 +296,11 @@
   stroke-linejoin: round;
 }
 
-.croc-img {
-  width: 94%;
-  height: 94%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-}
-
-.croc-img.mirror {
-  transform: scaleX(-1);
-}
-
 /* ANSWER DOCK — CONSTANT FIXED HEIGHT SO STAGE NEVER JUMPS */
 .answer-dock {
-  --dock-h: clamp(96px, 13.8vh, 120px);
+  position: relative;
+  z-index: 1;
+  --dock-h: clamp(98px, 14vh, 122px);
   flex: 0 0 var(--dock-h);
   height: var(--dock-h);
   width: min(100%, 760px);
@@ -364,7 +310,7 @@
   justify-content: center;
 }
 
-/* SQUARE SIGN BUTTONS MATCHING THE CENTER SQUARE */
+/* SQUARE 3D KEYCAP SIGN BUTTONS MATCHING THE CENTER SQUARE */
 .symbol-bar {
   display: flex;
   align-items: center;
@@ -376,8 +322,9 @@
   width: clamp(86px, 12.2vh, 108px);
   height: clamp(86px, 12.2vh, 108px);
   aspect-ratio: 1 / 1;
-  border-radius: 22px;
+  border-radius: 20px;
   border: 2.5px solid var(--border-strong);
+  border-bottom-width: 5px;
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
@@ -386,7 +333,7 @@
   justify-content: center;
   padding: 8px;
   box-shadow: var(--shadow-btn);
-  transition: transform 70ms ease, background-color 100ms ease, border-color 100ms ease, opacity 120ms ease;
+  transition: transform 75ms ease, border-bottom-width 75ms ease, background-color 100ms ease, border-color 100ms ease, opacity 120ms ease;
 }
 
 .sym-btn .rel-svg {
@@ -394,14 +341,10 @@
   height: 68%;
 }
 
-.sym-btn .croc-img {
-  width: 94%;
-  height: 94%;
-}
-
 .sym-btn:active:not(:disabled),
 .sym-btn.pressed:not(:disabled) {
-  transform: scale(0.94);
+  transform: translateY(3px);
+  border-bottom-width: 2.5px;
   background: var(--brand-soft);
   border-color: var(--brand);
 }
@@ -416,14 +359,10 @@
 .sym-btn.wrong {
   background: var(--bg-game);
   border-color: var(--border);
+  border-bottom-width: 2.5px;
   color: var(--ink-faded);
   opacity: 1;
   box-shadow: none;
-}
-
-.sym-btn.wrong .croc-img {
-  opacity: 0.42;
-  filter: grayscale(0.85);
 }
 
 .dock-action-bar {
@@ -434,7 +373,7 @@
   width: 100%;
 }
 
-.dock-action-bar .btn-primary,
+.dock-action-bar .btn-next,
 .dock-action-bar .btn-teacher,
 .dock-action-bar .btn-secondary {
   min-height: clamp(68px, 10vh, 84px);
@@ -442,10 +381,6 @@
   padding: 0 36px;
   flex: 1 1 0;
   max-width: 280px;
-}
-
-.btn-next {
-  background: var(--sage);
 }
 
 .btn-next svg {

@@ -1,11 +1,11 @@
-/* Subitisaatio — Game Engine (Audio-Free, Fast Persistent Setup DOM) */
+/* Subitisaatio — Game Engine (Audio-Free, Fast Persistent Setup DOM, 0ms Pointerdown) */
 (() => {
   const { MatikkaUI, MatikkaScheduler, MatikkaQuantities } = window;
 
   MatikkaUI.registerSW('../../sw.js');
 
   /* ========================================================================
-     CONFIG OPTIONS
+     CONFIG OPTIONS (Short 1-word labels + inline monochrome glyphs)
      ======================================================================== */
   const ROUND_LENGTH = 10;
 
@@ -18,7 +18,7 @@
   const FORMATS = [
     { id: 'subgroups', label: 'Pisteet' },
     { id: 'dots', label: 'Lautaset' },
-    { id: 'tenframe', label: 'Kymppiruudukko' },
+    { id: 'tenframe', label: 'Ruudukko' },
     { id: 'fingers', label: 'Sormet' },
     { id: 'dice', label: 'Nopat' }
   ];
@@ -122,7 +122,7 @@
       btn.className = 'seg-btn';
       btn.dataset.val = opt.id;
       btn.textContent = opt.label;
-      btn.addEventListener('click', () => {
+      MatikkaUI.bindFastTap(btn, () => {
         onPick(opt.id);
         syncSetupState();
       });
@@ -139,10 +139,11 @@
     for (const opt of options) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'seg-btn';
+      btn.className = 'seg-btn seg-tile';
       btn.dataset.val = opt.id;
-      btn.textContent = opt.label;
-      btn.addEventListener('click', () => {
+      const glyph = MatikkaUI.FORMAT_ICONS[opt.id] || '';
+      btn.innerHTML = `${glyph}<span>${opt.label}</span>`;
+      MatikkaUI.bindFastTap(btn, () => {
         if (setRef.has(opt.id)) {
           setRef.delete(opt.id);
         } else {
@@ -250,7 +251,7 @@
       btn.dataset.num = String(n);
       btn.textContent = String(n);
       btn.disabled = true;
-      btn.addEventListener('click', () => {
+      MatikkaUI.bindFastTap(btn, () => {
         if (btn.disabled) return;
         handleAnswerTap(n, btn);
       });
@@ -271,28 +272,13 @@
 
   function resetKeypadVisuals() {
     el.keypad.querySelectorAll('.num-btn').forEach(btn => {
-      btn.classList.remove('wrong');
+      btn.classList.remove('wrong', 'pressed');
       btn.disabled = true;
     });
   }
 
   function renderProgress() {
-    const { completed, total } = session.progress();
-    const dots = el.progressDots.children;
-    if (dots.length !== total) {
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i < total; i++) {
-        const span = document.createElement('span');
-        span.className = 'prog-dot';
-        frag.appendChild(span);
-      }
-      el.progressDots.replaceChildren(frag);
-    }
-    for (let i = 0; i < total; i++) {
-      const dot = el.progressDots.children[i];
-      dot.classList.toggle('done', i < completed);
-      dot.classList.toggle('current', i === completed);
-    }
+    MatikkaUI.renderProgressDots(el.progressDots, session.progress());
   }
 
   function startRound() {
@@ -357,7 +343,11 @@
 
     renderProgress();
 
+    el.stimulusLayer.classList.add('is-swapping');
     el.stimulusLayer.innerHTML = MatikkaQuantities.render(currentValue, currentFormat);
+    requestAnimationFrame(() => {
+      el.stimulusLayer.classList.remove('is-swapping');
+    });
 
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
     el.revealBadge.classList.add('hidden');
@@ -517,34 +507,64 @@
   }
 
   /* ========================================================================
-     EVENT LISTENERS
+     EVENT LISTENERS (0ms pointerdown + board/clicker keyboard shortcuts)
      ======================================================================== */
-  el.btnStart.addEventListener('click', startRound);
+  MatikkaUI.bindFastTap(el.btnStart, startRound);
 
-  el.btnCurtainLook.addEventListener('click', (e) => {
+  MatikkaUI.bindFastTap(el.btnCurtainLook, (e) => {
     e.stopPropagation();
     runFlash(false);
   });
 
-  el.curtain.addEventListener('click', () => {
+  MatikkaUI.bindFastTap(el.curtain, () => {
     if (phase === 'ready') {
       runFlash(false);
     }
   });
 
-  el.btnPeek.addEventListener('click', () => {
+  MatikkaUI.bindFastTap(el.btnPeek, () => {
     if (phase === 'answering') {
       runFlash(true);
     }
   });
 
-  el.btnNext.addEventListener('click', nextTurn);
-  el.btnGmPeek.addEventListener('click', () => runFlash(true));
-  el.btnGmReveal.addEventListener('click', revealForTeacher);
-  el.btnGmNext.addEventListener('click', nextTurn);
+  MatikkaUI.bindFastTap(el.btnNext, nextTurn);
+  MatikkaUI.bindFastTap(el.btnGmPeek, () => runFlash(true));
+  MatikkaUI.bindFastTap(el.btnGmReveal, revealForTeacher);
+  MatikkaUI.bindFastTap(el.btnGmNext, nextTurn);
 
-  el.btnEndSetup.addEventListener('click', returnToSetup);
-  el.btnEndAgain.addEventListener('click', startRound);
+  MatikkaUI.bindFastTap(el.btnEndSetup, returnToSetup);
+  MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
+
+  window.addEventListener('keydown', (e) => {
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
+      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+      return;
+    }
+    if (phase === 'ready') {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        runFlash(false);
+      }
+    } else if (phase === 'answering' || phase === 'retry') {
+      if (config.modeId === 'teacher' && (e.code === 'Space' || e.key === 'Enter')) {
+        e.preventDefault();
+        revealForTeacher();
+      } else if (config.modeId === 'player' && /^[0-9]$/.test(e.key)) {
+        const num = e.key === '0' ? 10 : Number(e.key);
+        const btn = el.keypad.querySelector(`.num-btn[data-num="${num}"]`);
+        if (btn && !btn.disabled) {
+          e.preventDefault();
+          handleAnswerTap(num, btn);
+        }
+      }
+    } else if (phase === 'verified') {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        nextTurn();
+      }
+    }
+  });
 
   initSetup();
 })();
