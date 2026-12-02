@@ -4,8 +4,10 @@
  */
 window.MatikkaQuantities = (() => {
   const INK = '#1E293B';
-  const CREAM_PLATE = '#F4F7FA';
+  const PLATE_BG = '#F4F7FA';
   const PLATE_RIM = '#D2DCE6';
+  const DIE_SHADOW = '#D2DCE6';
+  const DIE_INNER_RIM = '#EBF0F6';
 
   // Resolve ../img/hands/ relative to shared/quantities.js regardless of page depth
   const HANDS_BASE = (() => {
@@ -155,7 +157,7 @@ window.MatikkaQuantities = (() => {
 
     return `
       <svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä">
-        <rect x="20" y="16" width="${W - 40}" height="${H - 32}" rx="32" fill="${CREAM_PLATE}" stroke="${PLATE_RIM}" stroke-width="3" />
+        <rect x="20" y="16" width="${W - 40}" height="${H - 32}" rx="32" fill="${PLATE_BG}" stroke="${PLATE_RIM}" stroke-width="3" />
         ${inner}
       </svg>
     `;
@@ -208,7 +210,7 @@ window.MatikkaQuantities = (() => {
 
     return `
       <svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä lautasella">
-        <circle cx="${cx}" cy="${cy}" r="${plateR}" fill="${CREAM_PLATE}" stroke="${INK}" stroke-width="4.5" />
+        <circle cx="${cx}" cy="${cy}" r="${plateR}" fill="${PLATE_BG}" stroke="${INK}" stroke-width="4.5" />
         <circle cx="${cx}" cy="${cy}" r="${plateR - 10}" fill="none" stroke="${PLATE_RIM}" stroke-width="2" />
         ${dots}
       </svg>
@@ -242,9 +244,9 @@ window.MatikkaQuantities = (() => {
 
     return `
       <g transform="translate(${cx}, ${cy}) rotate(${tiltDeg.toFixed(1)})">
-        <rect x="${-half + 4}" y="${-half + 7}" width="${size}" height="${size}" rx="26" fill="#DDD6C8" />
+        <rect x="${-half + 4}" y="${-half + 7}" width="${size}" height="${size}" rx="26" fill="${DIE_SHADOW}" />
         <rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="26" fill="#FFFFFF" stroke="${INK}" stroke-width="5.5" />
-        <rect x="${-half + 8}" y="${-half + 8}" width="${size - 16}" height="${size - 16}" rx="19" fill="none" stroke="#EFEBE2" stroke-width="2" />
+        <rect x="${-half + 8}" y="${-half + 8}" width="${size - 16}" height="${size - 16}" rx="19" fill="none" stroke="${DIE_INNER_RIM}" stroke-width="2" />
         ${pips}
       </g>
     `;

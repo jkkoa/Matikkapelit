@@ -3,23 +3,27 @@
 Reference document for adding future mini-games (**Lukusuora**, **Laskumato**, **Kymppiparit**, and the planned 10-minute **Avaruusmatka** planet-hopping review wrapper) while staying visually related to **Tavupeli / Kirjainpelit** yet distinctly **Matikkapelit**.
 
 **Sibling Light Worlds (Calm & Minimal):**
-- **Kirjainpelit / Tavupeli**: Warm parchment light (`#FAF8F3` / `#F3EFE6`) + storybook/fairytale illustrations.
-- **Matikkapelit**: Cool lunar-mist light (`#F4F7FA` / `#EBF0F6`) + planet icons — zero extra decorative clutter on the hub or in-game screens. Even the future **Avaruusmatka** star map stays calm and light/airy rather than heavy dark mode.
+- Both apps share **one identical palette file** (`shared/palette.css`) containing shared state colors plus explicit `[data-theme="warm"]` (Kirjainpelit) and `[data-theme="cool"]` (Matikkapelit) token sets.
+- **Kirjainpelit / Tavupeli** (`data-theme="warm"`): Warm paper (`#FAF8F3` / `#F3EFE6`) + **terracotta** signature (`#B95A35`) + storybook illustrations.
+- **Matikkapelit** (`data-theme="cool"`): Cool lunar-mist (`#F4F7FA` / `#EBF0F6`) + **dusty violet** signature (`#6B5CA5`) + planet icons — zero extra decorative clutter on the hub or in-game screens. Even the future **Avaruusmatka** star map stays calm and light/airy rather than heavy dark mode.
 
-## Design Tokens (`shared/style.css`)
+## Design Tokens (`shared/palette.css` + `shared/style.css`)
 
 - **Typography**: Self-hosted **Andika** (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`), loaded via `MatikkaReader` (offline-first, GDPR-safe, zero external requests).
-- **UI-Only Palette (Cool Lunar Sibling)**:
-  - Board / paper: `--bg-board: #F4F7FA`
-  - Outer frame / panel: `--bg-frame: #EBF0F6`, `--bg-panel: #EDF2F7`
+- **Shared State Colors (identical in both apps)**:
+  - Correct / next button: `--sage: #3D855A`, `--sage-soft: #EAF4EE`
+  - Try again (sole kid retry cue): `--ochre: #DF9E3E`, `--ochre-soft: #FBF3E4`
+  - Teacher controls / current card: `--accent: #2E6FB8`, `--accent-soft: #E9F1FA`
+  - Exit confirmation (teacher-only — **never** on kid answers): `--danger: #C94842`, `--danger-soft: #FAEBEA`
+- **Matikkapelit Cool Tokens (`data-theme="cool"`)**:
+  - Page / game backgrounds: `--bg-page: #F4F7FA`, `--bg-game: #EBF0F6`
   - Card surface: `--surface: #FFFFFF`
-  - Ink & ThinkMath dots: `--ink: #1E293B`, `--ink-soft: #55657A`
+  - Ink, ThinkMath dots & dark buttons: `--ink: #1E293B`, `--ink-soft: #55657A`, `--ink-faded: #7C8593` (faded wrong answer)
   - Borders: `--border: #D2DCE6`, `--border-strong: #B4C2D2`
-  - Accent blue: `--accent: #2E6FB8` (`--accent-soft: #E9F1FA`)
-  - Verification green: `--sage: #3D855A` (`--sage-soft: #EAF4EE`)
-  - Gentle retry / danger: `--ochre: #DF9E3E`, `--danger: #C94842` (`--danger-soft: #FAEBEA`)
-  - Subitisaatio cover: `--bear-bg: #E2EAF2`, `--bear-border: #3E5168`, `--bear-ink: #1E293B`
+  - Signature dusty violet (icon & menu tiles only — never a game state): `--brand: #6B5CA5`, `--brand-soft: #EFEDF5`, `--brand-deep: #584B87`, `--brand-ink: #423966`
+  - Subitisaatio curtain cover: `--curtain-bg: #E2EAF2`, `--curtain-border: #3E5168`
 - **Interaction & UX rules (iPad-first + Clevertouch `Taulu`)**:
+  - **No-shame feedback**: Never show red on child-facing answers. Eliminated/tried answers fade cleanly to muted neutral (`--ink-faded` on `--bg-game`), while ochre (`--ochre` / `--ochre-soft`) alone signals "try again".
   - **Silent by design**: No audio engine or mute buttons.
   - **Minimal copy**: Kid-facing gameplay buttons use clear icons (`👁`, `→`, `×`) and numerals only; keep teacher setup labels short and idiomatic Finnish.
   - **Fast menus**: Build setup buttons once on load and toggle `.active` in place (never tear down/rebuild `innerHTML` on tap).
@@ -39,7 +43,8 @@ Each math game owns **one planet icon** used on the standalone Hub tiles and lat
 
 | File | Global | Purpose |
 | --- | --- | --- |
-| `shared/style.css` | — | Shared Cool Lunar design tokens, hub grid, setup shell, buttons, exit modal, end screen, `.qty-hands`. |
+| `shared/palette.css` | — | Canonical shared state colors plus warm (Kirjainpelit) and cool (Matikkapelit) theme tokens — keep identical in both repos. |
+| `shared/style.css` | — | Imports `palette.css`; shared hub grid, setup shell, buttons, exit modal, end screen, `.qty-hands`. |
 | `shared/scheduler.js` | `MatikkaScheduler` | Zero-PII within-session expanding-retrieval queue (lag 2 -> lag 4–5 on miss/assist, capped safely). |
 | `shared/quantities.js` | `MatikkaQuantities` | Crisp renderer for ThinkMath `#1E293B` `tenframe`, `subgroups` (`Pisteet`), round `dots` (`Lautaset`), `dice`, approved `.webp` `fingers`, and `numeral` (`1–10`). |
 | `shared/ui.js` | `MatikkaUI` | Shared SVG icons, single-step exit modal wiring, stale-while-revalidate SW registration. |
@@ -47,7 +52,7 @@ Each math game owns **one planet icon** used on the standalone Hub tiles and lat
 
 ## Adding a New Game Checklist
 
-1. Create `games/<id>/index.html`, `style.css`, `app.js` linking `../../shared/style.css` and needed `../../shared/*.js`.
+1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="cool">`), `style.css`, `app.js` linking `../../shared/style.css` and needed `../../shared/*.js`.
 2. Add a transparent `512×512` planet illustration `img/planets/<id>.webp` in matching flat muted charcoal-outline style.
 3. Add the game entry (`ready: true`) to `shared/games.js`.
 4. Add the new files (`./games/<id>/...` and `./img/planets/<id>.webp`) to `CORE_ASSETS` in `sw.js` and bump `CACHE_NAME`.

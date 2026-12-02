@@ -11,7 +11,7 @@
   flex-direction: column;
   width: 100%;
   height: 100dvh;
-  background: var(--bg-frame);
+  background: var(--bg-game);
   padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   gap: clamp(10px, 1.6vh, 18px);
 }
@@ -33,7 +33,7 @@
   flex-wrap: wrap;
   gap: clamp(6px, 0.9vw, 10px);
   padding: 6px 12px;
-  background: var(--bg-board);
+  background: var(--bg-page);
   border: 1.5px solid var(--border);
   border-radius: 999px;
 }
@@ -124,28 +124,36 @@
 .compare-card.tappable:active,
 .compare-card.tappable.pressed {
   transform: scale(0.975);
-  background: var(--bg-board);
+  background: var(--bg-page);
 }
 
 .compare-card.state-correct {
   border-color: var(--sage);
-  background: #F7FBF8;
+  background: var(--sage-soft);
 }
 
 .compare-card.state-teacher-focus {
   border-color: var(--accent);
-  background: #F5F9FD;
+  background: var(--accent-soft);
 }
 
 .compare-card.state-retry {
   border-color: var(--ochre);
+  border-width: 3px;
+  background: var(--ochre-soft);
 }
 
+/* No red on kid answers: fade already-tried card to muted neutral */
 .compare-card.state-wrong {
-  border-color: var(--danger);
-  background: var(--danger-soft);
-  opacity: 0.62;
+  border-color: var(--border);
+  background: var(--bg-game);
+  box-shadow: none;
   cursor: default;
+}
+
+.compare-card.state-wrong .stimulus-layer {
+  opacity: 0.45;
+  filter: grayscale(0.8);
 }
 
 .stimulus-layer {
@@ -154,6 +162,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: opacity 120ms ease, filter 120ms ease;
 }
 
 .compare-card .qty-svg {
@@ -199,12 +208,12 @@
   align-items: center;
   justify-content: center;
   line-height: 1;
-  box-shadow: 0 4px 12px rgba(42, 38, 32, 0.08);
+  box-shadow: var(--shadow-badge);
   animation: softReveal 140ms ease-out both;
 }
 
 .reveal-badge.neutral {
-  background: var(--bg-board);
+  background: var(--bg-page);
   border-color: var(--border-strong);
   color: var(--ink);
 }
@@ -261,7 +270,7 @@
   max-height: 176px;
   border-radius: 26px;
   border: 2.5px dashed var(--border-strong);
-  background: var(--bg-board);
+  background: var(--bg-page);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -296,7 +305,7 @@
 .slot-placeholder {
   font-size: clamp(2.6rem, 5.2vw, 3.8rem);
   font-weight: 700;
-  color: var(--bear-border);
+  color: var(--curtain-border);
   opacity: 0.34;
   line-height: 1;
 }
@@ -375,7 +384,7 @@
   align-items: center;
   justify-content: center;
   padding: 8px;
-  box-shadow: 0 4px 10px rgba(42, 38, 32, 0.06);
+  box-shadow: var(--shadow-btn);
   transition: transform 70ms ease, background-color 100ms ease, border-color 100ms ease, opacity 120ms ease;
 }
 
@@ -392,7 +401,7 @@
 .sym-btn:active:not(:disabled),
 .sym-btn.pressed:not(:disabled) {
   transform: scale(0.94);
-  background: var(--bg-panel);
+  background: var(--bg-game);
 }
 
 .sym-btn:disabled {
@@ -401,11 +410,18 @@
   box-shadow: none;
 }
 
+/* No red on kid answers: fade tried option cleanly to neutral grey */
 .sym-btn.wrong {
-  background: var(--danger-soft);
-  border-color: var(--danger);
-  color: var(--danger);
-  opacity: 0.48;
+  background: var(--bg-game);
+  border-color: var(--border);
+  color: var(--ink-faded);
+  opacity: 1;
+  box-shadow: none;
+}
+
+.sym-btn.wrong .croc-img {
+  opacity: 0.42;
+  filter: grayscale(0.85);
 }
 
 .dock-action-bar {
