@@ -284,8 +284,8 @@ window.MatikkaQuantities = (() => {
     const rightCount = clamped - 5;
     return `
       <div class="qty-hands pair" role="img" aria-label="${clamped} sormea">
-        <img class="qty-hand mirror" src="${HANDS_BASE}hand-5.webp" alt="" decoding="sync" draggable="false" />
-        <img class="qty-hand" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="sync" draggable="false" />
+        <img class="qty-hand" src="${HANDS_BASE}hand-5.webp" alt="" decoding="sync" draggable="false" />
+        <img class="qty-hand mirror" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="sync" draggable="false" />
       </div>
     `;
   }
