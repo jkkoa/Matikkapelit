@@ -34,7 +34,7 @@
 }
 
 /* ==========================================================================
-   KIRJAINPELIT — WARM SIBLING (STORYBOOK / TERRACOTTA SIGNATURE)
+   KIRJAINPELIT — WARM SIBLING (TERRACOTTA SIGNATURE)
    ========================================================================== */
 :root[data-theme="warm"] {
   --bg-page: #FAF7F0;
@@ -77,7 +77,7 @@
 }
 
 /* ==========================================================================
-   MATIKKAPELIT — COOL SIBLING (OBSERVATORY / DUSTY VIOLET SIGNATURE)
+   MATIKKAPELIT — COOL SIBLING (DUSTY VIOLET SIGNATURE)
    ========================================================================== */
 :root[data-theme="cool"] {
   --bg-page: #F4F7FA;

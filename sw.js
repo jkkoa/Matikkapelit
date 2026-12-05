@@ -2,7 +2,7 @@
  * Core app shell: Stale-While-Revalidate
  * Media (/img/ and /fonts/): Precached and served Cache-First
  */
-const CACHE_NAME = 'matikkapelit-cache-v14';
+const CACHE_NAME = 'matikkapelit-cache-v15';
 
 const CORE_ASSETS = [
   './',
@@ -16,6 +16,7 @@ const CORE_ASSETS = [
   './shared/scheduler.js',
   './shared/quantities.js',
   './shared/ui.js',
+  './shared/hub-icons.js',
   './games/subitisaatio/',
   './games/subitisaatio/index.html',
   './games/subitisaatio/style.css',
@@ -29,9 +30,6 @@ const CORE_ASSETS = [
 const MEDIA_ASSETS = [
   './fonts/andika-regular.woff2',
   './fonts/andika-bold.woff2',
-  './img/planets/subitisaatio.webp',
-  './img/planets/lukumaarien-vertailu.webp',
-  './img/rocket.webp',
   './img/hands/hand-1.webp',
   './img/hands/hand-2.webp',
   './img/hands/hand-3.webp',

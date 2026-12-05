@@ -141,19 +141,12 @@ window.MatikkaUI = (() => {
     return { open, close };
   }
 
-  const END_MEDALLION_BG = `
-    <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
-      <circle cx="120" cy="122" r="90" fill="#EFEDF6" />
-      <circle cx="120" cy="122" r="90" fill="none" stroke="#6B5CA5" stroke-opacity="0.38" stroke-width="2.5" stroke-dasharray="6 8" />
-      <path d="M52 44 L57.5 56 L70.5 57.4 L60.8 66 L63.4 79 L52 72.4 L40.6 79 L43.2 66 L33.5 57.4 L46.5 56 Z"
-            fill="#DF9E3E" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"
-            transform="rotate(-12 52 62)" />
-      <path d="M188 164 L192 173 L201.5 174 L194.4 180.5 L196.3 190 L188 185.2 L179.7 190 L181.6 180.5 L174.5 174 L184 173 Z"
-            fill="#ECC98B" stroke="#1E293B" stroke-width="3.6" stroke-linejoin="round"
-            transform="rotate(14 188 178)" />
-      <circle cx="32" cy="124" r="4" fill="#6B5CA5" />
-      <circle cx="208" cy="128" r="4.5" fill="#DF9E3E" />
-      <circle cx="136" cy="212" r="3.5" fill="#2F744B" />
+  /* Clean rounded star round-completion emblem (zero praise text, zero decorative dots/dashes) */
+  const END_BADGE = `
+    <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
+      <circle cx="60" cy="60" r="52" fill="#EFEDF6" />
+      <path d="M60 22 C62.8 22 68.5 39.2 71.2 41.8 C74 44 92 45.8 94 48.6 C95.8 51.4 82.2 63.2 81.2 66.8 C80.2 70.5 84 87.8 81.2 90.4 C78.5 92.4 63.6 83.2 60 83.2 C56.4 83.2 41.5 92.4 38.8 90.4 C36 87.8 39.8 70.5 38.8 66.8 C37.8 63.2 24.2 51.4 26 48.6 C28 45.8 46 44 48.8 41.8 C51.5 39.2 57.2 22 60 22 Z"
+            fill="#DF9E3E" />
     </svg>`;
 
   return {
@@ -162,7 +155,7 @@ window.MatikkaUI = (() => {
     ICON_EYE,
     ICON_ARROW_RIGHT,
     FORMAT_ICONS,
-    END_MEDALLION_BG,
+    END_BADGE,
     registerSW,
     bindFastTap,
     renderProgressDots,

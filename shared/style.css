@@ -168,7 +168,7 @@ html, body {
   border-bottom-width: 2px;
 }
 
-/* Crisp rounded-square observatory window (strong figure-ground contrast for round planets) */
+/* Tinted rounded-square tile art window */
 .game-tile-art {
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -264,7 +264,8 @@ html, body {
   padding-top: 8px;
 }
 
-.setup-aside-art img {
+.setup-aside-art img,
+.setup-aside-art svg {
   width: clamp(150px, 22vh, 215px);
   height: clamp(150px, 22vh, 215px);
   object-fit: contain;
@@ -637,7 +638,7 @@ html, body {
 }
 
 /* ==========================================================================
-   MODALS & END SCREEN (Protected exit + calm planet celebration)
+   MODALS & END SCREEN (Protected exit + calm end badge)
    ========================================================================== */
 .modal-backdrop,
 .end-backdrop {
@@ -708,57 +709,23 @@ html, body {
 
 .end-art {
   position: relative;
-  width: clamp(190px, 29vh, 250px);
-  height: clamp(190px, 29vh, 250px);
+  width: clamp(148px, 23vh, 184px);
+  height: clamp(148px, 23vh, 184px);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-@keyframes rocketArrive {
-  from {
-    opacity: 0;
-    transform: translate(16px, -16px) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-}
-
-.end-art .end-art-bg {
-  position: absolute;
-  inset: 0;
+.end-art-badge {
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-.end-art .end-art-bg svg {
+.end-art-badge svg {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.end-art .end-art-planet {
-  position: relative;
-  z-index: 1;
-  width: 64%;
-  height: 64%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.end-art .end-art-rocket {
-  position: absolute;
-  z-index: 2;
-  right: 4%;
-  top: 4%;
-  width: 38%;
-  height: 38%;
-  object-fit: contain;
-  pointer-events: none;
-  animation: rocketArrive 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
 
 .end-actions {
@@ -826,7 +793,8 @@ html, body {
     width: auto;
     padding-top: 0;
   }
-  .setup-aside-art img {
+  .setup-aside-art img,
+  .setup-aside-art svg {
     width: 68px;
     height: 68px;
   }
