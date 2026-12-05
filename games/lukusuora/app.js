@@ -369,11 +369,16 @@
     return { start, delta: sign * mag, target: start + sign * mag };
   }
 
-  /* Generate 5 visually distinguishable ascending choices (min gap 3) for 0–20 unmarked Arvioi */
+  /* Generate 5 visually distinguishable, neighborhood-biased SHUFFLED choices (gap >= 3) for 0–20 unmarked Arvioi */
   function buildSpacedChoices20(target) {
+    const allNums = Array.from({ length: 19 }, (_, i) => i + 1);
+    const nearby = allNums.filter(v => v !== target && Math.abs(v - target) <= 9);
+    const far = allNums.filter(v => v !== target && Math.abs(v - target) > 9);
+
     for (let attempt = 0; attempt < 60; attempt++) {
       const picked = [target];
-      const candidates = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+      // Prefer nearby plausible distractors first so elimination is non-trivial
+      const candidates = [...shuffle(nearby), ...shuffle(far)];
       for (const c of candidates) {
         if (picked.length >= 5) break;
         if (picked.every(v => Math.abs(v - c) >= 3)) {
@@ -381,16 +386,16 @@
         }
       }
       if (picked.length === 5) {
-        return picked.sort((a, b) => a - b);
+        return shuffle(picked);
       }
     }
 
-    // Deterministic clean fallback spaced by 4
+    // Deterministic clean fallback spaced by 4, shuffled
     const mod = ((target - 1) % 4) + 1;
     const base = [];
     for (let v = mod; v <= 19; v += 4) base.push(v);
     if (!base.includes(target)) base.push(target);
-    return base.slice(0, 5).sort((a, b) => a - b);
+    return shuffle(base.slice(0, 5));
   }
 
   /* ========================================================================
@@ -419,11 +424,10 @@
     return isPlacementTask();
   }
 
-  function isUsing20GridKeypad() {
-    return config.modeId === 'player'
-      && config.taskId === 'arvioi'
-      && config.rangeId === '0-20'
-      && config.scaleId === 'viivat';
+  function isUsingTwoRowKeypad() {
+    if (config.modeId !== 'player' || config.taskId !== 'arvioi') return false;
+    if (config.rangeId === '0-20' && config.scaleId !== 'viivat') return false;
+    return true;
   }
 
   function isWithinTolerance(placed, target, range) {
@@ -716,48 +720,42 @@
     const stateCls = verified ? (isTeacher ? ' state-teacher' : ' state-correct') : '';
 
     if (config.taskId === 'sijoita') {
+      el.promptRow.classList.remove('hidden');
       el.promptRow.innerHTML = `<div class="target-chip${stateCls}">${targetVal}</div>`;
       return;
     }
 
     if (config.taskId === 'arvioi') {
-      if (verified) {
-        el.promptRow.innerHTML = `<div class="target-chip${stateCls}">${targetVal}</div>`;
-      } else {
-        el.promptRow.innerHTML = `<div class="target-chip slot-empty"><span>?</span></div>`;
-      }
+      // Pin on the number line carries ? -> answer cleanly with zero duplicate box above
+      el.promptRow.classList.add('hidden');
+      el.promptRow.innerHTML = '';
       return;
     }
 
-    // Hypyt: start + delta = ? (fills on verify)
+    // Hypyt: start + delta only (verified landing numeral appears once, on the number line)
+    el.promptRow.classList.remove('hidden');
     const opStr = jumpDelta > 0 ? `+ ${jumpDelta}` : `− ${Math.abs(jumpDelta)}`;
-    const resultHtml = verified
-      ? `<div class="target-chip jump-result${stateCls}">${targetVal}</div>`
-      : `<div class="target-chip jump-result slot-empty"><span>?</span></div>`;
-
     el.promptRow.innerHTML = `
       <div class="jump-expr">
         <div class="jump-start">${startVal}</div>
         <div class="jump-delta">${opStr}</div>
-        <span class="jump-eq" aria-hidden="true">=</span>
-        ${resultHtml}
       </div>
     `;
   }
 
   function buildArvioiKeypad(range) {
     let values = [];
-    let layoutClass = 'keypad-row9';
+    let layoutClass = 'keypad-pad9';
 
     if (range.id === '0-10') {
       values = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-      layoutClass = 'keypad-row9';
+      layoutClass = 'keypad-pad9';
     } else if (range.id === '10-20') {
       values = [11, 12, 13, 14, 15, 16, 17, 18, 19];
-      layoutClass = 'keypad-row9';
+      layoutClass = 'keypad-pad9';
     } else if (range.id === '0-100') {
       values = [10, 20, 30, 40, 50, 60, 70, 80, 90];
-      layoutClass = 'keypad-row9';
+      layoutClass = 'keypad-pad9';
     } else if (config.scaleId === 'viivat') {
       values = Array.from({ length: 19 }, (_, i) => i + 1);
       layoutClass = 'keypad-grid20';
@@ -815,7 +813,7 @@
     el.setupScreen.classList.add('hidden');
     el.gameScreen.classList.remove('hidden');
     el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
-    el.answerDock.classList.toggle('tall', isUsing20GridKeypad());
+    el.answerDock.classList.toggle('tall', isUsingTwoRowKeypad());
 
     prepareTurn();
   }
