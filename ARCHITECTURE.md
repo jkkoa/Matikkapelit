@@ -35,28 +35,35 @@ Sister app to **Kirjainpelit**. Reference document for adding future mini-games 
   - **Hardware & a11y hygiene**: `height: 100vh;` before `height: 100dvh;`, zero page scroll, `touch-action: manipulation`, safe-area padding on all screens & modals, `@media (prefers-reduced-motion: reduce)`, keyboard shortcuts (`Space`/`Enter`/`Escape` + game keys), font & `.webp` preloads.
   - **Zero PII (*tietosuoja*)**: Never store student names, logins, analytics, or cross-session scores.
 
-## Planet & Illustration Style (`img/planets/*`)
+## Planet & Illustration Style (`img/planets/*` & `img/rocket.webp`)
 
-Each math game owns **one planet icon** used in its Hub card window, Setup aside, end-of-round planet+rocket medallion, and later as a stop on the **Avaruusmatka** map. Planet illustrations share the **exact same calm studio style** as `Kirjainpelit` and `img/hands/hand-1..5.webp`:
-- Uniform thick dark-charcoal outline (`#2F3338`)
-- Flat muted gouache colors with minimal or zero shading (lean into cool slate, dusty violet, teal, cream, and muted gold to keep sibling palette separation sharp)
-- Transparent background `512×512` `.webp`, no text, no cast ground shadow
-- Bold, iconic math silhouettes so each planet stays unmistakable at small map sizes too.
+Each math game owns **one distinct miniature-world planet icon** used in its Hub card window, Setup aside, end-of-round planet+rocket medallion, and later as a stop on the **Avaruusmatka** map. Rather than literal math symbols, the 6 worlds form one cohesive Nordic storybook solar system (*Matikka-aurinkokunta*) in a warm **hand-inked bold brush-pen & matte gouache** picture-book style:
+- **Linework:** Bold, chunky dark-slate brush-pen outer contours (`#1E293B`, matching `--ink`) with organic slight hand wobble and expressive sketchy interior ink details.
+- **Finish & Palette:** Tactile matte opaque gouache with gentle dry-brush paper grain (strictly zero glossy 3D highlights, zero bright red or terracotta). Six distinct dominant hues across the cool observatory color wheel:
+  1. `subitisaatio` — **Lunar Cream** (`#F0E6D2`): cratered moon + crooked ochre observatory dome
+  2. `lukumaarien-vertailu` — **Nordic Slate Blue** (`#5E81A3`): misty cloud giant + warm-sand companion moon & tiny hot-air balloon
+  3. `lukusuora` — **Dusty Plum-Violet** (`#7D6EB5`): banded planet + clean grooved warm-sand ring & tiny ochre pennant flag
+  4. `laskumato` — **Muted Sage Green** (`#6E9679`): rolling forest globe with Nordic pines, winding stream & tiny ochre caterpillar
+  5. `kymppiparit` — **Nordic Sea-Teal** (`#4E8E8D`): curling archipelago waves + rocky island & striped lighthouse
+  6. `yhteen-ja-vahennyslasku` (`Laskut`) — **Muted Golden Ochre** (`#DF9E3E`): lumpy rocky canyon dwarf planet + dusty-violet explorer tent
+  - Shared companion `img/rocket.webp` — hand-inked lunar-cream & dusty-violet storybook rocket tilted ~42° upper-right with a textured sand/ochre puff cloud.
+- **Dual Composition Safe-Zones:** Keep the **1:00–2:30 upper-right rim** clear on every planet so `.end-art-rocket` lands cleanly without overlapping hero details, and keep the outer **4:30 corner** uncluttered for future *Avaruusmatka* completion badges.
+- **Asset Spec:** Transparent `512×512` RGBA `.webp` (`~34–42 KB`, edge-decontaminated against `#1E293B` for zero white halo on light or dark backgrounds, `80–89%` optical fill, no text, no cast ground shadow).
 
 ## Shared Modules (`shared/`)
 
 | File | Global | Purpose |
 | --- | --- | --- |
 | `shared/palette.css` | — | Canonical shared state colors plus warm (Kirjainpelit) and cool (Matikkapelit) theme tokens — keep byte-identical in both repos. |
-| `shared/style.css` | — | Imports `palette.css`; portrait hub, bottom lunar horizon waves, split-panel setup, 3D tactile buttons, hoisted `.game-topbar`/`.progress-dots`, exit modal, planet+rocket end medallion, `.qty-hands`, `prefers-reduced-motion`. |
+| `shared/style.css` | — | Imports `palette.css`; portrait hub, bottom lunar horizon waves, split-panel setup, 3D tactile buttons, hoisted `.game-topbar`/`.progress-dots`, exit modal, planet+rocket end medallion (with one-shot `rocketArrive` glide), `.qty-hands`, `prefers-reduced-motion`. |
 | `shared/scheduler.js` | `MatikkaScheduler` | Zero-PII within-session expanding-retrieval queue (lag 2 -> lag 4–5 on miss/assist, capped safely). |
 | `shared/quantities.js` | `MatikkaQuantities` | Crisp renderer for ThinkMath `#1E293B` `tenframe` (`Ruudukko`), `subgroups` (`Pisteet`), round `dots` (`Lautaset`), `dice` (`Nopat`), approved `.webp` `fingers` (`Sormet`), and `numeral` (`Numerot`, `1–20`). |
-| `shared/ui.js` | `MatikkaUI` | Shared SVG icons + monochrome `FORMAT_ICONS`, 0ms `bindFastTap`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
+| `shared/ui.js` | `MatikkaUI` | Shared SVG icons + monochrome `FORMAT_ICONS`, shared `END_MEDALLION_BG`, 0ms `bindFastTap`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
 | `shared/games.js` | `MATIKKA_GAMES` | Plug-in planet/game registry rendered by root `index.html`. |
 
 ## Adding a New Game Checklist
 
-1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="cool">`, font/planet preloads, split-panel `.setup-layout`, and bottom `.game-horizon` wave), `style.css`, `app.js` linking `../../shared/style.css` and needed `../../shared/*.js`.
-2. Add a transparent `512×512` planet illustration `img/planets/<id>.webp` in matching flat muted charcoal-outline style.
+1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="cool">`, font/planet preloads, split-panel `.setup-layout`, bottom `.game-horizon` wave, and `<div id="end-art-bg" class="end-art-bg">` populated from `MatikkaUI.END_MEDALLION_BG`), `style.css`, `app.js` linking `../../shared/style.css` and needed `../../shared/*.js`.
+2. Add a transparent `512×512` planet illustration `img/planets/<id>.webp` in matching bold `#1E293B` hand-inked matte gouache style (keeping `1:00–2:30` clear for `rocket.webp`).
 3. Add the game entry (`ready: true`) to `shared/games.js`.
 4. Add the new files (`./games/<id>/...` and `./img/planets/<id>.webp`) to `sw.js` (`CORE_ASSETS` / `MEDIA_ASSETS`) and bump `CACHE_NAME`.

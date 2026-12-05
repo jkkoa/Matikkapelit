@@ -141,12 +141,28 @@ window.MatikkaUI = (() => {
     return { open, close };
   }
 
+  const END_MEDALLION_BG = `
+    <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+      <circle cx="120" cy="122" r="90" fill="#EFEDF6" />
+      <circle cx="120" cy="122" r="90" fill="none" stroke="#6B5CA5" stroke-opacity="0.38" stroke-width="2.5" stroke-dasharray="6 8" />
+      <path d="M52 44 L57.5 56 L70.5 57.4 L60.8 66 L63.4 79 L52 72.4 L40.6 79 L43.2 66 L33.5 57.4 L46.5 56 Z"
+            fill="#DF9E3E" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"
+            transform="rotate(-12 52 62)" />
+      <path d="M188 164 L192 173 L201.5 174 L194.4 180.5 L196.3 190 L188 185.2 L179.7 190 L181.6 180.5 L174.5 174 L184 173 Z"
+            fill="#ECC98B" stroke="#1E293B" stroke-width="3.6" stroke-linejoin="round"
+            transform="rotate(14 188 178)" />
+      <circle cx="32" cy="124" r="4" fill="#6B5CA5" />
+      <circle cx="208" cy="128" r="4.5" fill="#DF9E3E" />
+      <circle cx="136" cy="212" r="3.5" fill="#2F744B" />
+    </svg>`;
+
   return {
     ICON_HOME,
     ICON_CLOSE,
     ICON_EYE,
     ICON_ARROW_RIGHT,
     FORMAT_ICONS,
+    END_MEDALLION_BG,
     registerSW,
     bindFastTap,
     renderProgressDots,

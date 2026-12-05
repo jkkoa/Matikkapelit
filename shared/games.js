@@ -38,6 +38,13 @@ window.MATIKKA_GAMES = [
     href: './games/kymppiparit/',
     art: './img/planets/kymppiparit.webp',
     ready: true
+  },
+  {
+    id: 'yhteen-ja-vahennyslasku',
+    title: 'Laskut',
+    href: './games/yhteen-ja-vahennyslasku/',
+    art: './img/planets/yhteen-ja-vahennyslasku.webp',
+    ready: true
   }
   */
 ];

@@ -715,12 +715,29 @@ html, body {
   justify-content: center;
 }
 
+@keyframes rocketArrive {
+  from {
+    opacity: 0;
+    transform: translate(16px, -16px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
 .end-art .end-art-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.end-art .end-art-bg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .end-art .end-art-planet {
@@ -741,6 +758,7 @@ html, body {
   height: 38%;
   object-fit: contain;
   pointer-events: none;
+  animation: rocketArrive 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
 
 .end-actions {
