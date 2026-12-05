@@ -369,33 +369,66 @@
     return { start, delta: sign * mag, target: start + sign * mag };
   }
 
-  /* Generate 5 visually distinguishable, neighborhood-biased SHUFFLED choices (gap >= 3) for 0–20 unmarked Arvioi */
-  function buildSpacedChoices20(target) {
-    const allNums = Array.from({ length: 19 }, (_, i) => i + 1);
-    const nearby = allNums.filter(v => v !== target && Math.abs(v - target) <= 9);
-    const far = allNums.filter(v => v !== target && Math.abs(v - target) > 9);
+  /* Unified shuffled plausible choice generator for ALL Arvioi ranges & scales:
+   * - Viivat: tight ±1 (or ±10) neighbors so children must count/chunk ticks accurately.
+   * - Puoliväli / Tyhjä: visually unambiguous 15-20% spacing, neighborhood-biased and shuffled.
+   * Eliminates both hidden-ruler alignment AND top/bottom midpoint-split giveaways.
+   */
+  function buildArvioiChoices(target, range) {
+    const isMarked = config.scaleId === 'viivat';
+    let domain = [];
+    let count = 4;
+    let minGap = 1;
+    let nearDist = 2;
 
-    for (let attempt = 0; attempt < 60; attempt++) {
+    if (range.id === '0-10') {
+      domain = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+      count = 4;
+      minGap = isMarked ? 1 : 2;
+      nearDist = isMarked ? 2 : 5;
+    } else if (range.id === '10-20') {
+      domain = [11, 12, 13, 14, 15, 16, 17, 18, 19];
+      count = 4;
+      minGap = isMarked ? 1 : 2;
+      nearDist = isMarked ? 2 : 5;
+    } else if (range.id === '0-20') {
+      domain = Array.from({ length: 19 }, (_, i) => i + 1);
+      count = 5;
+      minGap = isMarked ? 1 : 3;
+      nearDist = isMarked ? 3 : 9;
+    } else {
+      domain = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+      count = isMarked ? 5 : 4;
+      minGap = isMarked ? 10 : 20;
+      nearDist = isMarked ? 20 : 40;
+    }
+
+    const nearby = domain.filter(v => v !== target && Math.abs(v - target) <= nearDist);
+    const far = domain.filter(v => v !== target && Math.abs(v - target) > nearDist);
+
+    for (let attempt = 0; attempt < 80; attempt++) {
       const picked = [target];
-      // Prefer nearby plausible distractors first so elimination is non-trivial
       const candidates = [...shuffle(nearby), ...shuffle(far)];
       for (const c of candidates) {
-        if (picked.length >= 5) break;
-        if (picked.every(v => Math.abs(v - c) >= 3)) {
+        if (picked.length >= count) break;
+        if (picked.every(v => Math.abs(v - c) >= minGap)) {
           picked.push(c);
         }
       }
-      if (picked.length === 5) {
+      if (picked.length === count) {
         return shuffle(picked);
       }
     }
 
-    // Deterministic clean fallback spaced by 4, shuffled
-    const mod = ((target - 1) % 4) + 1;
-    const base = [];
-    for (let v = mod; v <= 19; v += 4) base.push(v);
-    if (!base.includes(target)) base.push(target);
-    return shuffle(base.slice(0, 5));
+    // Guaranteed deterministic fallback spaced by minGap, shuffled
+    const fallback = [target];
+    for (const v of domain) {
+      if (fallback.length >= count) break;
+      if (fallback.every(p => Math.abs(p - v) >= minGap)) {
+        fallback.push(v);
+      }
+    }
+    return shuffle(fallback);
   }
 
   /* ========================================================================
@@ -422,12 +455,6 @@
   function isLineInteractive() {
     if (phase !== 'answering' && phase !== 'retry') return false;
     return isPlacementTask();
-  }
-
-  function isUsingTwoRowKeypad() {
-    if (config.modeId !== 'player' || config.taskId !== 'arvioi') return false;
-    if (config.rangeId === '0-20' && config.scaleId !== 'viivat') return false;
-    return true;
   }
 
   function isWithinTolerance(placed, target, range) {
@@ -720,7 +747,7 @@
     const stateCls = verified ? (isTeacher ? ' state-teacher' : ' state-correct') : '';
 
     if (config.taskId === 'sijoita') {
-      el.promptRow.classList.remove('hidden');
+      el.promptRow.classList.remove('hidden', 'is-faded');
       el.promptRow.innerHTML = `<div class="target-chip${stateCls}">${targetVal}</div>`;
       return;
     }
@@ -728,41 +755,25 @@
     if (config.taskId === 'arvioi') {
       // Pin on the number line carries ? -> answer cleanly with zero duplicate box above
       el.promptRow.classList.add('hidden');
+      el.promptRow.classList.remove('is-faded');
       el.promptRow.innerHTML = '';
       return;
     }
 
-    // Hypyt: start + delta only (verified landing numeral appears once, on the number line)
+    // Hypyt: start number already lives on the track, so show only + / − card and fade it out once verified
     el.promptRow.classList.remove('hidden');
     const opStr = jumpDelta > 0 ? `+ ${jumpDelta}` : `− ${Math.abs(jumpDelta)}`;
-    el.promptRow.innerHTML = `
-      <div class="jump-expr">
-        <div class="jump-start">${startVal}</div>
-        <div class="jump-delta">${opStr}</div>
-      </div>
-    `;
+    if (!verified) {
+      el.promptRow.classList.remove('is-faded');
+      el.promptRow.innerHTML = `<div class="target-chip">${opStr}</div>`;
+    } else {
+      el.promptRow.classList.add('is-faded');
+    }
   }
 
   function buildArvioiKeypad(range) {
-    let values = [];
-    let layoutClass = 'keypad-pad9';
-
-    if (range.id === '0-10') {
-      values = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-      layoutClass = 'keypad-pad9';
-    } else if (range.id === '10-20') {
-      values = [11, 12, 13, 14, 15, 16, 17, 18, 19];
-      layoutClass = 'keypad-pad9';
-    } else if (range.id === '0-100') {
-      values = [10, 20, 30, 40, 50, 60, 70, 80, 90];
-      layoutClass = 'keypad-pad9';
-    } else if (config.scaleId === 'viivat') {
-      values = Array.from({ length: 19 }, (_, i) => i + 1);
-      layoutClass = 'keypad-grid20';
-    } else {
-      values = buildSpacedChoices20(targetVal);
-      layoutClass = 'keypad-choices';
-    }
+    const values = buildArvioiChoices(targetVal, range);
+    const layoutClass = values.length <= 4 ? 'keypad-choices-4' : 'keypad-choices-5';
 
     activeKeypadChoices = values;
     el.keypad.className = `keypad ${layoutClass}`;
@@ -813,7 +824,6 @@
     el.setupScreen.classList.add('hidden');
     el.gameScreen.classList.remove('hidden');
     el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
-    el.answerDock.classList.toggle('tall', isUsingTwoRowKeypad());
 
     prepareTurn();
   }
@@ -1127,20 +1137,10 @@
           e.preventDefault();
           handlePlacementConfirm();
         }
-      } else if (config.taskId === 'arvioi' && /^[1-9]$/.test(e.key)) {
-        // Quick keyboard selection for 1-9 (0-10) or index 1..5 in spaced choices
-        const digit = Number(e.key);
-        let matchVal = null;
-        if (config.rangeId === '0-10') {
-          matchVal = digit;
-        } else if (config.rangeId === '0-100') {
-          matchVal = digit * 10;
-        } else if (config.rangeId === '10-20') {
-          matchVal = 10 + digit;
-        } else if (digit <= activeKeypadChoices.length) {
-          matchVal = activeKeypadChoices[digit - 1];
-        }
-        if (matchVal !== null) {
+      } else if (config.taskId === 'arvioi' && /^[1-5]$/.test(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx < activeKeypadChoices.length) {
+          const matchVal = activeKeypadChoices[idx];
           const btn = el.keypad.querySelector(`.num-btn[data-num="${matchVal}"]`);
           if (btn && !btn.disabled) {
             e.preventDefault();

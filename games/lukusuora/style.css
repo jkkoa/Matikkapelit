@@ -59,7 +59,7 @@
   background: var(--ochre-soft);
 }
 
-/* PROMPT ROW (Numeral target, ? slot, or Jump expression) */
+/* PROMPT ROW (Target numeral in Sijoita, single + / − card in Hypyt) */
 .prompt-row {
   flex: 0 0 auto;
   min-height: clamp(66px, 9.6vh, 86px);
@@ -67,12 +67,18 @@
   align-items: center;
   justify-content: center;
   gap: clamp(10px, 1.6vw, 18px);
-  transition: opacity 120ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .prompt-row.is-swapping {
   opacity: 0;
   transform: scale(0.97);
+}
+
+.prompt-row.is-faded {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
 }
 
 .target-chip {
@@ -90,16 +96,8 @@
   align-items: center;
   justify-content: center;
   letter-spacing: -0.02em;
+  white-space: nowrap;
   transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-}
-
-.target-chip.slot-empty {
-  border-style: dashed;
-  color: var(--brand-ink);
-}
-
-.target-chip.slot-empty span {
-  opacity: 0.5;
 }
 
 .target-chip.state-correct {
@@ -116,47 +114,6 @@
   background: var(--surface);
   color: var(--accent);
   box-shadow: var(--shadow-badge);
-}
-
-/* HYPYT PROMPT (Start + Delta only; verified answer lives solely on the number line) */
-.jump-expr {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(10px, 1.5vw, 16px);
-}
-
-.jump-start {
-  min-width: clamp(68px, 7.8vw, 92px);
-  height: clamp(64px, 9.2vh, 84px);
-  padding: 0 18px;
-  border-radius: 18px;
-  border: 2px solid var(--border-strong);
-  background: var(--bg-page);
-  color: var(--ink);
-  font-size: clamp(2.05rem, 3.8vw, 2.8rem);
-  font-weight: 700;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.jump-delta {
-  min-width: clamp(88px, 10vw, 120px);
-  height: clamp(64px, 9.2vh, 84px);
-  padding: 0 20px;
-  border-radius: 18px;
-  border: 2.5px solid var(--brand-border);
-  background: var(--brand-soft);
-  color: var(--brand-ink);
-  font-size: clamp(2.05rem, 3.8vw, 2.8rem);
-  font-weight: 700;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
 }
 
 /* NUMBER LINE CONTAINER */
@@ -280,10 +237,6 @@
   justify-content: center;
 }
 
-.answer-dock.tall {
-  --dock-h: clamp(136px, 20.5vh, 168px);
-}
-
 .dock-action-bar {
   display: flex;
   align-items: center;
@@ -313,61 +266,34 @@
   stroke-linejoin: round;
 }
 
-/* ARVIOI KEYPAD VARIANTS (Compact 2-row & shuffled pads prevent spatial alignment under the line) */
+/* ARVIOI SHUFFLED CHOICE BAR (4 or 5 chunky keycaps — zero keyboard or spatial giveaways) */
 .keypad {
   display: grid;
-  gap: clamp(7px, 1.1vw, 12px);
+  gap: clamp(10px, 1.5vw, 16px);
   width: 100%;
   align-items: center;
 }
 
-.keypad.keypad-pad9 {
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+.keypad.keypad-choices-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   max-width: 540px;
-  gap: clamp(8px, 1.1vw, 12px);
 }
 
-.keypad.keypad-pad9 .num-btn {
-  grid-column: span 2;
-  min-height: clamp(56px, 8.4vh, 72px);
-  font-size: clamp(1.45rem, 2.6vw, 2rem);
-}
-
-.keypad.keypad-pad9 .num-btn:nth-child(6) {
-  grid-column: 2 / span 2;
-}
-
-.keypad.keypad-choices {
+.keypad.keypad-choices-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  max-width: 620px;
-}
-
-.keypad.keypad-grid20 {
-  grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: clamp(6px, 0.9vw, 10px);
-}
-
-.keypad.keypad-grid20 .num-btn {
-  grid-column: span 2;
-  min-height: clamp(54px, 8.2vh, 70px);
-  border-radius: 14px;
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-}
-
-.keypad.keypad-grid20 .num-btn:nth-child(11) {
-  grid-column: 2 / span 2;
+  max-width: 660px;
 }
 
 .num-btn {
-  min-height: clamp(62px, 9.4vh, 80px);
-  padding: 0 4px;
+  min-height: clamp(64px, 9.6vh, 82px);
+  padding: 0 6px;
   border-radius: 16px;
   border: 2px solid var(--border-strong);
   border-bottom-width: 5px;
   background: var(--surface);
   color: var(--ink);
   font-family: inherit;
-  font-size: clamp(1.45rem, 2.7vw, 2.1rem);
+  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -421,21 +347,13 @@
     padding: 14px 10px 10px;
     border-radius: 18px;
   }
-  .keypad.keypad-pad9 {
-    gap: 6px;
+  .keypad {
+    gap: 8px;
   }
-  .keypad.keypad-pad9 .num-btn {
-    font-size: 1.25rem;
-    min-height: 50px;
-    border-radius: 12px;
-  }
-  .keypad.keypad-grid20 {
-    gap: 4px;
-  }
-  .keypad.keypad-grid20 .num-btn {
-    font-size: 1.05rem;
-    min-height: 48px;
-    border-radius: 10px;
+  .num-btn {
+    font-size: 1.35rem;
+    min-height: 58px;
+    border-radius: 14px;
   }
 }
 
@@ -450,15 +368,8 @@
   .answer-dock {
     --dock-h: 84px;
   }
-  .answer-dock.tall {
-    --dock-h: 118px;
-  }
   .num-btn {
-    min-height: 52px;
-  }
-  .keypad.keypad-pad9 .num-btn,
-  .keypad.keypad-grid20 .num-btn {
-    min-height: 46px;
+    min-height: 54px;
   }
 }
 
