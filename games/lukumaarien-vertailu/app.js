@@ -104,6 +104,7 @@
     btnModalConfirm: document.getElementById('btn-modal-confirm'),
 
     endScreen: document.getElementById('end-screen'),
+    endArtBg: document.getElementById('end-art-bg'),
     btnEndSetup: document.getElementById('btn-end-setup'),
     btnEndAgain: document.getElementById('btn-end-again')
   };
@@ -114,6 +115,7 @@
   el.setupHome.innerHTML = MatikkaUI.ICON_HOME;
   el.btnNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
+  if (el.endArtBg) el.endArtBg.innerHTML = MatikkaUI.END_MEDALLION_BG;
 
   MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,
