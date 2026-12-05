@@ -1,0 +1,471 @@
+/* Lukusuora — iPad Landscape First + Clevertouch Taulu */
+
+.line-screen {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg-game);
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  gap: clamp(10px, 1.6vh, 18px);
+}
+
+/* CENTER STAGE */
+.stage-zone {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-card {
+  position: relative;
+  width: min(100%, 940px);
+  height: 100%;
+  max-height: 448px;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(18px, 2.8vh, 30px) clamp(14px, 2.4vw, 32px) clamp(12px, 2vh, 22px);
+  gap: clamp(8px, 1.4vh, 16px);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.stage-card.state-correct {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+
+.stage-card.state-teacher-focus {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.stage-card.state-retry {
+  border-color: var(--ochre-deep);
+  border-width: 3px;
+  background: var(--ochre-soft);
+}
+
+/* PROMPT ROW (Numeral target, ? slot, or Jump expression) */
+.prompt-row {
+  flex: 0 0 auto;
+  min-height: clamp(66px, 9.6vh, 86px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6vw, 18px);
+  transition: opacity 120ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prompt-row.is-swapping {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.target-chip {
+  min-width: clamp(86px, 10vw, 118px);
+  height: clamp(64px, 9.2vh, 84px);
+  padding: 0 clamp(18px, 2.4vw, 28px);
+  border-radius: 18px;
+  border: 2.5px solid var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: clamp(2.15rem, 4.2vw, 3.05rem);
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: -0.02em;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.target-chip.slot-empty {
+  border-style: dashed;
+  color: var(--brand-ink);
+}
+
+.target-chip.slot-empty span {
+  opacity: 0.5;
+}
+
+.target-chip.state-correct {
+  border-style: solid;
+  border-color: var(--sage);
+  background: var(--surface);
+  color: var(--sage);
+  box-shadow: var(--shadow-badge);
+}
+
+.target-chip.state-teacher {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-badge);
+}
+
+/* HYPYT EQUATION PROMPT */
+.jump-expr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.5vw, 16px);
+}
+
+.jump-start {
+  min-width: clamp(64px, 7.5vw, 88px);
+  height: clamp(60px, 8.6vh, 78px);
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink);
+  font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jump-delta {
+  min-width: clamp(82px, 9.6vw, 114px);
+  height: clamp(60px, 8.6vh, 78px);
+  padding: 0 18px;
+  border-radius: 16px;
+  border: 2.5px solid var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.jump-eq {
+  font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1;
+}
+
+.jump-result {
+  min-width: clamp(72px, 8.5vw, 98px);
+  height: clamp(60px, 8.6vh, 78px);
+  padding: 0 16px;
+  font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+}
+
+/* NUMBER LINE CONTAINER */
+.line-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.line-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 280px;
+  display: block;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.line-svg.interactive .line-hitzone {
+  cursor: pointer;
+}
+
+.line-svg.dragging .line-hitzone {
+  cursor: grabbing;
+}
+
+/* SVG TYPOGRAPHY & VISUAL POLISH */
+.svg-endpoint-label {
+  font-family: var(--font-main);
+  font-size: 32px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.svg-mid-label {
+  font-family: var(--font-main);
+  font-size: 23px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.svg-sub-label {
+  font-family: var(--font-main);
+  font-size: 19px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.svg-pin-label {
+  font-family: var(--font-main);
+  font-size: 23px;
+  font-weight: 700;
+  fill: #FFFFFF;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.svg-anchor-label {
+  font-family: var(--font-main);
+  font-size: 21px;
+  font-weight: 700;
+  fill: #FFFFFF;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.svg-arc-label {
+  font-family: var(--font-main);
+  font-size: 21px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.pin-head-wrap {
+  transition: transform 90ms ease;
+}
+
+.pin-group.dragging .pin-head-wrap {
+  transform: scale(1.09);
+}
+
+.reveal-fade {
+  animation: rulerFade 160ms ease-out both;
+}
+
+@keyframes rulerFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ANSWER DOCK — FIXED HEIGHT SO STAGE NEVER JUMPS */
+.answer-dock {
+  position: relative;
+  z-index: 1;
+  --dock-h: clamp(98px, 14vh, 124px);
+  flex: 0 0 var(--dock-h);
+  height: var(--dock-h);
+  width: min(100%, 940px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.answer-dock.tall {
+  --dock-h: clamp(136px, 20.5vh, 168px);
+}
+
+.dock-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.dock-action-bar .btn-brand,
+.dock-action-bar .btn-next,
+.dock-action-bar .btn-teacher {
+  min-height: clamp(66px, 9.8vh, 82px);
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  padding: 0 36px;
+  flex: 1 1 0;
+  max-width: 280px;
+}
+
+.btn-check svg,
+.btn-next svg {
+  width: 36px;
+  height: 36px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ARVIOI KEYPAD VARIANTS */
+.keypad {
+  display: grid;
+  gap: clamp(7px, 1.1vw, 12px);
+  width: 100%;
+  align-items: center;
+}
+
+.keypad.keypad-row9 {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+.keypad.keypad-choices {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 680px;
+}
+
+.keypad.keypad-grid20 {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(6px, 0.9vw, 10px);
+}
+
+.num-btn {
+  min-height: clamp(62px, 9.4vh, 80px);
+  padding: 0 4px;
+  border-radius: 16px;
+  border: 2px solid var(--border-strong);
+  border-bottom-width: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(1.45rem, 2.7vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+  transition: transform 75ms ease, border-bottom-width 75ms ease, background-color 110ms ease, border-color 110ms ease, opacity 120ms ease;
+}
+
+.keypad.keypad-grid20 .num-btn {
+  min-height: clamp(54px, 8.2vh, 70px);
+  border-radius: 14px;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+.num-btn:active:not(:disabled),
+.num-btn.pressed:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.num-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* No red on kid answers: fade tried numeral cleanly to muted neutral */
+.num-btn.wrong {
+  background: var(--bg-game);
+  border-color: var(--border);
+  border-bottom-width: 2px;
+  color: var(--ink-faded);
+  opacity: 1;
+  box-shadow: none;
+}
+
+/* GAME MASTER (TAULU) MODE — LARGER STAGE FOR 65" CLEVERTOUCH */
+.line-screen.mode-teacher .stage-card {
+  width: min(100%, 1120px);
+  max-height: 540px;
+}
+
+.line-screen.mode-teacher .line-svg {
+  max-height: 340px;
+}
+
+.line-screen.mode-teacher .answer-dock {
+  width: min(100%, 1120px);
+}
+
+@media (max-width: 720px) {
+  .line-screen {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
+  }
+  .stage-card {
+    padding: 14px 10px 10px;
+    border-radius: 18px;
+  }
+  .keypad.keypad-row9 {
+    gap: 5px;
+  }
+  .keypad.keypad-row9 .num-btn {
+    font-size: 1.18rem;
+    min-height: 56px;
+    border-radius: 12px;
+  }
+  .keypad.keypad-grid20 {
+    gap: 4px;
+  }
+  .keypad.keypad-grid20 .num-btn {
+    font-size: 1.05rem;
+    min-height: 48px;
+    border-radius: 10px;
+  }
+}
+
+@media (max-height: 660px) {
+  .line-screen {
+    gap: 8px;
+  }
+  .stage-card {
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+  .answer-dock {
+    --dock-h: 84px;
+  }
+  .answer-dock.tall {
+    --dock-h: 118px;
+  }
+  .num-btn {
+    min-height: 52px;
+  }
+  .keypad.keypad-grid20 .num-btn {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-fade {
+    animation: none;
+  }
+  .pin-head-wrap,
+  .prompt-row,
+  .stage-card,
+  .num-btn {
+    transition: none;
+  }
+}
