@@ -1,6 +1,6 @@
 /* Vertailu — Game Engine (Audio-Free, Pure Relational Signs, Zero Pop-In, 0ms Pointerdown) */
 (() => {
-  const { MatikkaUI, MatikkaScheduler, MatikkaQuantities } = window;
+  const { MatikkaUI, MatikkaHubIcons, MatikkaScheduler, MatikkaQuantities } = window;
 
   MatikkaUI.registerSW('../../sw.js');
 
@@ -36,23 +36,6 @@
     { id: 'teacher', label: 'Taulu' }
   ];
 
-  // Retain & decode WebP assets into GPU memory during setup so end screen has 0 pop-in
-  const PRELOADED_ASSETS = [];
-  if (typeof Image !== 'undefined') {
-    for (const src of [
-      '../../img/planets/lukumaarien-vertailu.webp',
-      '../../img/rocket.webp'
-    ]) {
-      const img = new Image();
-      img.decoding = 'sync';
-      img.src = src;
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
-      PRELOADED_ASSETS.push(img);
-    }
-  }
-
   // Sensible default quantity formats pre-selected so Aloita is ready immediately
   const config = {
     rangeId: '1-10',
@@ -68,6 +51,7 @@
     setupScreen: document.getElementById('setup-screen'),
     gameScreen: document.getElementById('game-screen'),
     setupHome: document.getElementById('btn-setup-home'),
+    setupAsideArt: document.getElementById('setup-aside-art'),
     setupRange: document.getElementById('setup-range'),
     setupFormat: document.getElementById('setup-format'),
     setupTask: document.getElementById('setup-task'),
@@ -104,7 +88,7 @@
     btnModalConfirm: document.getElementById('btn-modal-confirm'),
 
     endScreen: document.getElementById('end-screen'),
-    endArtBg: document.getElementById('end-art-bg'),
+    endArtBadge: document.getElementById('end-art-badge'),
     btnEndSetup: document.getElementById('btn-end-setup'),
     btnEndAgain: document.getElementById('btn-end-again')
   };
@@ -113,9 +97,12 @@
      STATIC ICONS & EXIT MODAL
      ======================================================================== */
   el.setupHome.innerHTML = MatikkaUI.ICON_HOME;
+  if (el.setupAsideArt && MatikkaHubIcons) {
+    el.setupAsideArt.innerHTML = MatikkaHubIcons.render('lukumaarien-vertailu');
+  }
   el.btnNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
-  if (el.endArtBg) el.endArtBg.innerHTML = MatikkaUI.END_MEDALLION_BG;
+  if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
 
   MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,

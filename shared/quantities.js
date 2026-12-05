@@ -271,7 +271,7 @@ window.MatikkaQuantities = (() => {
     `;
   }
 
-  /* 5. STORYBOOK HANDS (Sormet: approved uniform closed-wrist WebP assets) */
+  /* 5. HANDS (Sormet: approved uniform closed-wrist WebP assets) */
   function renderFingers(n) {
     const clamped = Math.max(1, Math.min(10, n));
     if (clamped <= 5) {

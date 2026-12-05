@@ -13,8 +13,6 @@
   <link rel="apple-touch-icon" href="../../icons/icon-192.svg" />
   <link rel="preload" href="../../fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="../../img/planets/subitisaatio.webp" as="image" type="image/webp" />
-  <link rel="preload" href="../../img/rocket.webp" as="image" type="image/webp" />
   <link rel="stylesheet" href="../../shared/style.css" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -27,9 +25,7 @@
           <a id="btn-setup-home" class="icon-btn" href="../../index.html" aria-label="Päävalikko"></a>
           <h1>Subitisaatio</h1>
         </div>
-        <div class="setup-aside-art">
-          <img src="../../img/planets/subitisaatio.webp" alt="" decoding="sync" draggable="false" />
-        </div>
+        <div id="setup-aside-art" class="setup-aside-art" aria-hidden="true"></div>
         <svg class="setup-aside-wave" viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0,74 Q180,18 360,74 L360,120 L0,120 Z" fill="var(--horizon-front)" />
         </svg>
@@ -110,7 +106,7 @@
       </div>
     </section>
 
-    <!-- Gentle curved lunar horizon cradling the dock (100% still) -->
+    <!-- Gentle curved horizon wave cradling the dock (100% still) -->
     <svg class="game-horizon" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0,108 Q720,12 1440,108 L1440,180 L0,180 Z" fill="var(--horizon-game)" />
     </svg>
@@ -127,13 +123,11 @@
     </div>
   </div>
 
-  <!-- END OF ROUND SCREEN (Planet reached medallion, zero praise text) -->
+  <!-- END OF ROUND SCREEN (Calm neutral badge, zero praise text) -->
   <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis">
     <div class="end-card">
       <div class="end-art">
-        <div id="end-art-bg" class="end-art-bg" aria-hidden="true"></div>
-        <img class="end-art-planet" src="../../img/planets/subitisaatio.webp" alt="" decoding="sync" draggable="false" />
-        <img class="end-art-rocket" src="../../img/rocket.webp" alt="" decoding="sync" draggable="false" />
+        <div id="end-art-badge" class="end-art-badge" aria-hidden="true"></div>
       </div>
       <div class="end-actions">
         <button id="btn-end-setup" type="button" class="btn-secondary">Asetukset</button>
@@ -143,6 +137,7 @@
   </div>
 
   <script src="../../shared/ui.js"></script>
+  <script src="../../shared/hub-icons.js"></script>
   <script src="../../shared/scheduler.js"></script>
   <script src="../../shared/quantities.js"></script>
   <script src="./app.js"></script>

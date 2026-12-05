@@ -1,6 +1,6 @@
 /* Subitisaatio — Game Engine (Audio-Free, Fast Persistent Setup DOM, 0ms Pointerdown) */
 (() => {
-  const { MatikkaUI, MatikkaScheduler, MatikkaQuantities } = window;
+  const { MatikkaUI, MatikkaHubIcons, MatikkaScheduler, MatikkaQuantities } = window;
 
   MatikkaUI.registerSW('../../sw.js');
 
@@ -48,6 +48,7 @@
     setupScreen: document.getElementById('setup-screen'),
     gameScreen: document.getElementById('game-screen'),
     setupHome: document.getElementById('btn-setup-home'),
+    setupAsideArt: document.getElementById('setup-aside-art'),
     setupRange: document.getElementById('setup-range'),
     setupFormat: document.getElementById('setup-format'),
     setupSpeed: document.getElementById('setup-speed'),
@@ -81,7 +82,7 @@
     btnModalConfirm: document.getElementById('btn-modal-confirm'),
 
     endScreen: document.getElementById('end-screen'),
-    endArtBg: document.getElementById('end-art-bg'),
+    endArtBadge: document.getElementById('end-art-badge'),
     btnEndSetup: document.getElementById('btn-end-setup'),
     btnEndAgain: document.getElementById('btn-end-again')
   };
@@ -90,12 +91,15 @@
      STATIC ICONS & EXIT MODAL
      ======================================================================== */
   el.setupHome.innerHTML = MatikkaUI.ICON_HOME;
+  if (el.setupAsideArt && MatikkaHubIcons) {
+    el.setupAsideArt.innerHTML = MatikkaHubIcons.render('subitisaatio');
+  }
   el.btnPeek.innerHTML = MatikkaUI.ICON_EYE;
   el.btnCurtainLook.innerHTML = MatikkaUI.ICON_EYE;
   el.btnNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   el.btnGmPeek.innerHTML = MatikkaUI.ICON_EYE;
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
-  if (el.endArtBg) el.endArtBg.innerHTML = MatikkaUI.END_MEDALLION_BG;
+  if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
 
   MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,

@@ -28,16 +28,14 @@
       <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli"></nav>
     </div>
 
-    <!-- Calm curved lunar horizon (100% still) -->
+    <!-- Calm curved horizon wave (100% still) -->
     <svg class="hub-horizon" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0,118 Q720,10 1440,118 L1440,170 L0,170 Z" fill="var(--horizon-back)" />
-      <ellipse cx="320" cy="128" rx="64" ry="14" fill="var(--horizon-front)" />
-      <ellipse cx="1010" cy="116" rx="48" ry="11" fill="var(--horizon-front)" />
-      <ellipse cx="1210" cy="144" rx="28" ry="7" fill="var(--horizon-front)" />
     </svg>
   </main>
 
   <script src="./shared/ui.js"></script>
+  <script src="./shared/hub-icons.js"></script>
   <script src="./shared/games.js"></script>
   <script>
     (() => {
@@ -49,7 +47,7 @@
       grid.innerHTML = readyGames.map(game => `
         <a class="game-tile" href="${game.href}">
           <div class="game-tile-art">
-            <img src="${game.art}" alt="" decoding="sync" draggable="false" />
+            ${window.MatikkaHubIcons.render(game.id)}
           </div>
           <h2 class="game-tile-title">${game.title}</h2>
         </a>
