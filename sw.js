@@ -2,7 +2,7 @@
  * Core app shell: Stale-While-Revalidate
  * Media (/img/ and /fonts/): Precached and served Cache-First
  */
-const CACHE_NAME = 'matikkapelit-cache-v16';
+const CACHE_NAME = 'matikkapelit-cache-v17';
 
 const CORE_ASSETS = [
   './',
@@ -24,7 +24,11 @@ const CORE_ASSETS = [
   './games/lukumaarien-vertailu/',
   './games/lukumaarien-vertailu/index.html',
   './games/lukumaarien-vertailu/style.css',
-  './games/lukumaarien-vertailu/app.js'
+  './games/lukumaarien-vertailu/app.js',
+  './games/lukusuora/',
+  './games/lukusuora/index.html',
+  './games/lukusuora/style.css',
+  './games/lukusuora/app.js'
 ];
 
 const MEDIA_ASSETS = [

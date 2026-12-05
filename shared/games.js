@@ -14,14 +14,14 @@ window.MATIKKA_GAMES = [
     title: 'Vertailu',
     href: './games/lukumaarien-vertailu/',
     ready: true
-  }
-  /* Planned next games (built one by one):
+  },
   {
     id: 'lukusuora',
     title: 'Lukusuora',
     href: './games/lukusuora/',
     ready: true
-  },
+  }
+  /* Planned next games (built one by one):
   {
     id: 'laskumato',
     title: 'Laskumato',
