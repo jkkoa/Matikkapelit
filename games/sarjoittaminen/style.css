@@ -59,22 +59,51 @@
   background: var(--ochre-soft);
 }
 
+/* DE-BOXED PARIT STAGE — Cards breathe directly on --bg-game tabletop (like Vertailu) */
+.pattern-screen.is-parit-mode .stage-card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  contain: layout style;
+}
+
+.pattern-screen.is-parit-mode .stage-card.state-correct,
+.pattern-screen.is-parit-mode .stage-card.state-retry,
+.pattern-screen.is-parit-mode .stage-card.state-teacher-focus {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.pattern-screen.is-parit-mode .answer-dock {
+  --dock-h: clamp(78px, 10.6vh, 94px);
+}
+
 /* ==========================================================================
    JATKA & PUUTTUVA WORKSPACE (Single Strip + Concealed Unit-of-Repeat Bar)
    ========================================================================== */
-.strip-workspace {
+.strip-workspace,
+.same-workspace,
+.matrix-workspace {
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(14px, 2.2vh, 22px);
   transition: opacity 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.strip-workspace {
+  gap: clamp(14px, 2.2vh, 22px);
+}
+
 .strip-workspace.is-swapping,
-.same-workspace.is-swapping {
+.same-workspace.is-swapping,
+.matrix-workspace.is-swapping {
   opacity: 0;
   transform: scale(0.985);
 }
@@ -90,14 +119,9 @@
   align-items: center;
 }
 
-.pattern-row.is-growing-row {
-  --row-max: 820px;
-  --tile-gap: clamp(10px, 1.8vw, 18px);
-}
-
 .pat-tile {
   aspect-ratio: 1 / 1;
-  max-height: clamp(72px, 16vh, 134px);
+  max-height: clamp(76px, 16.5vh, 134px);
   width: 100%;
   border-radius: 18px;
   border: 2.5px solid var(--border-strong);
@@ -111,22 +135,11 @@
   transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
 }
 
-.pat-tile.is-growing {
-  aspect-ratio: 1 / 1;
-  max-height: clamp(102px, 22vh, 168px);
-  padding: clamp(8px, 1.2vw, 14px);
-}
-
 .pat-tile svg {
   width: 78%;
   height: 78%;
   display: block;
   pointer-events: none;
-}
-
-.pat-tile.is-growing svg {
-  width: 90%;
-  height: 90%;
 }
 
 .pat-q {
@@ -159,7 +172,7 @@
   box-shadow: 0 4px 0 0 var(--sage);
 }
 
-/* Verified target slot(s) — keep crisp white fill so colored shapes stay 100% legible */
+/* Verified target slot(s) — crisp white fill keeps colored shapes at 100% contrast */
 .pat-tile.is-verified {
   background: var(--surface);
   border: 3px solid var(--sage);
@@ -239,45 +252,39 @@
 }
 
 /* ==========================================================================
-   SAMA WORKSPACE (Model Strip + 3 Vertically Aligned Translated Strips)
+   PARIT WORKSPACE (De-boxed Model Card + 3 Airy Vertically Aligned Strips)
    ========================================================================== */
 .same-workspace {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(16px, 2.5vh, 24px);
-  transition: opacity 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  gap: clamp(18px, 3vh, 30px);
 }
 
 .same-model-wrap {
   --cols: 6;
-  --same-max: 680px;
+  --same-max: 720px;
   width: min(100%, var(--same-max));
   background: var(--brand-soft);
-  border: 2px solid var(--brand-border);
-  border-radius: 18px;
-  padding: clamp(8px, 1.2vh, 12px) clamp(12px, 1.8vw, 18px) clamp(6px, 0.9vh, 10px);
+  border: 2.5px solid var(--brand-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2vw, 22px) clamp(7px, 1vh, 11px);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .stage-card.state-retry .same-model-wrap {
-  background: var(--surface);
+  background: var(--ochre-soft);
   border-color: var(--ochre-deep);
 }
 
 .stage-card.state-correct .same-model-wrap {
-  background: var(--surface);
+  background: var(--sage-soft);
   border-color: var(--sage);
 }
 
 .stage-card.state-teacher-focus .same-model-wrap {
-  background: var(--surface);
+  background: var(--accent-soft);
   border-color: var(--accent);
 }
 
@@ -286,17 +293,21 @@
   width: 100%;
   display: grid;
   grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
-  gap: clamp(6px, 1.1vw, 12px);
+  gap: clamp(8px, 1.2vw, 14px);
   align-items: center;
   justify-items: center;
 }
 
 .same-cell {
   width: 100%;
-  height: clamp(44px, 7.6vh, 66px);
+  height: clamp(50px, 8.6vh, 74px);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.same-model-row .same-cell {
+  height: clamp(54px, 9.2vh, 78px);
 }
 
 .same-cell svg {
@@ -310,7 +321,7 @@
 .unit-bar--compact {
   width: 100%;
   height: 6px;
-  gap: clamp(6px, 1.1vw, 12px);
+  gap: clamp(8px, 1.2vw, 14px);
 }
 
 .unit-bar--compact .unit-seg {
@@ -319,23 +330,23 @@
 
 .same-choices {
   --cols: 6;
-  --same-max: 680px;
+  --same-max: 720px;
   width: min(100%, var(--same-max));
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.3vh, 12px);
+  gap: clamp(10px, 1.6vh, 16px);
 }
 
 .same-choice-btn {
   width: 100%;
-  padding: clamp(7px, 1.1vh, 11px) clamp(12px, 1.8vw, 18px) clamp(5px, 0.8vh, 8px);
-  border-radius: 16px;
+  padding: clamp(9px, 1.3vh, 14px) clamp(14px, 2vw, 22px) clamp(6px, 0.9vh, 10px);
+  border-radius: 18px;
   border: 2px solid var(--border-strong);
   background: var(--surface);
   box-shadow: 0 4px 0 0 var(--border-strong), var(--shadow-btn);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   cursor: pointer;
   transition: transform 75ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, opacity 140ms ease;
 }
@@ -354,15 +365,15 @@
 
 /* Teacher mode: clean display cards, not tactile buttons */
 .same-choice-btn.is-teacher-card {
-  box-shadow: var(--shadow-btn);
+  box-shadow: var(--shadow-card);
 }
 
 /* No red on wrong kid answer — fade calmly to muted neutral */
 .same-choice-btn.wrong {
-  background: var(--bg-game);
+  background: var(--bg-page);
   border-color: var(--border);
   box-shadow: none;
-  opacity: 0.42;
+  opacity: 0.4;
 }
 
 .same-choice-btn.is-dimmed {
@@ -382,6 +393,91 @@
   border: 3px solid var(--accent);
   box-shadow: 0 4px 0 0 var(--accent);
   opacity: 1;
+}
+
+/* ==========================================================================
+   MATRIISI WORKSPACE (2x2 & 3x3 Raven's-Style Visual Pattern Matrix)
+   ========================================================================== */
+.matrix-grid {
+  --dim: 2;
+  --cell-size: clamp(114px, 21vh, 166px);
+  display: grid;
+  grid-template-columns: repeat(var(--dim), var(--cell-size));
+  grid-template-rows: repeat(var(--dim), var(--cell-size));
+  gap: clamp(12px, 2vw, 20px);
+  align-items: center;
+  justify-items: center;
+}
+
+.matrix-grid.dim-3 {
+  --dim: 3;
+  --cell-size: clamp(84px, 14.5vh, 118px);
+  gap: clamp(9px, 1.4vw, 14px);
+}
+
+.mat-tile {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  border: 2.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 1.3vh, 14px);
+  box-shadow: 0 4px 0 0 var(--border-strong), var(--shadow-btn);
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.matrix-grid.dim-3 .mat-tile {
+  border-radius: 16px;
+  padding: clamp(6px, 1vh, 10px);
+}
+
+.mat-tile svg {
+  width: 82%;
+  height: 82%;
+  display: block;
+  pointer-events: none;
+}
+
+.mat-tile.is-active-slot {
+  background: var(--brand-soft);
+  border: 3px solid var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 0 4px 0 0 var(--brand-border);
+}
+
+/* Concealed row/column intersection scaffold (appears on retry, verify, or Taulu reveal) */
+.stage-card.state-retry .mat-tile.is-axis-hint {
+  background: var(--surface);
+  border-color: var(--ochre-deep);
+  box-shadow: 0 4px 0 0 var(--ochre-deep);
+}
+
+.stage-card.state-correct .mat-tile.is-axis-hint {
+  background: var(--surface);
+  border-color: var(--sage);
+  box-shadow: 0 3px 0 0 var(--sage);
+}
+
+.stage-card.state-teacher-focus .mat-tile.is-axis-hint {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 3px 0 0 var(--accent);
+}
+
+.mat-tile.is-verified {
+  background: var(--surface);
+  border: 3.5px solid var(--sage);
+  box-shadow: 0 4px 0 0 var(--sage);
+}
+
+.mat-tile.is-teacher-verified {
+  background: var(--surface);
+  border: 3.5px solid var(--accent);
+  box-shadow: 0 4px 0 0 var(--accent);
 }
 
 /* ==========================================================================
@@ -410,7 +506,7 @@
 
 .dock-action-bar .btn-next,
 .dock-action-bar .btn-teacher {
-  min-height: clamp(66px, 9.8vh, 82px);
+  min-height: clamp(64px, 9.2vh, 80px);
   font-size: clamp(1.25rem, 2.2vw, 1.55rem);
   padding: 0 36px;
   flex: 1 1 0;
@@ -427,7 +523,7 @@
   stroke-linejoin: round;
 }
 
-/* SYMBOL & GROWING-FIGURE KEYCAPS */
+/* SYMBOL & MATRIX KEYCAPS */
 .choice-pad {
   display: grid;
   gap: clamp(12px, 1.8vw, 20px);
@@ -466,20 +562,11 @@
 }
 
 .choice-btn svg {
-  height: 78%;
+  height: 82%;
   width: auto;
-  max-width: 82%;
+  max-width: 84%;
   display: block;
   pointer-events: none;
-}
-
-.choice-btn.is-growing-choice {
-  padding: 5px;
-}
-
-.choice-btn.is-growing-choice svg {
-  height: 98%;
-  max-width: 98%;
 }
 
 .choice-btn:active:not(:disabled),
@@ -510,6 +597,10 @@
   max-height: 550px;
 }
 
+.pattern-screen.mode-teacher.is-parit-mode .stage-card {
+  max-height: none;
+}
+
 .pattern-screen.mode-teacher .pattern-row,
 .pattern-screen.mode-teacher .unit-bar {
   --row-max: 960px;
@@ -517,7 +608,15 @@
 
 .pattern-screen.mode-teacher .same-model-wrap,
 .pattern-screen.mode-teacher .same-choices {
-  --same-max: 820px;
+  --same-max: 860px;
+}
+
+.pattern-screen.mode-teacher .matrix-grid {
+  --cell-size: clamp(134px, 23vh, 194px);
+}
+
+.pattern-screen.mode-teacher .matrix-grid.dim-3 {
+  --cell-size: clamp(98px, 16.5vh, 138px);
 }
 
 .pattern-screen.mode-teacher .answer-dock {
@@ -543,13 +642,22 @@
   .pat-q {
     font-size: 1.45rem;
   }
-  .same-cell {
-    height: 38px;
+  .same-cell,
+  .same-model-row .same-cell {
+    height: 44px;
   }
   .same-model-wrap,
   .same-choice-btn {
-    padding: 7px 8px 5px;
+    padding: 8px 10px 6px;
     border-radius: 14px;
+  }
+  .matrix-grid {
+    --cell-size: clamp(96px, 34vw, 136px);
+    gap: 10px;
+  }
+  .matrix-grid.dim-3 {
+    --cell-size: clamp(76px, 24vw, 102px);
+    gap: 8px;
   }
   .choice-pad {
     gap: 8px;
@@ -568,16 +676,26 @@
     padding: 12px 18px;
   }
   .same-workspace {
-    gap: 8px;
+    gap: 12px;
   }
-  .same-cell {
-    height: 38px;
+  .same-cell,
+  .same-model-row .same-cell {
+    height: 42px;
   }
   .same-choices {
-    gap: 7px;
+    gap: 8px;
+  }
+  .matrix-grid {
+    --cell-size: clamp(92px, 19vh, 134px);
+  }
+  .matrix-grid.dim-3 {
+    --cell-size: clamp(72px, 14vh, 96px);
   }
   .answer-dock {
-    --dock-h: 86px;
+    --dock-h: 84px;
+  }
+  .pattern-screen.is-parit-mode .answer-dock {
+    --dock-h: 70px;
   }
   .choice-btn {
     height: 62px;
@@ -590,8 +708,10 @@
   }
   .strip-workspace,
   .same-workspace,
+  .matrix-workspace,
   .stage-card,
   .pat-tile,
+  .mat-tile,
   .unit-bar,
   .unit-seg,
   .same-model-wrap,

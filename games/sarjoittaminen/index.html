@@ -46,9 +46,14 @@
             <div id="setup-task" class="seg-row" role="group" aria-label="Tapa"></div>
           </div>
 
-          <div class="setup-group">
+          <div id="setup-tier-group" class="setup-group">
             <span class="setup-label">Sarja</span>
             <div id="setup-tier" class="seg-row" role="group" aria-label="Sarja"></div>
+          </div>
+
+          <div id="setup-matrix-group" class="setup-group hidden">
+            <span class="setup-label">Koko</span>
+            <div id="setup-matrix" class="seg-row" role="group" aria-label="Koko"></div>
           </div>
 
           <div class="setup-group">
@@ -81,19 +86,24 @@
           <div id="unit-bar" class="unit-bar is-concealed" aria-hidden="true"></div>
         </div>
 
-        <!-- SAMA WORKSPACE (Model strip on top + 3 vertically aligned translated choice strips) -->
+        <!-- PARIT WORKSPACE (De-boxed: elevated Model strip + 3 airy vertically aligned choice strips) -->
         <div id="same-workspace" class="same-workspace hidden">
-          <div class="same-model-wrap">
+          <div id="same-model-wrap" class="same-model-wrap">
             <div id="same-model-row" class="same-model-row" aria-label="Malli"></div>
             <div id="same-model-units" class="unit-bar unit-bar--compact is-concealed" aria-hidden="true"></div>
           </div>
-          <div id="same-choices" class="same-choices" role="group" aria-label="Valitse sama sarja"></div>
+          <div id="same-choices" class="same-choices" role="group" aria-label="Valitse pari"></div>
+        </div>
+
+        <!-- MATRIISI WORKSPACE (2x2 & 3x3 Raven's-style visual pattern matrix) -->
+        <div id="matrix-workspace" class="matrix-workspace hidden">
+          <div id="matrix-grid" class="matrix-grid" aria-live="polite"></div>
         </div>
       </div>
     </section>
 
     <section id="answer-dock" class="answer-dock">
-      <!-- SYMBOL / FIGURE KEYPAD (Jatka & Puuttuva in iPad mode) -->
+      <!-- SYMBOL / MATRIX KEYPAD (Jatka, Puuttuva & Matriisi in iPad mode) -->
       <div id="choice-pad" class="choice-pad hidden" role="group" aria-label="Valitse kuvio"></div>
 
       <!-- ICON-ONLY NEXT BAR (iPad mode after verified) -->
