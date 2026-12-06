@@ -70,7 +70,7 @@
   </main>
 
   <!-- GAME SCREEN -->
-  <main id="game-screen" class="screen pattern-screen hidden">
+  <main id="game-screen" class="screen game-screen pattern-screen hidden">
     <header class="game-topbar">
       <div id="progress-dots" class="progress-dots" aria-label="Edistyminen"></div>
       <div class="topbar-tools">
@@ -78,45 +78,47 @@
       </div>
     </header>
 
-    <section class="stage-zone">
-      <div id="stage-card" class="stage-card">
-        <!-- JATKA & PUUTTUVA WORKSPACE (Single clean strip + concealed unit-of-repeat scaffold) -->
-        <div id="strip-workspace" class="strip-workspace hidden">
-          <div id="pattern-row" class="pattern-row" aria-live="polite"></div>
-          <div id="unit-bar" class="unit-bar is-concealed" aria-hidden="true"></div>
-        </div>
-
-        <!-- PARIT WORKSPACE (De-boxed: elevated Model strip + 3 airy vertically aligned choice strips) -->
-        <div id="same-workspace" class="same-workspace hidden">
-          <div id="same-model-wrap" class="same-model-wrap">
-            <div id="same-model-row" class="same-model-row" aria-label="Malli"></div>
-            <div id="same-model-units" class="unit-bar unit-bar--compact is-concealed" aria-hidden="true"></div>
+    <div class="play-cluster stage-lg">
+      <section class="stage-zone">
+        <div id="stage-card" class="stage-card">
+          <!-- JATKA & PUUTTUVA WORKSPACE (Single clean strip + concealed unit-of-repeat scaffold) -->
+          <div id="strip-workspace" class="strip-workspace hidden">
+            <div id="pattern-row" class="pattern-row" aria-live="polite"></div>
+            <div id="unit-bar" class="unit-bar is-concealed" aria-hidden="true"></div>
           </div>
-          <div id="same-choices" class="same-choices" role="group" aria-label="Valitse pari"></div>
+
+          <!-- PARIT WORKSPACE (De-boxed: elevated Model strip + 3 airy vertically aligned choice strips) -->
+          <div id="same-workspace" class="same-workspace hidden">
+            <div id="same-model-wrap" class="same-model-wrap">
+              <div id="same-model-row" class="same-model-row" aria-label="Malli"></div>
+              <div id="same-model-units" class="unit-bar unit-bar--compact is-concealed" aria-hidden="true"></div>
+            </div>
+            <div id="same-choices" class="same-choices" role="group" aria-label="Valitse pari"></div>
+          </div>
+
+          <!-- MATRIISI WORKSPACE (2x2 & 3x3 Raven's-style visual pattern matrix) -->
+          <div id="matrix-workspace" class="matrix-workspace hidden">
+            <div id="matrix-grid" class="matrix-grid" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="answer-dock" class="answer-dock">
+        <!-- SYMBOL / MATRIX KEYPAD (Jatka, Puuttuva & Matriisi in iPad mode) -->
+        <div id="choice-pad" class="choice-pad hidden" role="group" aria-label="Valitse kuvio"></div>
+
+        <!-- ICON-ONLY NEXT BAR (iPad mode after verified) -->
+        <div id="next-bar" class="dock-action-bar hidden">
+          <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
         </div>
 
-        <!-- MATRIISI WORKSPACE (2x2 & 3x3 Raven's-style visual pattern matrix) -->
-        <div id="matrix-workspace" class="matrix-workspace hidden">
-          <div id="matrix-grid" class="matrix-grid" aria-live="polite"></div>
+        <!-- TAULU / GAME MASTER DOCK -->
+        <div id="teacher-bar" class="dock-action-bar hidden">
+          <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+          <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
         </div>
-      </div>
-    </section>
-
-    <section id="answer-dock" class="answer-dock">
-      <!-- SYMBOL / MATRIX KEYPAD (Jatka, Puuttuva & Matriisi in iPad mode) -->
-      <div id="choice-pad" class="choice-pad hidden" role="group" aria-label="Valitse kuvio"></div>
-
-      <!-- ICON-ONLY NEXT BAR (iPad mode after verified) -->
-      <div id="next-bar" class="dock-action-bar hidden">
-        <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
-      </div>
-
-      <!-- TAULU / GAME MASTER DOCK -->
-      <div id="teacher-bar" class="dock-action-bar hidden">
-        <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
-        <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- Gentle curved horizon wave cradling the dock (100% still) -->
     <svg class="game-horizon" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">

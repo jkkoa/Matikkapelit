@@ -141,7 +141,7 @@
       const col = i % perRow;
       const cx = padX + col * step + (col >= 5 ? groupGap : 0);
       const cy = row === 0 ? rowY1 : rowY2;
-      dots += `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="#1E293B" />`;
+      dots += `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="var(--ink)" />`;
     }
 
     return `<svg viewBox="0 0 ${W} ${H}" class="align-svg${twoRows ? ' two-row' : ''}" aria-hidden="true">${dots}</svg>`;

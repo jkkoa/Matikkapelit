@@ -3,11 +3,11 @@
  * Clean ThinkMath-style solid black dots/ten-frames and approved closed-wrist WebP hands.
  */
 window.MatikkaQuantities = (() => {
-  const INK = '#1E293B';
-  const PLATE_BG = '#F4F7FA';
-  const PLATE_RIM = '#D2DCE6';
-  const DIE_SHADOW = '#D2DCE6';
-  const DIE_INNER_RIM = '#EBF0F6';
+  const INK = 'var(--ink)';
+  const PLATE_BG = 'var(--bg-page)';
+  const PLATE_RIM = 'var(--border)';
+  const DIE_SHADOW = 'var(--border)';
+  const DIE_INNER_RIM = 'var(--bg-page)';
 
   // Resolve ../img/hands/ relative to shared/quantities.js regardless of page depth
   const HANDS_BASE = (() => {

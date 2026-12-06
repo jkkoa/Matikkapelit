@@ -2,7 +2,7 @@
  * Versioned Cache-First for precached static assets (zero per-navigation network storms)
  * Instant cached HTML + non-blocking background revalidation on document navigations
  */
-const CACHE_NAME = 'matikkapelit-cache-v25';
+const CACHE_NAME = 'matikkapelit-cache-v26';
 
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './icons/icon-512.svg',
   './shared/palette.css',
   './shared/style.css',
+  './shared/math.css',
   './shared/games.js',
   './shared/scheduler.js',
   './shared/quantities.js',

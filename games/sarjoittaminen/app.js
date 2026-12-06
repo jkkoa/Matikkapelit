@@ -47,74 +47,80 @@
   };
 
   /* ========================================================================
-     DUAL-CODED GEOMETRIC SHAPES & CALM NORDIC PALETTE (Colorblind-Safe)
+     DUAL-CODED GEOMETRIC SHAPES & CVD-VERIFIED PALETTE (Non-State Colors)
      ======================================================================== */
+  /* PALETTE_COLORS_START */
+  const PALETTE_COLORS = [
+    { id: 'navy',  hex: '#1F3A68', label: 'Tummansininen' },
+    { id: 'sky',   hex: '#3F9BB8', label: 'Taivaansininen' },
+    { id: 'coral', hex: '#CC5F33', label: 'Koralli' },
+    { id: 'gold',  hex: '#D9B426', stroke: '#A68612', label: 'Keltainen' },
+    { id: 'berry', hex: '#9E3A7A', label: 'Marja' },
+    { id: 'stone', hex: '#5A6577', label: 'Harmaa' }
+  ];
+  /* PALETTE_COLORS_END */
+
+  // 4-color core subset verified > ΔE 32 across normal, deuteranopia, protanopia & tritanopia
+  const MATRIX_COLORS = PALETTE_COLORS.slice(0, 4);
+
   const SHAPES = [
     {
       id: 'circle',
       label: 'Ympyrä',
-      defaultColor: '#6B5CA5',
-      render: (fill) => `<circle cx="40" cy="40" r="28" fill="${fill}" />`
+      colorObj: PALETTE_COLORS[0],
+      render: (fill, strokeAttr) => `<circle cx="40" cy="40" r="32" fill="${fill}"${strokeAttr} />`
     },
     {
       id: 'square',
       label: 'Neliö',
-      defaultColor: '#2E72A8',
-      render: (fill) => `<rect x="14" y="14" width="52" height="52" rx="12" fill="${fill}" />`
+      colorObj: PALETTE_COLORS[1],
+      render: (fill, strokeAttr) => `<rect x="11" y="11" width="58" height="58" rx="13" fill="${fill}"${strokeAttr} />`
     },
     {
       id: 'triangle',
       label: 'Kolmio',
-      defaultColor: '#C7684B',
-      render: (fill) => `<path d="M40 12 C42.8 12 44.8 13.6 46.2 16.2 L68.4 57.5 C70.5 61.4 67.8 66 63.3 66 L16.7 66 C12.2 66 9.5 61.4 11.6 57.5 L33.8 16.2 C35.2 13.6 37.2 12 40 12 Z" fill="${fill}" />`
+      colorObj: PALETTE_COLORS[2],
+      render: (fill, strokeAttr) => `<path d="M40 9 C43.1 9 45.3 10.8 46.8 13.6 L71.2 58.8 C73.5 63.1 70.5 68 65.6 68 L14.4 68 C9.5 68 6.5 63.1 8.8 58.8 L33.2 13.6 C34.7 10.8 36.9 9 40 9 Z" fill="${fill}"${strokeAttr} />`
     },
     {
       id: 'star',
       label: 'Tähti',
-      defaultColor: '#258278',
-      render: (fill) => `<path d="M40 11 C42.3 11 46.9 24.7 49.1 26.8 C51.3 28.6 65.8 30 67.4 32.3 C68.8 34.5 57.9 44 57.1 46.9 C56.3 49.9 59.3 63.8 57.1 65.9 C54.9 67.5 42.9 60.1 40 60.1 C37.1 60.1 25.1 67.5 22.9 65.9 C20.7 63.8 23.7 49.9 22.9 46.9 C22.1 44 11.2 34.5 12.6 32.3 C14.2 30 28.7 28.6 30.9 26.8 C33.1 24.7 37.7 11 40 11 Z" fill="${fill}" />`
+      colorObj: PALETTE_COLORS[3],
+      render: (fill, strokeAttr) => `<path d="M40 8 C42.5 8 47.6 23.1 50 25.4 C52.4 27.4 68.4 28.9 70.2 31.5 C71.7 33.9 59.7 44.4 58.8 47.6 C57.9 50.9 61.2 66.2 58.8 68.5 C56.4 70.3 43.2 62.1 40 62.1 C36.8 62.1 23.6 70.3 21.2 68.5 C18.8 66.2 22.1 50.9 21.2 47.6 C20.3 44.4 8.3 33.9 9.8 31.5 C11.6 28.9 27.6 27.4 30 25.4 C32.4 23.1 37.5 8 40 8 Z" fill="${fill}"${strokeAttr} />`
     },
     {
       id: 'diamond',
       label: 'Salmiakki',
-      defaultColor: '#334155',
-      render: (fill) => `<rect x="19" y="19" width="42" height="42" rx="9" fill="${fill}" transform="rotate(45 40 40)" />`
+      colorObj: PALETTE_COLORS[4],
+      render: (fill, strokeAttr) => `<rect x="17" y="17" width="46" height="46" rx="9" fill="${fill}"${strokeAttr} transform="rotate(45 40 40)" />`
     },
     {
       id: 'heart',
       label: 'Sydän',
-      defaultColor: '#965282',
-      render: (fill) => `<path d="M40 67 C38 67 12 50.8 12 31.5 C12 21.2 19.8 14 28.8 14 C34.2 14 38 17 40 20.6 C42 17 45.8 14 51.2 14 C60.2 14 68 21.2 68 31.5 C68 50.8 42 67 40 67 Z" fill="${fill}" />`
+      colorObj: PALETTE_COLORS[5],
+      render: (fill, strokeAttr) => `<path d="M40 70 C37.8 70 9 52.2 9 30.8 C9 19.4 17.6 11.5 27.6 11.5 C33.6 11.5 37.8 14.8 40 18.8 C42.2 14.8 46.4 11.5 52.4 11.5 C62.4 11.5 71 19.4 71 30.8 C71 52.2 42.2 70 40 70 Z" fill="${fill}"${strokeAttr} />`
     }
   ];
 
-  const PALETTE_COLORS = [
-    { id: 'violet',     hex: '#6B5CA5', label: 'Violetti' },
-    { id: 'cobalt',     hex: '#2E72A8', label: 'Sininen' },
-    { id: 'terracotta', hex: '#C7684B', label: 'Oranssi' },
-    { id: 'teal',       hex: '#258278', label: 'Turkoosi' },
-    { id: 'slate',      hex: '#334155', label: 'Tumma' },
-    { id: 'plum',       hex: '#965282', label: 'Luumu' }
-  ];
-
   function renderShapeSvg(shape, colorHex, opts = {}) {
-    const { scale = 1, count = 1 } = opts;
-    const inner = shape.render(colorHex);
+    const { scale = 1, count = 1, stroke = '' } = opts;
+    const strokeAttr = stroke ? ` stroke="${stroke}" stroke-width="2" stroke-linejoin="round"` : '';
+    const inner = shape.render(colorHex, strokeAttr);
 
     if (count === 2) {
-      const s = 0.48;
+      const s = 0.44;
       return `<svg viewBox="0 0 80 80" aria-hidden="true">
-        <g transform="translate(21 40) scale(${s}) translate(-40 -40)">${inner}</g>
-        <g transform="translate(59 40) scale(${s}) translate(-40 -40)">${inner}</g>
+        <g transform="translate(20 40) scale(${s}) translate(-40 -40)">${inner}</g>
+        <g transform="translate(60 40) scale(${s}) translate(-40 -40)">${inner}</g>
       </svg>`;
     }
 
     if (count === 3) {
-      const s = 0.43;
+      const s = 0.39;
       return `<svg viewBox="0 0 80 80" aria-hidden="true">
-        <g transform="translate(40 22) scale(${s}) translate(-40 -40)">${inner}</g>
-        <g transform="translate(21 57) scale(${s}) translate(-40 -40)">${inner}</g>
-        <g transform="translate(59 57) scale(${s}) translate(-40 -40)">${inner}</g>
+        <g transform="translate(40 21) scale(${s}) translate(-40 -40)">${inner}</g>
+        <g transform="translate(20 58) scale(${s}) translate(-40 -40)">${inner}</g>
+        <g transform="translate(60 58) scale(${s}) translate(-40 -40)">${inner}</g>
       </svg>`;
     }
 
@@ -131,9 +137,10 @@
   const SYMBOLS = SHAPES.map(shape => ({
     id: shape.id,
     label: shape.label,
-    color: shape.defaultColor,
+    color: shape.colorObj.hex,
+    colorObj: shape.colorObj,
     shape,
-    svg: renderShapeSvg(shape, shape.defaultColor)
+    svg: renderShapeSvg(shape, shape.colorObj.hex, { stroke: shape.colorObj.stroke || '' })
   }));
 
   /* ========================================================================
@@ -515,7 +522,7 @@
     return {
       id: `${shape.id}:${colorObj.id}:${scale}:${count}`,
       label: `${countLabel}${sizeLabel}${colorObj.label} ${shape.label}`,
-      svg: renderShapeSvg(shape, colorObj.hex, { scale, count })
+      svg: renderShapeSvg(shape, colorObj.hex, { scale, count, stroke: colorObj.stroke || '' })
     };
   }
 
@@ -524,7 +531,7 @@
 
     if (ruleKey === 'm2-color') {
       const shapes = shuffle(SHAPES).slice(0, 2);
-      const colors = shuffle(PALETTE_COLORS).slice(0, 2);
+      const colors = shuffle(MATRIX_COLORS).slice(0, 2);
       const cells = [];
       for (let r = 0; r < 2; r++) {
         for (let c = 0; c < 2; c++) {
@@ -545,8 +552,8 @@
 
     if (ruleKey === 'm2-size') {
       const syms = pickSymbolSet(2);
-      const colObjs = syms.map(s => PALETTE_COLORS.find(c => c.hex === s.color) || PALETTE_COLORS[0]);
-      const scales = Math.random() < 0.5 ? [0.48, 1] : [1, 0.48];
+      const colObjs = syms.map(s => s.colorObj);
+      const scales = Math.random() < 0.5 ? [0.50, 1] : [1, 0.50];
       const cells = [];
       for (let r = 0; r < 2; r++) {
         for (let c = 0; c < 2; c++) {
@@ -567,7 +574,7 @@
 
     if (ruleKey === 'm2-count') {
       const syms = pickSymbolSet(2);
-      const colObjs = syms.map(s => PALETTE_COLORS.find(c => c.hex === s.color) || PALETTE_COLORS[0]);
+      const colObjs = syms.map(s => s.colorObj);
       const counts = Math.random() < 0.7 ? [1, 2] : [2, 1];
       const cells = [];
       for (let r = 0; r < 2; r++) {
@@ -589,7 +596,7 @@
 
     if (ruleKey === 'm3-color') {
       const shapes = shuffle(SHAPES).slice(0, 3);
-      const colors = shuffle(PALETTE_COLORS).slice(0, 3);
+      const colors = shuffle(MATRIX_COLORS).slice(0, 3);
       const cells = [];
       for (let r = 0; r < 3; r++) {
         for (let c = 0; c < 3; c++) {
@@ -764,7 +771,10 @@
     const total = item.tiles.length;
     el.patternRow.style.setProperty('--cols', String(total));
 
-    const rowMax = total <= 6 ? '740px' : '850px';
+    const isTeacher = config.modeId === 'teacher';
+    const rowMax = isTeacher
+      ? (total <= 6 ? '1060px' : '1240px')
+      : (total <= 6 ? '740px' : '850px');
     el.patternRow.style.setProperty('--row-max', rowMax);
     el.unitBar.style.setProperty('--row-max', rowMax);
 
@@ -871,7 +881,10 @@
     el.sameWorkspace.classList.remove('hidden');
 
     const total = item.modelTiles.length;
-    const sameMax = total <= 6 ? '700px' : '800px';
+    const isTeacher = config.modeId === 'teacher';
+    const sameMax = isTeacher
+      ? (total <= 6 ? '960px' : '1100px')
+      : (total <= 6 ? '700px' : '800px');
 
     el.sameModelWrap.style.setProperty('--cols', String(total));
     el.sameModelWrap.style.setProperty('--same-max', sameMax);

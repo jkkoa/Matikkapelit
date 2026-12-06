@@ -24,6 +24,11 @@ window.MatikkaUI = (() => {
       <polyline points="13 6 19 12 13 18"></polyline>
     </svg>`;
 
+  const ICON_CHECK = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>`;
+
   /* Crisp monochrome mini-glyphs for Kuvat setup pills */
   const FORMAT_ICONS = {
     subgroups: `
@@ -61,8 +66,9 @@ window.MatikkaUI = (() => {
       </svg>`,
     numeral: `
       <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M7 6.5 L10 4 V16"></path>
-        <line x1="7" y1="16" x2="13" y2="16"></line>
+        <rect x="3" y="3" width="14" height="14" rx="3"></rect>
+        <path d="M8.4 7.7 L10.3 6 V14"></path>
+        <line x1="8.2" y1="14" x2="12.2" y2="14"></line>
       </svg>`
   };
 
@@ -212,9 +218,9 @@ window.MatikkaUI = (() => {
   /* Clean rounded star round-completion emblem (zero praise text, zero decorative dots/dashes) */
   const END_BADGE = `
     <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-      <circle cx="60" cy="60" r="52" fill="#EFEDF6" />
+      <circle cx="60" cy="60" r="52" fill="var(--brand-soft)" />
       <path d="M60 22 C62.8 22 68.5 39.2 71.2 41.8 C74 44 92 45.8 94 48.6 C95.8 51.4 82.2 63.2 81.2 66.8 C80.2 70.5 84 87.8 81.2 90.4 C78.5 92.4 63.6 83.2 60 83.2 C56.4 83.2 41.5 92.4 38.8 90.4 C36 87.8 39.8 70.5 38.8 66.8 C37.8 63.2 24.2 51.4 26 48.6 C28 45.8 46 44 48.8 41.8 C51.5 39.2 57.2 22 60 22 Z"
-            fill="#DF9E3E" />
+            fill="var(--ochre)" />
     </svg>`;
 
   return {
@@ -222,6 +228,7 @@ window.MatikkaUI = (() => {
     ICON_CLOSE,
     ICON_EYE,
     ICON_ARROW_RIGHT,
+    ICON_CHECK,
     FORMAT_ICONS,
     END_BADGE,
     registerSW,

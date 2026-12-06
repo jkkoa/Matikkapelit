@@ -16,6 +16,7 @@
   <link rel="preload" href="../../img/hands/hand-3.webp" as="image" type="image/webp" />
   <link rel="stylesheet" href="../../shared/palette.css" />
   <link rel="stylesheet" href="../../shared/style.css" />
+  <link rel="stylesheet" href="../../shared/math.css" />
   <link rel="stylesheet" href="./style.css" />
   <script type="speculationrules">
     {
@@ -71,7 +72,7 @@
   </main>
 
   <!-- GAME SCREEN -->
-  <main id="game-screen" class="screen compare-screen hidden">
+  <main id="game-screen" class="screen game-screen compare-screen hidden">
     <header class="game-topbar">
       <div id="progress-dots" class="progress-dots" aria-label="Edistyminen"></div>
       <div id="task-pill" class="task-pill hidden" aria-live="polite"></div>
@@ -80,52 +81,54 @@
       </div>
     </header>
 
-    <section class="stage-zone">
-      <div id="compare-stage" class="compare-stage">
-        <div id="card-left" class="compare-card" data-side="left">
-          <div id="stim-left" class="stimulus-layer"></div>
-          <div id="badge-left" class="reveal-badge hidden" aria-live="polite"></div>
-          <div id="align-left" class="align-strip hidden" aria-hidden="true"></div>
+    <div class="play-cluster stage-lg">
+      <section class="stage-zone">
+        <div id="compare-stage" class="compare-stage">
+          <div id="card-left" class="compare-card" data-side="left">
+            <div id="stim-left" class="stimulus-layer"></div>
+            <div id="badge-left" class="reveal-badge hidden" aria-live="polite"></div>
+            <div id="align-left" class="align-strip hidden" aria-hidden="true"></div>
+          </div>
+
+          <div id="compare-slot" class="compare-slot" aria-live="polite">
+            <span id="slot-placeholder" class="slot-placeholder" aria-hidden="true">?</span>
+            <div id="slot-stick" class="slot-visual hidden" aria-hidden="true"></div>
+          </div>
+
+          <div id="card-right" class="compare-card" data-side="right">
+            <div id="stim-right" class="stimulus-layer"></div>
+            <div id="badge-right" class="reveal-badge hidden" aria-live="polite"></div>
+            <div id="align-right" class="align-strip hidden" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="answer-dock">
+        <!-- > = < MODE DOCK (Pure mathematical relational signs) -->
+        <div id="symbol-bar" class="symbol-bar" role="group" aria-label="Valitse merkki">
+          <button type="button" class="sym-btn" data-rel="gt" aria-label="Suurempi kuin">
+            <svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true"><polyline points="24,20 76,50 24,80"></polyline></svg>
+          </button>
+          <button type="button" class="sym-btn" data-rel="eq" aria-label="Yhtä suuri kuin">
+            <svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true"><line x1="20" y1="36" x2="80" y2="36"></line><line x1="20" y1="64" x2="80" y2="64"></line></svg>
+          </button>
+          <button type="button" class="sym-btn" data-rel="lt" aria-label="Pienempi kuin">
+            <svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true"><polyline points="76,20 24,50 76,80"></polyline></svg>
+          </button>
         </div>
 
-        <div id="compare-slot" class="compare-slot" aria-live="polite">
-          <span id="slot-placeholder" class="slot-placeholder" aria-hidden="true">?</span>
-          <div id="slot-stick" class="slot-visual hidden" aria-hidden="true"></div>
+        <!-- ICON-ONLY NEXT BAR (iPad) -->
+        <div id="next-bar" class="dock-action-bar hidden">
+          <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
         </div>
 
-        <div id="card-right" class="compare-card" data-side="right">
-          <div id="stim-right" class="stimulus-layer"></div>
-          <div id="badge-right" class="reveal-badge hidden" aria-live="polite"></div>
-          <div id="align-right" class="align-strip hidden" aria-hidden="true"></div>
+        <!-- TAULU / GAME MASTER DOCK -->
+        <div id="teacher-bar" class="dock-action-bar hidden">
+          <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+          <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
         </div>
-      </div>
-    </section>
-
-    <section class="answer-dock">
-      <!-- > = < MODE DOCK (Pure mathematical relational signs) -->
-      <div id="symbol-bar" class="symbol-bar" role="group" aria-label="Valitse merkki">
-        <button type="button" class="sym-btn" data-rel="gt" aria-label="Suurempi kuin">
-          <svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true"><polyline points="24,20 76,50 24,80"></polyline></svg>
-        </button>
-        <button type="button" class="sym-btn" data-rel="eq" aria-label="Yhtä suuri kuin">
-          <svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true"><line x1="20" y1="36" x2="80" y2="36"></line><line x1="20" y1="64" x2="80" y2="64"></line></svg>
-        </button>
-        <button type="button" class="sym-btn" data-rel="lt" aria-label="Pienempi kuin">
-          <svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true"><polyline points="76,20 24,50 76,80"></polyline></svg>
-        </button>
-      </div>
-
-      <!-- ICON-ONLY NEXT BAR (iPad) -->
-      <div id="next-bar" class="dock-action-bar hidden">
-        <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
-      </div>
-
-      <!-- TAULU / GAME MASTER DOCK -->
-      <div id="teacher-bar" class="dock-action-bar hidden">
-        <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
-        <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- Gentle curved horizon wave cradling the dock (100% still) -->
     <svg class="game-horizon" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
