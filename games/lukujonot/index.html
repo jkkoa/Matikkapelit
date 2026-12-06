@@ -51,6 +51,11 @@
             <div id="setup-task" class="seg-row" role="group" aria-label="Tapa"></div>
           </div>
 
+          <div id="setup-step-group" class="setup-group hidden">
+            <span class="setup-label">Askel</span>
+            <div id="setup-step" class="seg-row" role="group" aria-label="Askel"></div>
+          </div>
+
           <div class="setup-group">
             <span class="setup-label">Suunta</span>
             <div id="setup-dir" class="seg-row" role="group" aria-label="Suunta"></div>
@@ -80,19 +85,17 @@
 
     <section class="stage-zone">
       <div id="stage-card" class="stage-card">
-        <!-- JÄRJESTÄ WORKSPACE (Tap-to-place & Drag-to-slot) -->
+        <!-- JÄRJESTÄ WORKSPACE (Magnitude stair cue + 4 slots + 4 scrambled tiles) -->
         <div id="sort-workspace" class="sort-workspace hidden">
           <div id="sort-dir-cue" class="sort-dir-cue" aria-hidden="true"></div>
           <div id="sort-slots-row" class="sort-slots-row" role="group" aria-label="Lukujono"></div>
           <div id="sort-bank" class="sort-bank" role="group" aria-label="Valitse luku"></div>
         </div>
 
-        <!-- PUUTTUVA & ASKELEET WORKSPACE (5-tile sequence + SVG step arcs) -->
+        <!-- PUUTTUVA & ASKELEET WORKSPACE (Clean 5-tile row; single step card in Askeleet) -->
         <div id="seq-workspace" class="seq-workspace hidden">
-          <div class="seq-track">
-            <svg id="seq-arcs-svg" class="seq-arcs-svg" viewBox="0 0 800 94" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-            <div id="seq-row" class="seq-row" aria-live="polite"></div>
-          </div>
+          <div id="step-chip" class="step-chip hidden" aria-live="polite"></div>
+          <div id="seq-row" class="seq-row" aria-live="polite"></div>
         </div>
       </div>
     </section>

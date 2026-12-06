@@ -1,6 +1,6 @@
 /* Lukujonot — Evidence-Based Number Sequence Engine
  * Modes: Järjestä (tap + drag ordering), Puuttuva (missing neighbors & decade crossings),
- *        Askeleet (skip counting ±2, ±5, ±10).
+ *        Askeleet (configurable skip counting ±2, ±5, ±10 with single step rule card).
  * Silent, 0ms tactile tap/120fps drag, no-shame ochre scaffolding, zero PII.
  */
 (() => {
@@ -28,6 +28,13 @@
     { id: 'askeleet', label: 'Askeleet' }
   ];
 
+  const STEPS = [
+    { id: '2',        label: '2' },
+    { id: '5',        label: '5' },
+    { id: '10',       label: '10' },
+    { id: 'sekoitus', label: 'Sekoitus' }
+  ];
+
   const DIRS = [
     { id: 'eteen',    label: 'Eteen' },
     { id: 'taakse',   label: 'Taakse' },
@@ -42,6 +49,7 @@
   const config = {
     rangeId: '0-20',
     taskId: 'jarjesta',
+    stepId: '2',
     dirId: 'eteen',
     modeId: 'player'
   };
@@ -50,45 +58,26 @@
      PALETTE & SVG CONSTANTS (Synced with shared/palette.css)
      ======================================================================== */
   const COLORS = {
-    borderStrong: '#B0C1D3',
     brand: '#6B5CA5',
-    brandSoft: '#EFEDF6',
-    brandInk: '#3E3466',
     sage: '#2F744B',
-    sageSoft: '#E8F4ED',
     ochreDeep: '#B8791E',
-    ochreSoft: '#FBF3E4',
-    ochreInk: '#7A4E0F',
-    accent: '#2E6FB8',
-    accentSoft: '#E9F1FA'
+    accent: '#2E6FB8'
   };
-
-  // Exact horizontal centers in viewBox="0 0 800 94" for 5 equal grid columns with 2.5% gap
-  const SEQ_CENTERS = [72, 236, 400, 564, 728];
 
   const ICON_CHECK = `
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <polyline points="4.5 12.5 9.8 17.8 19.5 6.8"></polyline>
     </svg>`;
 
-  const ICON_LT = `
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <polyline points="15 6 9 12 15 18"></polyline>
-    </svg>`;
-
-  const ICON_GT = `
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <polyline points="9 6 15 12 9 18"></polyline>
-    </svg>`;
-
+  /* Pure-visual magnitude stair cue (small -> tall vs tall -> small; zero arrows) */
   function renderDirCueSvg(isAsc, color) {
-    const heights = isAsc ? [6, 10, 14, 18] : [18, 14, 10, 6];
+    const heights = isAsc ? [7, 12, 18, 24] : [24, 18, 12, 7];
     const bars = heights.map((h, i) => {
-      const x = i * 9;
-      const y = 18 - h;
-      return `<rect x="${x}" y="${y}" width="6" height="${h}" rx="2.5" fill="${color}" />`;
+      const x = i * 12;
+      const y = 24 - h;
+      return `<rect x="${x}" y="${y}" width="8" height="${h}" rx="3" fill="${color}" />`;
     }).join('');
-    return `<svg viewBox="0 0 33 18" aria-hidden="true">${bars}</svg>`;
+    return `<svg viewBox="0 0 44 24" aria-hidden="true">${bars}</svg>`;
   }
 
   /* ========================================================================
@@ -101,6 +90,8 @@
     setupAsideArt: document.getElementById('setup-aside-art'),
     setupRange: document.getElementById('setup-range'),
     setupTask: document.getElementById('setup-task'),
+    setupStepGroup: document.getElementById('setup-step-group'),
+    setupStep: document.getElementById('setup-step'),
     setupDir: document.getElementById('setup-dir'),
     setupMode: document.getElementById('setup-mode'),
     btnStart: document.getElementById('btn-start'),
@@ -115,7 +106,7 @@
     sortBank: document.getElementById('sort-bank'),
 
     seqWorkspace: document.getElementById('seq-workspace'),
-    seqArcsSvg: document.getElementById('seq-arcs-svg'),
+    stepChip: document.getElementById('step-chip'),
     seqRow: document.getElementById('seq-row'),
 
     dragGhost: document.getElementById('drag-ghost'),
@@ -167,12 +158,19 @@
   const setupButtons = {
     range: [],
     task: [],
+    step: [],
     dir: [],
     mode: []
   };
 
   function getRange() {
     return RANGES.find(r => r.id === config.rangeId) || RANGES[1];
+  }
+
+  function allowedStepsForRange(rangeId) {
+    if (rangeId === '0-10' || rangeId === '10-20') return new Set(['2']);
+    if (rangeId === '0-20') return new Set(['2', '5', 'sekoitus']);
+    return new Set(['2', '5', '10', 'sekoitus']);
   }
 
   function buildSingleSelect(container, options, onPick) {
@@ -185,6 +183,7 @@
       btn.dataset.val = opt.id;
       btn.textContent = opt.label;
       MatikkaUI.bindFastTap(btn, () => {
+        if (btn.disabled) return;
         onPick(opt.id);
         syncSetupState();
       });
@@ -196,6 +195,13 @@
   }
 
   function syncSetupState() {
+    const allowedSteps = allowedStepsForRange(config.rangeId);
+    if (!allowedSteps.has(config.stepId)) {
+      config.stepId = '2';
+    }
+
+    el.setupStepGroup.classList.toggle('hidden', config.taskId !== 'askeleet');
+
     for (const b of setupButtons.range) {
       const on = b.dataset.val === config.rangeId;
       b.classList.toggle('active', on);
@@ -203,6 +209,13 @@
     }
     for (const b of setupButtons.task) {
       const on = b.dataset.val === config.taskId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    for (const b of setupButtons.step) {
+      const allowed = allowedSteps.has(b.dataset.val);
+      b.disabled = !allowed;
+      const on = allowed && b.dataset.val === config.stepId;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     }
@@ -221,6 +234,7 @@
   function initSetup() {
     setupButtons.range = buildSingleSelect(el.setupRange, RANGES, v => { config.rangeId = v; });
     setupButtons.task = buildSingleSelect(el.setupTask, TASKS, v => { config.taskId = v; });
+    setupButtons.step = buildSingleSelect(el.setupStep, STEPS, v => { config.stepId = v; });
     setupButtons.dir = buildSingleSelect(el.setupDir, DIRS, v => { config.dirId = v; });
     setupButtons.mode = buildSingleSelect(el.setupMode, MODES, v => { config.modeId = v; });
     syncSetupState();
@@ -249,8 +263,9 @@
     return shuffle([...Array(half).fill(1), ...Array(count - half).fill(-1)]);
   }
 
-  function formatSignedStep(step) {
-    return step > 0 ? `+${step}` : `−${Math.abs(step)}`;
+  /* Matches Lukusuora Hypyt card typography: "+ 2" / "− 10" */
+  function formatStepCard(step) {
+    return step > 0 ? `+ ${step}` : `− ${Math.abs(step)}`;
   }
 
   function reverseTwoDigit(n) {
@@ -284,12 +299,10 @@
       return [s, s + 1, s + 2, s + 3];
     }
     if (range.id === '0-20') {
-      // Favor runs crossing 10 (7..10, 8..11, 9..12, 10..13)
       const useCross = Math.random() < 0.6;
       const s = useCross ? randInt(7, 10) : randInt(0, maxStart);
       return [s, s + 1, s + 2, s + 3];
     }
-    // 0-100: strongly prioritize decade crossings (x8..y1, x9..y2)
     if (Math.random() < 0.72) {
       const decade = randInt(1, 9) * 10;
       const offset = randInt(1, 3);
@@ -315,7 +328,6 @@
 
     if (range.id === '0-20') {
       for (let attempt = 0; attempt < 40; attempt++) {
-        // Mix numbers below and above 10 for meaningful magnitude ordering
         const lowCount = Math.random() < 0.5 ? 2 : 1;
         const lows = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, lowCount);
         const highs = shuffle([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]).slice(0, SORT_COUNT - lowCount);
@@ -325,10 +337,8 @@
       return [3, 9, 13, 18];
     }
 
-    // 0-100: mix digit-reversal pairs (e.g. 24 & 42), close-decade sets, and wide sets
     const styleRoll = Math.random();
     if (styleRoll < 0.35) {
-      // Include a place-value digit-reversal pair (e.g., 14 & 41)
       for (let attempt = 0; attempt < 40; attempt++) {
         const a = randInt(12, 89);
         const rev = reverseTwoDigit(a);
@@ -341,7 +351,6 @@
         if (!isConsecutive(pick)) return pick;
       }
     } else if (styleRoll < 0.7) {
-      // Close neighborhood spanning ~20-35 (requires careful tens + ones comparison)
       const base = randInt(5, 68);
       const set = new Set();
       while (set.size < SORT_COUNT) {
@@ -351,15 +360,12 @@
       if (!isConsecutive(pick)) return pick;
     }
 
-    // Wide spread across decades
     const decades = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, SORT_COUNT);
-    const pick = decades.map(d => randInt(d * 10 + 1, d === 9 ? 99 : d * 10 + 9)).sort((x, y) => x - y);
-    return pick;
+    return decades.map(d => randInt(d * 10 + 1, d === 9 ? 99 : d * 10 + 9)).sort((x, y) => x - y);
   }
 
   function buildJarjestaPool(range) {
     const dirs = getDirectionPlan(ROUND_LENGTH);
-    // 5 consecutive + 5 sparse, shuffled cleanly
     const kinds = shuffle([
       'consec', 'consec', 'consec', 'consec', 'consec',
       'sparse', 'sparse', 'sparse', 'sparse', 'sparse'
@@ -399,7 +405,6 @@
 
   function buildPuuttuvaPool(range) {
     const dirs = getDirectionPlan(ROUND_LENGTH);
-    // Balanced missing positions across all 5 slots (2 each across 10 turns)
     const missingPlan = shuffle([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
     const keys = [];
     const used = new Set();
@@ -428,10 +433,8 @@
       for (let attempt = 0; attempt < 80; attempt++) {
         let start;
         if (range.id === '0-20' && i < 6 && attempt < 40) {
-          // Prioritize sequences crossing 10
           start = dir === 1 ? randInt(6, 10) : randInt(10, 14);
         } else if (range.id === '0-100' && i < 7 && attempt < 50) {
-          // Prioritize decade crossings (e.g. 28,29,?,31,32 or 52,51,?,49,48)
           const decade = randInt(1, 9) * 10;
           if (dir === 1) {
             const minS = Math.max(range.min, decade - 3);
@@ -442,7 +445,6 @@
             const maxS = Math.min(range.max, decade + 3);
             start = randInt(minS, maxS);
           }
-          // Often place '?' directly on the decade boundary (x9 or x0)
           if (attempt < 25) {
             const seq = makeSeq(start, dir);
             const boundaryIdx = seq.findIndex(v => v % 10 === 0);
@@ -498,7 +500,6 @@
     };
 
     if (range.id === '0-10' || range.id === '10-20') {
-      // Only step 2 fits 5 tiles inside a 10-wide span
       if (stepMag !== 2) return [];
       const minStart = dir === 1 ? range.min : range.min + span;
       const maxStart = dir === 1 ? range.max - span : range.max;
@@ -514,34 +515,28 @@
         return seqs;
       }
       if (stepMag === 2) {
+        // Prioritize clean even twos (0,2,4.. / 20,18,16..) plus select odd chains
         const minStart = dir === 1 ? 0 : 8;
         const maxStart = dir === 1 ? 12 : 20;
-        for (let s = minStart; s <= maxStart; s++) {
+        for (let s = minStart; s <= maxStart; s += 2) {
           seqs.push(buildFrom(s));
+        }
+        for (const odd of (dir === 1 ? [1, 5, 9] : [9, 13, 17])) {
+          seqs.push(buildFrom(odd));
         }
       }
       return seqs;
     }
 
-    // 0-100
+    // 0-100: developmentally clean base-10, base-5, and decade-crossing even-2 chains
     if (stepMag === 10) {
-      // Clean round tens (0..60 asc / 40..100 desc) + select off-decade tens (x5 / x2)
       for (let d = 0; d <= 60; d += 10) {
         seqs.push(buildFrom(dir === 1 ? d : d + 40));
-      }
-      // Add a couple of off-decade +10/-10 sequences (e.g. 15,25,35,45,55)
-      for (const offset of [5, 2, 7]) {
-        const base = randInt(1, 5) * 10 + offset;
-        const s = dir === 1 ? base : base + 40;
-        if (s >= 0 && s <= 100 && s + 4 * signedStep >= 0 && s + 4 * signedStep <= 100) {
-          seqs.push(buildFrom(s));
-        }
       }
       return seqs;
     }
 
     if (stepMag === 5) {
-      // Multiples of 5 across 0-100
       for (let s = 0; s <= 80; s += 5) {
         const start = dir === 1 ? s : s + 20;
         seqs.push(buildFrom(start));
@@ -550,7 +545,6 @@
     }
 
     if (stepMag === 2) {
-      // Favor decade-crossing ±2 runs in 0-100 (e.g. 16,18,20,22,24 or 54,52,50,48,46)
       for (let decade = 10; decade <= 90; decade += 10) {
         for (const offset of [4, 2, 6]) {
           const s = dir === 1 ? decade - offset : decade + offset;
@@ -571,14 +565,14 @@
     const missingPlan = shuffle([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
 
     let stepPlan;
-    if (range.id === '0-10' || range.id === '10-20') {
-      stepPlan = Array(ROUND_LENGTH).fill(2);
+    if (config.stepId === '2' || config.stepId === '5' || config.stepId === '10') {
+      stepPlan = Array(ROUND_LENGTH).fill(Number(config.stepId));
     } else if (range.id === '0-20') {
-      // 3 turns of ±5 + 7 turns of ±2
-      stepPlan = shuffle([5, 5, 5, 2, 2, 2, 2, 2, 2, 2]);
-    } else {
-      // 0-100: balanced ±10, ±5, ±2
+      stepPlan = shuffle([5, 5, 5, 5, 2, 2, 2, 2, 2, 2]);
+    } else if (range.id === '0-100') {
       stepPlan = shuffle([10, 10, 10, 10, 5, 5, 5, 2, 2, 2]);
+    } else {
+      stepPlan = Array(ROUND_LENGTH).fill(2);
     }
 
     const keys = [];
@@ -658,11 +652,8 @@
     const sign = step > 0 ? 1 : -1;
 
     if (absStep === 1) {
-      // Opposite-end direction confusion (e.g. ?, 8, 9, 10, 11 -> 12)
       primary.push(nums[0] - step, nums[nums.length - 1] + step);
-      // Close neighbors
       primary.push(target - 1, target + 1, target - 2, target + 2);
-      // Decade confusion & digit reversal
       if (range.max >= 20) {
         primary.push(target - 10, target + 10);
         const rev = reverseTwoDigit(target);
@@ -670,7 +661,6 @@
       }
       secondary.push(target - 3, target + 3, target - 4, target + 4, target - 5, target + 5);
     } else {
-      // Skip-counting distractors: off-by-1 errors, step-size confusion, opposite end
       const prev = missingIdx > 0 ? nums[missingIdx - 1] : null;
       const next = missingIdx < nums.length - 1 ? nums[missingIdx + 1] : null;
 
@@ -780,21 +770,12 @@
 
   function buildJarjestaDOM() {
     const isAsc = currentTurn.dir === 1;
-    const relSvg = isAsc ? ICON_LT : ICON_GT;
-
     el.sortDirCue.innerHTML = renderDirCueSvg(isAsc, COLORS.brand);
 
-    // Slots row: [slot 0] < [slot 1] < [slot 2] < [slot 3]
+    // 4 clean aligned target slots (zero confusing < / > chevrons)
     slotBtns = [];
     const slotFrag = document.createDocumentFragment();
     for (let i = 0; i < SORT_COUNT; i++) {
-      if (i > 0) {
-        const rel = document.createElement('span');
-        rel.className = 'slot-rel';
-        rel.setAttribute('aria-hidden', 'true');
-        rel.innerHTML = relSvg;
-        slotFrag.appendChild(rel);
-      }
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'sort-slot';
@@ -806,7 +787,7 @@
     }
     el.sortSlotsRow.replaceChildren(slotFrag);
 
-    // Bank row: 4 scrambled tiles in fixed cells (never jump when placed)
+    // 4 scrambled tiles in matching 4-column grid directly below
     bankBtns = [];
     const bankFrag = document.createDocumentFragment();
     for (let i = 0; i < SORT_COUNT; i++) {
@@ -834,7 +815,9 @@
       ? COLORS.sage
       : verifiedMode === 'teacher'
         ? COLORS.accent
-        : COLORS.brand;
+        : phase === 'retry'
+          ? COLORS.ochreDeep
+          : COLORS.brand;
     el.sortDirCue.innerHTML = renderDirCueSvg(isAsc, cueColor);
 
     const placedIds = new Set();
@@ -1075,7 +1058,6 @@
       lastPointerAction = performance.now();
 
       if (!st.active) {
-        // Crisp tap-to-place / tap-to-undo
         if (st.sourceType === 'bank') {
           placeBankTileInFirstEmpty(st.bankId);
         } else {
@@ -1084,7 +1066,6 @@
         return;
       }
 
-      // Drag drop resolution
       const targetIdx = st.hoveredSlotIdx;
       if (st.sourceType === 'bank') {
         if (targetIdx >= 0) {
@@ -1100,7 +1081,6 @@
             renderJarjestaState(null);
           }
         } else {
-          // Dragged out of slot -> return to bank
           sortSlots[st.sourceSlotIdx] = null;
           renderJarjestaState(null);
         }
@@ -1110,7 +1090,6 @@
     node.addEventListener('pointerup', (e) => finishPointer(e, false));
     node.addEventListener('pointercancel', (e) => finishPointer(e, true));
 
-    // Keyboard / assistive click fallback
     node.addEventListener('click', () => {
       if (performance.now() - lastPointerAction < 450) return;
       if (!isSortInteractive()) return;
@@ -1123,70 +1102,16 @@
   }
 
   /* ========================================================================
-     PUUTTUVA & ASKELEET RENDERING (5-Tile Row + Aligned SVG Step Arcs)
+     PUUTTUVA & ASKELEET RENDERING (Clean 5-Tile Row + Single Step Card)
      ======================================================================== */
-  function renderSeqArcs(missingIdx, step, mode) {
-    // mode: 'initial' | 'retry' | 'correct' | 'teacher'
-    const labelStr = formatSignedStep(step);
-    const parts = [];
-
-    for (let i = 0; i < SEQ_COUNT - 1; i++) {
-      const x1 = SEQ_CENTERS[i] + 22;
-      const x2 = SEQ_CENTERS[i + 1] - 22;
-      const midX = (x1 + x2) * 0.5;
-      const baseY = 86;
-      const ctrlY = 24;
-      const d = `M ${x1} ${baseY} Q ${midX} ${ctrlY} ${x2} ${baseY}`;
-
-      // Arrowhead landing into next tile
-      const arrowPts = `${x2 - 11},${baseY - 10} ${x2},${baseY} ${x2 - 1},${baseY - 14}`;
-
-      const touchesMissing = i === missingIdx || i + 1 === missingIdx;
-
-      if (mode === 'initial') {
-        parts.push(`
-          <path d="${d}" fill="none" stroke="${COLORS.borderStrong}" stroke-width="3.2"
-                stroke-linecap="round" stroke-dasharray="6 7" opacity="0.72" />
-          <polyline points="${arrowPts}" fill="none" stroke="${COLORS.borderStrong}" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round" opacity="0.72" />
-        `);
-      } else if (mode === 'retry') {
-        if (!touchesMissing) {
-          parts.push(`
-            <g class="reveal-fade">
-              <path d="${d}" fill="none" stroke="${COLORS.ochreDeep}" stroke-width="3.6" stroke-linecap="round" />
-              <polyline points="${arrowPts}" fill="none" stroke="${COLORS.ochreDeep}" stroke-width="3.4"
-                        stroke-linecap="round" stroke-linejoin="round" />
-              <rect x="${midX - 28}" y="10" width="56" height="30" rx="10"
-                    fill="${COLORS.ochreSoft}" stroke="${COLORS.ochreDeep}" stroke-width="2" />
-              <text class="svg-step-label" x="${midX}" y="25" fill="${COLORS.ochreInk}">${labelStr}</text>
-            </g>
-          `);
-        } else {
-          parts.push(`
-            <path d="${d}" fill="none" stroke="${COLORS.ochreDeep}" stroke-width="3.2"
-                  stroke-linecap="round" stroke-dasharray="6 7" opacity="0.6" />
-            <polyline points="${arrowPts}" fill="none" stroke="${COLORS.ochreDeep}" stroke-width="3"
-                      stroke-linecap="round" stroke-linejoin="round" opacity="0.6" />
-          `);
-        }
-      } else {
-        const stroke = mode === 'teacher' ? COLORS.accent : COLORS.sage;
-        const pillBg = mode === 'teacher' ? COLORS.accentSoft : COLORS.sageSoft;
-        parts.push(`
-          <g class="reveal-fade">
-            <path d="${d}" fill="none" stroke="${stroke}" stroke-width="3.8" stroke-linecap="round" />
-            <polyline points="${arrowPts}" fill="none" stroke="${stroke}" stroke-width="3.6"
-                      stroke-linecap="round" stroke-linejoin="round" />
-            <rect x="${midX - 28}" y="10" width="56" height="30" rx="10"
-                  fill="${pillBg}" stroke="${stroke}" stroke-width="2" />
-            <text class="svg-step-label" x="${midX}" y="25" fill="${stroke}">${labelStr}</text>
-          </g>
-        `);
-      }
+  function renderStepCard() {
+    if (currentTurn.kind === 'step') {
+      el.stepChip.textContent = formatStepCard(currentTurn.step);
+      el.stepChip.classList.remove('hidden');
+    } else {
+      el.stepChip.classList.add('hidden');
+      el.stepChip.textContent = '';
     }
-
-    el.seqArcsSvg.innerHTML = parts.join('');
   }
 
   function renderSeqTiles(mode) {
@@ -1338,7 +1263,7 @@
       el.seqWorkspace.classList.remove('hidden');
 
       el.seqWorkspace.classList.add('is-swapping');
-      renderSeqArcs(currentTurn.missingIdx, currentTurn.step, 'initial');
+      renderStepCard();
       renderSeqTiles('initial');
       requestAnimationFrame(() => {
         el.seqWorkspace.classList.remove('is-swapping');
@@ -1390,7 +1315,6 @@
     if (currentTurn.kind === 'sort') {
       renderJarjestaState('correct');
     } else {
-      renderSeqArcs(currentTurn.missingIdx, currentTurn.step, 'correct');
       renderSeqTiles('correct');
       setKeypadDisabled(true);
     }
@@ -1467,7 +1391,7 @@
       return;
     }
 
-    // Wrong choice: fade to muted neutral (never red) + calm ochre step/neighbor scaffold
+    // Wrong choice: fade to muted neutral (never red) + calm ochre neighbor highlight
     hadMissThisTurn = true;
     missCountThisTurn += 1;
     phase = 'retry';
@@ -1476,7 +1400,6 @@
     btn.disabled = true;
     el.stageCard.classList.add('state-retry');
 
-    renderSeqArcs(currentTurn.missingIdx, currentTurn.step, 'retry');
     renderSeqTiles('retry');
   }
 
@@ -1495,7 +1418,6 @@
     if (currentTurn.kind === 'sort') {
       renderJarjestaState('teacher');
     } else {
-      renderSeqArcs(currentTurn.missingIdx, currentTurn.step, 'teacher');
       renderSeqTiles('teacher');
     }
 
