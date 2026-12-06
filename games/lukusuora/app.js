@@ -743,15 +743,7 @@
   /* ========================================================================
      PROMPT ROW & ARVIOI KEYPAD
      ======================================================================== */
-  function renderPrompt(verified, isTeacher) {
-    const stateCls = verified ? (isTeacher ? ' state-teacher' : ' state-correct') : '';
-
-    if (config.taskId === 'sijoita') {
-      el.promptRow.classList.remove('hidden', 'is-faded');
-      el.promptRow.innerHTML = `<div class="target-chip${stateCls}">${targetVal}</div>`;
-      return;
-    }
-
+  function renderPrompt(verified) {
     if (config.taskId === 'arvioi') {
       // Pin on the number line carries ? -> answer cleanly with zero duplicate box above
       el.promptRow.classList.add('hidden');
@@ -760,12 +752,15 @@
       return;
     }
 
-    // Hypyt: start number already lives on the track, so show only + / − card and fade it out once verified
+    // Sijoita & Hypyt: show single prompt card while answering, then fade it out on verify
+    // so the verified number lives solely on the calibrated number line (zero duplication, zero layout shift)
     el.promptRow.classList.remove('hidden');
-    const opStr = jumpDelta > 0 ? `+ ${jumpDelta}` : `− ${Math.abs(jumpDelta)}`;
     if (!verified) {
+      const label = config.taskId === 'hypyt'
+        ? (jumpDelta > 0 ? `+ ${jumpDelta}` : `− ${Math.abs(jumpDelta)}`)
+        : String(targetVal);
       el.promptRow.classList.remove('is-faded');
-      el.promptRow.innerHTML = `<div class="target-chip">${opStr}</div>`;
+      el.promptRow.innerHTML = `<div class="target-chip">${label}</div>`;
     } else {
       el.promptRow.classList.add('is-faded');
     }

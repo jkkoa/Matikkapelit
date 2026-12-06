@@ -97,23 +97,6 @@
   justify-content: center;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-}
-
-.target-chip.state-correct {
-  border-style: solid;
-  border-color: var(--sage);
-  background: var(--surface);
-  color: var(--sage);
-  box-shadow: var(--shadow-badge);
-}
-
-.target-chip.state-teacher {
-  border-style: solid;
-  border-color: var(--accent);
-  background: var(--surface);
-  color: var(--accent);
-  box-shadow: var(--shadow-badge);
 }
 
 /* NUMBER LINE CONTAINER */
