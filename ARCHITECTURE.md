@@ -1,6 +1,6 @@
 # Matikkapelit — Architecture & Style Guide
 
-Sister app to **Kirjainpelit**. Reference document for adding future mini-games (**Lukusuora**, **Laskumato**, **Kymppiparit**, **Laskut**, and a planned 10-minute mixed **Kertaus** review wrapper) while keeping both apps **cohesive, theme-neutral siblings** so games can be built fast and themed later if desired.
+Sister app to **Kirjainpelit**. Reference document for adding future mini-games (**Lukujonot**, **Sarjoittaminen**, **Kymppiparit**, **Laskut**, **Laskumato**, and a planned 10-minute mixed **Kertaus** review wrapper) while keeping both apps **cohesive, theme-neutral siblings** so games can be built fast and themed later if desired.
 
 **Sibling Light Worlds (Calm & Minimal):**
 - Both apps share **one identical palette file** (`shared/palette.css`) containing shared state colors plus explicit `[data-theme="warm"]` (Kirjainpelit) and `[data-theme="cool"]` (Matikkapelit) token sets.
@@ -41,7 +41,9 @@ Sister app to **Kirjainpelit**. Reference document for adding future mini-games 
 - **Hub & Setup Activity Icon Rules (`shared/hub-icons.js`):** **Bold Solid Blocks** — solid `--brand` (`#6B5CA5` / `#534585`) rounded shapes with crisp white pips, symbols, or authentic SIL Andika Bold numerals (and existing in-game assets like `img/hands/hand-3.webp` for representation variety). Strict rules: zero thin wireframe borders, zero decorative floating dots or dashed lines, vary posture/tilt naturally across icons rather than repeating one identical tilt:
   - `subitisaatio` — Solid violet 5-dot die (`+6°`)
   - `lukumaarien-vertailu` (`Vertailu`) — Standalone violet `1` `<` existing `img/hands/hand-3.webp`
-  - `lukusuora` (planned) — Level (`0°`) number line `1 — 2 — 3`
+  - `lukusuora` — Level (`0°`) number line `1 — 2 — 3`
+  - `lukujonot` (planned) — Three solid ascending number tiles (`1`, `2`, `?`)
+  - `sarjoittaminen` (planned) — Clean repeating solid geometric blocks (circle, square, circle)
   - `kymppiparit` (planned) — Solid violet 10-frame (`-4°`)
   - `yhteen-ja-vahennyslasku` (`Laskut`, planned) — Offset diagonal `+` and `−` solid blocks
 - **End-of-round emblem (`MatikkaUI.END_BADGE`):** Clean warm golden-ochre (`#DF9E3E`) rounded star inside a soft lavender circle (zero praise text, zero dashed rings or floating dots). Any broader visual theme can be layered on later once the full mini-game suite and 10-minute mixed review mode are built.
