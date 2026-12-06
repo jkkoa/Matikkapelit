@@ -20,14 +20,14 @@ window.MATIKKA_GAMES = [
     title: 'Lukusuora',
     href: './games/lukusuora/',
     ready: true
-  }
-  /* Planned next games (built one by one):
+  },
   {
     id: 'lukujonot',
     title: 'Lukujonot',
     href: './games/lukujonot/',
     ready: true
-  },
+  }
+  /* Planned next games (built one by one):
   {
     id: 'sarjoittaminen',
     title: 'Sarjoittaminen',

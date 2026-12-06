@@ -2,7 +2,7 @@
  * Versioned Cache-First for precached static assets (zero per-navigation network storms)
  * Instant cached HTML + non-blocking background revalidation on document navigations
  */
-const CACHE_NAME = 'matikkapelit-cache-v20';
+const CACHE_NAME = 'matikkapelit-cache-v21';
 
 const CORE_ASSETS = [
   './',
@@ -28,7 +28,11 @@ const CORE_ASSETS = [
   './games/lukusuora/',
   './games/lukusuora/index.html',
   './games/lukusuora/style.css',
-  './games/lukusuora/app.js'
+  './games/lukusuora/app.js',
+  './games/lukujonot/',
+  './games/lukujonot/index.html',
+  './games/lukujonot/style.css',
+  './games/lukujonot/app.js'
 ];
 
 const MEDIA_ASSETS = [
