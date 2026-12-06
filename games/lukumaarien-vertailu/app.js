@@ -97,6 +97,7 @@
      STATIC ICONS & EXIT MODAL
      ======================================================================== */
   el.setupHome.innerHTML = MatikkaUI.ICON_HOME;
+  MatikkaUI.bindFastLink(el.setupHome);
   if (el.setupAsideArt && MatikkaHubIcons) {
     el.setupAsideArt.innerHTML = MatikkaHubIcons.render('lukumaarien-vertailu');
   }

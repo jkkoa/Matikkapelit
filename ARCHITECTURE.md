@@ -51,16 +51,16 @@ Sister app to **Kirjainpelit**. Reference document for adding future mini-games 
 | File | Global | Purpose |
 | --- | --- | --- |
 | `shared/palette.css` | — | Canonical shared state colors plus warm (Kirjainpelit) and cool (Matikkapelit) theme tokens — keep byte-identical in both repos. |
-| `shared/style.css` | — | Imports `palette.css`; portrait hub, bottom horizon waves, split-panel setup, 3D tactile buttons, hoisted `.game-topbar`/`.progress-dots`, exit modal, calm end badge, `.qty-hands`, `prefers-reduced-motion`. |
+| `shared/style.css` | — | Paired with parallel `<link>` to `palette.css`; portrait hub, bottom horizon waves, split-panel setup, zero-reflow 3D tactile buttons, hoisted `.game-topbar`/`.progress-dots`, exit modal, calm end badge, `.qty-hands`, `prefers-reduced-motion`. |
 | `shared/scheduler.js` | `MatikkaScheduler` | Zero-PII within-session expanding-retrieval queue (lag 2 -> lag 4–5 on miss/assist, capped safely). |
 | `shared/quantities.js` | `MatikkaQuantities` | Crisp renderer for ThinkMath `#1E293B` `tenframe` (`Ruudukko`), `subgroups` (`Pisteet`), round `dots` (`Lautaset`), `dice` (`Nopat`), approved `.webp` `fingers` (`Sormet`), and `numeral` (`Numerot`, `1–20`). |
-| `shared/ui.js` | `MatikkaUI` | Shared SVG icons + monochrome `FORMAT_ICONS`, shared `END_BADGE`, 0ms `bindFastTap`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
+| `shared/ui.js` | `MatikkaUI` | Shared SVG icons + monochrome `FORMAT_ICONS`, shared `END_BADGE`, 0ms `bindFastTap`, scroll-safe `bindFastLink`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
 | `shared/hub-icons.js` | `MatikkaHubIcons` | Clean theme-neutral inline SVG activity icons for the hub and setup aside. |
 | `shared/games.js` | `MATIKKA_GAMES` | Plug-in game registry rendered by root `index.html`. |
 
 ## Adding a New Game Checklist
 
-1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="cool">`, font preloads, split-panel `.setup-layout`, `#setup-aside-art`, bottom `.game-horizon` wave, and `<div id="end-art-badge" class="end-art-badge">` populated from `MatikkaUI.END_BADGE`), `style.css`, `app.js` linking `../../shared/style.css`, `../../shared/hub-icons.js`, and needed `../../shared/*.js`.
+1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="cool">`, font preloads, split-panel `.setup-layout`, `#setup-aside-art`, bottom `.game-horizon` wave, and `<div id="end-art-badge" class="end-art-badge">` populated from `MatikkaUI.END_BADGE`), `style.css`, `app.js` linking `../../shared/palette.css`, `../../shared/style.css`, `../../shared/hub-icons.js`, and needed `../../shared/*.js`.
 2. Add a clean functional activity SVG icon for `<id>` in `shared/hub-icons.js` and inject it into `#setup-aside-art`.
 3. Add the game entry (`ready: true`) to `shared/games.js`.
 4. Add the new files (`./games/<id>/...`) to `sw.js` (`CORE_ASSETS`) and bump `CACHE_NAME`.

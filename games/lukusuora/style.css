@@ -34,6 +34,7 @@
   border-radius: var(--radius-card);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-card);
   overflow: hidden;
+  contain: layout style paint;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -55,7 +56,7 @@
 
 .stage-card.state-retry {
   border-color: var(--ochre-deep);
-  border-width: 3px;
+  box-shadow: inset 0 0 0 0.5px var(--ochre-deep), var(--shadow-card);
   background: var(--ochre-soft);
 }
 
@@ -272,7 +273,6 @@
   padding: 0 6px;
   border-radius: 16px;
   border: 2px solid var(--border-strong);
-  border-bottom-width: 5px;
   background: var(--surface);
   color: var(--ink);
   font-family: inherit;
@@ -280,14 +280,14 @@
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  box-shadow: var(--shadow-btn);
-  transition: transform 75ms ease, border-bottom-width 75ms ease, background-color 110ms ease, border-color 110ms ease, opacity 120ms ease;
+  box-shadow: 0 3px 0 0 var(--border-strong), var(--shadow-btn);
+  transition: transform 75ms ease, background-color 110ms ease, border-color 110ms ease, opacity 120ms ease;
 }
 
 .num-btn:active:not(:disabled),
 .num-btn.pressed:not(:disabled) {
-  transform: translateY(3px);
-  border-bottom-width: 2px;
+  transform: translate3d(0, 3px, 0);
+  box-shadow: 0 0 0 0 var(--brand);
   background: var(--brand-soft);
   border-color: var(--brand);
 }
@@ -302,7 +302,6 @@
 .num-btn.wrong {
   background: var(--bg-game);
   border-color: var(--border);
-  border-bottom-width: 2px;
   color: var(--ink-faded);
   opacity: 1;
   box-shadow: none;

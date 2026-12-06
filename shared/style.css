@@ -1,5 +1,6 @@
-/* Matikkapelit — Shared Sibling Design System (Mirrors Kirjainpelit) */
-@import url('./palette.css');
+/* Matikkapelit — Shared Sibling Design System (Mirrors Kirjainpelit)
+ * Note: shared/palette.css is linked in parallel in <head> to eliminate CSS @import waterfall.
+ */
 
 @font-face {
   font-family: 'MatikkaReader';
@@ -33,6 +34,7 @@ html, body {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--bg-page);
   color: var(--ink);
   font-family: var(--font-main);
@@ -64,6 +66,7 @@ html, body {
   pointer-events: none;
   z-index: 0;
   display: block;
+  contain: strict;
 }
 
 .hub-horizon {
@@ -98,6 +101,7 @@ html, body {
   flex-direction: column;
   gap: clamp(22px, 3.4vh, 36px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 4px 2px 14px;
 }
 
@@ -146,26 +150,25 @@ html, body {
   padding: 16px 16px 22px;
   border-radius: var(--radius-card);
   border: 2px solid var(--border);
-  border-bottom: 5px solid var(--border-strong);
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
   text-align: left;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-tile);
-  transition: transform 85ms ease, border-color 120ms ease, border-bottom-width 85ms ease, box-shadow 120ms ease;
+  contain: layout style;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 0 0 var(--border-strong), var(--shadow-tile);
+  transition: transform 75ms ease, border-color 110ms ease;
 }
 
 .game-tile:hover {
   border-color: var(--brand);
-  border-bottom-color: var(--brand-border);
-  box-shadow: var(--shadow-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 0 0 var(--brand-border), var(--shadow-card);
 }
 
 .game-tile:active,
 .game-tile.pressed {
-  transform: translateY(3px);
+  transform: translate3d(0, 3px, 0);
   border-color: var(--brand-deep);
-  border-bottom-width: 2px;
+  box-shadow: 0 0 0 0 var(--brand-deep);
 }
 
 /* Tinted rounded-square tile art window */
@@ -220,6 +223,7 @@ html, body {
   gap: clamp(16px, 2.2vw, 26px);
   align-items: stretch;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .setup-aside {
@@ -233,6 +237,7 @@ html, body {
   justify-content: space-between;
   gap: 18px;
   overflow: hidden;
+  contain: layout style paint;
   min-height: 360px;
 }
 
@@ -282,6 +287,7 @@ html, body {
   height: 34%;
   pointer-events: none;
   z-index: 0;
+  contain: strict;
 }
 
 .setup-panel {
@@ -294,6 +300,7 @@ html, body {
   flex-direction: column;
   justify-content: space-between;
   gap: clamp(18px, 2.4vh, 26px);
+  contain: layout style;
 }
 
 .setup-groups {
@@ -344,7 +351,7 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: transform 85ms ease, background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+  transition: transform 75ms ease, background-color 110ms ease, border-color 110ms ease, color 110ms ease;
 }
 
 .seg-btn.seg-tile {
@@ -403,7 +410,7 @@ html, body {
 }
 
 /* ==========================================================================
-   BUTTONS & TACTILE KEYCAPS (Unified 3D Physics)
+   BUTTONS & TACTILE KEYCAPS (Unified 3D Physics — Zero Layout Reflow)
    ========================================================================== */
 .btn-primary,
 .btn-brand,
@@ -425,102 +432,102 @@ html, body {
   justify-content: center;
   gap: 8px;
   text-decoration: none;
-  transition: transform 75ms ease, border-bottom-width 75ms ease, opacity 120ms ease, background-color 110ms ease, border-color 110ms ease;
+  transition: transform 75ms ease, opacity 120ms ease, background-color 110ms ease, border-color 110ms ease;
 }
 
 .btn-primary {
   background: var(--ink);
   border-color: var(--ink-deep);
-  border-bottom-width: 5px;
+  box-shadow: 0 3px 0 0 var(--ink-deep);
   color: #FFFFFF;
 }
 
 .btn-primary:active:not(:disabled),
 .btn-primary.pressed:not(:disabled) {
-  transform: translateY(3px);
-  border-bottom-width: 2px;
+  transform: translate3d(0, 3px, 0);
+  box-shadow: 0 0 0 0 var(--ink-deep);
 }
 
 .btn-brand {
   background: var(--brand);
   border-color: var(--brand-deep);
-  border-bottom-width: 5px;
+  box-shadow: 0 3px 0 0 var(--brand-deep);
   color: #FFFFFF;
 }
 
 .btn-brand:active:not(:disabled),
 .btn-brand.pressed:not(:disabled) {
   background: var(--brand-deep);
-  border-bottom-width: 2px;
-  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--brand-deep);
+  transform: translate3d(0, 3px, 0);
 }
 
 .btn-next {
   background: var(--sage);
   border-color: var(--sage-deep);
-  border-bottom-width: 5px;
+  box-shadow: 0 3px 0 0 var(--sage-deep);
   color: #FFFFFF;
 }
 
 .btn-next:active:not(:disabled),
 .btn-next.pressed:not(:disabled) {
   background: var(--sage-deep);
-  border-bottom-width: 2px;
-  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--sage-deep);
+  transform: translate3d(0, 3px, 0);
 }
 
 .btn-teacher {
   background: var(--accent);
   border-color: var(--accent-deep);
-  border-bottom-width: 5px;
+  box-shadow: 0 3px 0 0 var(--accent-deep);
   color: #FFFFFF;
 }
 
 .btn-teacher:active:not(:disabled),
 .btn-teacher.pressed:not(:disabled) {
   background: var(--accent-deep);
-  border-bottom-width: 2px;
-  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--accent-deep);
+  transform: translate3d(0, 3px, 0);
 }
 
 .btn-teacher-soft {
   background: var(--accent-soft);
   border-color: var(--accent);
-  border-bottom-width: 4px;
+  box-shadow: 0 2px 0 0 var(--accent);
   color: var(--accent);
 }
 
 .btn-teacher-soft:active:not(:disabled),
 .btn-teacher-soft.pressed:not(:disabled) {
-  border-bottom-width: 2px;
-  transform: translateY(2px);
+  box-shadow: 0 0 0 0 var(--accent);
+  transform: translate3d(0, 2px, 0);
 }
 
 .btn-secondary {
   background: var(--surface);
   border-color: var(--border-strong);
-  border-bottom-width: 4px;
+  box-shadow: 0 2px 0 0 var(--border-strong);
   color: var(--ink);
 }
 
 .btn-secondary:active:not(:disabled),
 .btn-secondary.pressed:not(:disabled) {
-  border-bottom-width: 2px;
-  transform: translateY(2px);
+  box-shadow: 0 0 0 0 var(--border-strong);
+  transform: translate3d(0, 2px, 0);
 }
 
 .btn-danger {
   background: var(--danger);
   border-color: var(--danger-deep);
-  border-bottom-width: 5px;
+  box-shadow: 0 3px 0 0 var(--danger-deep);
   color: #FFFFFF;
 }
 
 .btn-danger:active:not(:disabled),
 .btn-danger.pressed:not(:disabled) {
   background: var(--danger-deep);
-  border-bottom-width: 2px;
-  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--danger-deep);
+  transform: translate3d(0, 3px, 0);
 }
 
 .btn-primary:disabled,
@@ -528,7 +535,7 @@ html, body {
 .btn-next:disabled {
   background: var(--btn-disabled-bg);
   border-color: transparent;
-  border-bottom-width: 2px;
+  box-shadow: none;
   color: var(--btn-disabled-ink);
   cursor: not-allowed;
 }
