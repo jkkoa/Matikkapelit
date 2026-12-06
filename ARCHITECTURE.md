@@ -1,6 +1,6 @@
 # Matikkapelit — Architecture & Style Guide
 
-Sister app to **Kirjainpelit**. Reference document for adding future mini-games (**Lukujonot**, **Sarjoittaminen**, **Kymppiparit**, **Laskut**, **Laskumato**, and a planned 10-minute mixed **Kertaus** review wrapper) while keeping both apps **cohesive, theme-neutral siblings** so games can be built fast and themed later if desired.
+Sister app to **Kirjainpelit**. Reference document for adding future mini-games (**Sarjoittaminen**, **Kymppiparit**, **Laskut**, **Laskumato**, and a planned 10-minute mixed **Kertaus** review wrapper) while keeping both apps **cohesive, theme-neutral siblings** so games can be built fast and themed later if desired.
 
 **Sibling Light Worlds (Calm & Minimal):**
 - Both apps share **one identical palette file** (`shared/palette.css`) containing shared state colors plus explicit `[data-theme="warm"]` (Kirjainpelit) and `[data-theme="cool"]` (Matikkapelit) token sets.
@@ -42,7 +42,7 @@ Sister app to **Kirjainpelit**. Reference document for adding future mini-games 
   - `subitisaatio` — Solid violet 5-dot die (`+6°`)
   - `lukumaarien-vertailu` (`Vertailu`) — Standalone violet `1` `<` existing `img/hands/hand-3.webp`
   - `lukusuora` — Level (`0°`) number line `1 — 2 — 3`
-  - `lukujonot` (planned) — Three solid ascending number tiles (`1`, `2`, `?`)
+  - `lukujonot` — Three solid ascending number tiles (`1`, `2`, `?`)
   - `sarjoittaminen` (planned) — Clean repeating solid geometric blocks (circle, square, circle)
   - `kymppiparit` (planned) — Solid violet 10-frame (`-4°`)
   - `yhteen-ja-vahennyslasku` (`Laskut`, planned) — Offset diagonal `+` and `−` solid blocks

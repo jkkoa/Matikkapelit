@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fi" data-theme="cool">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F7FA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Lukujonot" />
+  <title>Lukujonot – Matikkapelit</title>
+  <link rel="manifest" href="../../manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="../../icons/icon-192.svg" />
+  <link rel="preload" href="../../fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../../shared/palette.css" />
+  <link rel="stylesheet" href="../../shared/style.css" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="speculationrules">
+    {
+      "prerender": [
+        { "where": { "selector_matches": "#btn-setup-home" }, "eagerness": "moderate" }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <!-- SPLIT-PANEL SETUP SCREEN -->
+  <main id="setup-screen" class="screen setup-screen">
+    <div class="setup-layout">
+      <aside class="setup-aside">
+        <div class="setup-aside-top">
+          <a id="btn-setup-home" class="icon-btn" href="../../index.html" aria-label="Päävalikko"></a>
+          <h1>Lukujonot</h1>
+        </div>
+        <div id="setup-aside-art" class="setup-aside-art" aria-hidden="true"></div>
+        <svg class="setup-aside-wave" viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,74 Q180,18 360,74 L360,120 L0,120 Z" fill="var(--horizon-front)" />
+        </svg>
+      </aside>
+
+      <div class="setup-panel">
+        <div class="setup-groups">
+          <div class="setup-group">
+            <span class="setup-label">Luvut</span>
+            <div id="setup-range" class="seg-row" role="group" aria-label="Luvut"></div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Tapa</span>
+            <div id="setup-task" class="seg-row" role="group" aria-label="Tapa"></div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Suunta</span>
+            <div id="setup-dir" class="seg-row" role="group" aria-label="Suunta"></div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Tila</span>
+            <div id="setup-mode" class="seg-row" role="group" aria-label="Tila"></div>
+          </div>
+        </div>
+
+        <footer class="setup-footer">
+          <button id="btn-start" type="button" class="btn-brand">Aloita</button>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <!-- GAME SCREEN -->
+  <main id="game-screen" class="screen seq-screen hidden">
+    <header class="game-topbar">
+      <div id="progress-dots" class="progress-dots" aria-label="Edistyminen"></div>
+      <div class="topbar-tools">
+        <button id="btn-exit" type="button" class="icon-btn" aria-label="Lopeta"></button>
+      </div>
+    </header>
+
+    <section class="stage-zone">
+      <div id="stage-card" class="stage-card">
+        <!-- JÄRJESTÄ WORKSPACE (Tap-to-place & Drag-to-slot) -->
+        <div id="sort-workspace" class="sort-workspace hidden">
+          <div id="sort-dir-cue" class="sort-dir-cue" aria-hidden="true"></div>
+          <div id="sort-slots-row" class="sort-slots-row" role="group" aria-label="Lukujono"></div>
+          <div id="sort-bank" class="sort-bank" role="group" aria-label="Valitse luku"></div>
+        </div>
+
+        <!-- PUUTTUVA & ASKELEET WORKSPACE (5-tile sequence + SVG step arcs) -->
+        <div id="seq-workspace" class="seq-workspace hidden">
+          <div class="seq-track">
+            <svg id="seq-arcs-svg" class="seq-arcs-svg" viewBox="0 0 800 94" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+            <div id="seq-row" class="seq-row" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="answer-dock" class="answer-dock">
+      <!-- CONFIRM BAR (Järjestä in iPad mode) -->
+      <div id="confirm-bar" class="dock-action-bar hidden">
+        <button id="btn-check" type="button" class="btn-brand btn-check" aria-label="Tarkista" disabled></button>
+      </div>
+
+      <!-- SHUFFLED NUMERAL KEYPAD (Puuttuva & Askeleet in iPad mode) -->
+      <div id="keypad" class="keypad hidden" role="group" aria-label="Valitse luku"></div>
+
+      <!-- ICON-ONLY NEXT BAR (iPad mode after verified) -->
+      <div id="next-bar" class="dock-action-bar hidden">
+        <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
+      </div>
+
+      <!-- TAULU / GAME MASTER DOCK -->
+      <div id="teacher-bar" class="dock-action-bar hidden">
+        <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+        <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
+      </div>
+    </section>
+
+    <!-- Gentle curved horizon wave cradling the dock (100% still) -->
+    <svg class="game-horizon" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,108 Q720,12 1440,108 L1440,180 L0,180 Z" fill="var(--horizon-game)" />
+    </svg>
+  </main>
+
+  <!-- FLOATING DRAG GHOST (Järjestä 120fps drag-to-slot) -->
+  <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <!-- SINGLE-STEP PROTECTED EXIT MODAL -->
+  <div id="exit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+    <div class="modal-card">
+      <h2 id="exit-title" class="modal-title">Lopeta?</h2>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" type="button" class="btn-secondary">Jatka</button>
+        <button id="btn-modal-confirm" type="button" class="btn-danger">Lopeta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END OF ROUND SCREEN (Calm neutral badge, zero praise text) -->
+  <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis">
+    <div class="end-card">
+      <div class="end-art">
+        <div id="end-art-badge" class="end-art-badge" aria-hidden="true"></div>
+      </div>
+      <div class="end-actions">
+        <button id="btn-end-setup" type="button" class="btn-secondary">Asetukset</button>
+        <button id="btn-end-again" type="button" class="btn-brand">Uudestaan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/hub-icons.js"></script>
+  <script src="../../shared/scheduler.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

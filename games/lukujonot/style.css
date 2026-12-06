@@ -1,0 +1,620 @@
+/* Lukujonot — iPad Landscape First + Clevertouch Taulu */
+
+.seq-screen {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg-game);
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  gap: clamp(10px, 1.6vh, 18px);
+}
+
+/* CENTER STAGE */
+.stage-zone {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-card {
+  position: relative;
+  width: min(100%, 940px);
+  height: 100%;
+  max-height: 448px;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-card);
+  overflow: hidden;
+  contain: layout style paint;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 2.8vh, 30px) clamp(16px, 2.8vw, 36px);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.stage-card.state-correct {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+
+.stage-card.state-teacher-focus {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.stage-card.state-retry {
+  border-color: var(--ochre-deep);
+  box-shadow: inset 0 0 0 0.5px var(--ochre-deep), var(--shadow-card);
+  background: var(--ochre-soft);
+}
+
+/* ==========================================================================
+   JÄRJESTÄ WORKSPACE (Ascending/Descending Slots + Tactile Bank)
+   ========================================================================== */
+.sort-workspace {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: clamp(12px, 2vh, 22px);
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sort-workspace.is-swapping {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+/* Pure-visual ascending / descending stepped-bars cue (zero text) */
+.sort-dir-cue {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  border: 1.5px solid var(--brand-border);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.sort-dir-cue svg {
+  height: 18px;
+  width: auto;
+  display: block;
+}
+
+.stage-card.state-correct .sort-dir-cue {
+  background: var(--surface);
+  border-color: var(--sage);
+}
+
+.stage-card.state-teacher-focus .sort-dir-cue {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+/* TARGET SLOTS ROW: [slot] < [slot] < [slot] < [slot] */
+.sort-slots-row {
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.3vw, 14px);
+}
+
+.slot-rel {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(20px, 2.6vw, 32px);
+  color: var(--brand);
+  pointer-events: none;
+  transition: color 140ms ease;
+}
+
+.slot-rel svg {
+  width: clamp(18px, 2.2vw, 26px);
+  height: clamp(18px, 2.2vw, 26px);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stage-card.state-correct .slot-rel {
+  color: var(--sage);
+}
+
+.stage-card.state-teacher-focus .slot-rel {
+  color: var(--accent);
+}
+
+.sort-slot {
+  flex: 1 1 0;
+  max-width: 136px;
+  height: clamp(82px, 14vh, 118px);
+  border-radius: 18px;
+  border: 2.5px dashed var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: default;
+  touch-action: none;
+  transition: transform 90ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
+}
+
+.sort-slot.is-next-target {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.sort-slot.is-drag-over {
+  border-style: solid;
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  transform: scale(1.05);
+}
+
+.sort-slot.is-filled {
+  border-style: solid;
+  border-color: var(--brand);
+  background: var(--surface);
+  color: var(--brand-ink);
+  box-shadow: 0 4px 0 0 var(--brand-deep), var(--shadow-btn);
+  cursor: grab;
+}
+
+.sort-slot.is-filled:active,
+.sort-slot.is-filled.pressed {
+  transform: translate3d(0, 3px, 0);
+  box-shadow: 0 1px 0 0 var(--brand-deep);
+}
+
+.sort-slot.is-locked {
+  border-style: solid;
+  border-color: var(--sage);
+  background: var(--sage-soft);
+  color: var(--sage-deep);
+  box-shadow: 0 3px 0 0 var(--sage);
+  cursor: default;
+}
+
+.sort-slot.is-misplaced {
+  border-style: solid;
+  border-color: var(--ochre-deep);
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+  box-shadow: 0 3px 0 0 var(--ochre-deep);
+}
+
+.sort-slot.is-verified {
+  border-style: solid;
+  border-color: var(--sage-deep);
+  background: var(--sage);
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 0 var(--sage-deep);
+  cursor: default;
+}
+
+.sort-slot.is-teacher-verified {
+  border-style: solid;
+  border-color: var(--accent-deep);
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 0 var(--accent-deep);
+  cursor: default;
+}
+
+.sort-slot.is-dragging-source {
+  opacity: 0.25;
+}
+
+/* SCRAMBLED TILE BANK */
+.sort-bank {
+  width: 100%;
+  max-width: 660px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.8vw, 20px);
+  transition: opacity 180ms ease;
+}
+
+.sort-bank.is-faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bank-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bank-tile {
+  width: 100%;
+  max-width: 136px;
+  height: clamp(78px, 13.2vh, 110px);
+  border-radius: 18px;
+  border: 2.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 4px 0 0 var(--border-strong), var(--shadow-btn);
+  transition: transform 80ms ease, background-color 110ms ease, border-color 110ms ease, opacity 120ms ease;
+}
+
+.bank-tile:active:not(:disabled),
+.bank-tile.pressed:not(:disabled) {
+  transform: translate3d(0, 3px, 0);
+  box-shadow: 0 1px 0 0 var(--brand);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.bank-tile.is-placed {
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.bank-tile.is-dragging-source {
+  opacity: 0.25;
+}
+
+/* FLOATING DRAG GHOST */
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  pointer-events: none;
+  border-radius: 18px;
+  border: 2.5px solid var(--brand);
+  background: var(--surface);
+  color: var(--brand-ink);
+  font-family: var(--font-main);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-modal);
+  will-change: transform;
+}
+
+/* ==========================================================================
+   PUUTTUVA & ASKELEET WORKSPACE (5-Tile Sequence + Aligned SVG Step Arcs)
+   ========================================================================== */
+.seq-workspace {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seq-workspace.is-swapping {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.seq-track {
+  width: min(100%, 800px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(4px, 1vh, 10px);
+}
+
+.seq-arcs-svg {
+  width: 100%;
+  height: auto;
+  max-height: 102px;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.svg-step-label {
+  font-family: var(--font-main);
+  font-size: 23px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* 5-tile grid with exact 2.5% gap so centers match SVG x = 72, 236, 400, 564, 728 */
+.seq-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2.5%;
+  align-items: center;
+}
+
+.seq-tile {
+  aspect-ratio: 1 / 0.92;
+  max-height: clamp(92px, 18vh, 142px);
+  width: 100%;
+  border-radius: 20px;
+  border: 2.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: clamp(1.95rem, 4.3vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 0 0 var(--border-strong), var(--shadow-btn);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.seq-tile.is-missing {
+  background: var(--brand-soft);
+  border: 3px solid var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 0 4px 0 0 var(--brand-border);
+}
+
+.seq-tile.is-neighbor-hint {
+  border-color: var(--ochre-deep);
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+  box-shadow: 0 4px 0 0 var(--ochre);
+}
+
+.seq-tile.is-verified {
+  background: var(--sage);
+  border-color: var(--sage-deep);
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 0 var(--sage-deep);
+}
+
+.seq-tile.is-teacher-verified {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 0 var(--accent-deep);
+}
+
+.reveal-fade {
+  animation: seqFadeIn 160ms ease-out both;
+}
+
+@keyframes seqFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   ANSWER DOCK — FIXED HEIGHT SO STAGE NEVER JUMPS
+   ========================================================================== */
+.answer-dock {
+  position: relative;
+  z-index: 1;
+  --dock-h: clamp(98px, 14vh, 124px);
+  flex: 0 0 var(--dock-h);
+  height: var(--dock-h);
+  width: min(100%, 940px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.dock-action-bar .btn-brand,
+.dock-action-bar .btn-next,
+.dock-action-bar .btn-teacher {
+  min-height: clamp(66px, 9.8vh, 82px);
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  padding: 0 36px;
+  flex: 1 1 0;
+  max-width: 280px;
+}
+
+.btn-check svg,
+.btn-next svg {
+  width: 36px;
+  height: 36px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* SHUFFLED CHOICE BAR (4 or 5 chunky keycaps — zero spatial giveaways) */
+.keypad {
+  display: grid;
+  gap: clamp(10px, 1.5vw, 16px);
+  width: 100%;
+  align-items: center;
+}
+
+.keypad.keypad-choices-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 540px;
+}
+
+.keypad.keypad-choices-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 660px;
+}
+
+.num-btn {
+  min-height: clamp(64px, 9.6vh, 82px);
+  padding: 0 6px;
+  border-radius: 16px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 0 var(--border-strong), var(--shadow-btn);
+  transition: transform 75ms ease, background-color 110ms ease, border-color 110ms ease, opacity 120ms ease;
+}
+
+.num-btn:active:not(:disabled),
+.num-btn.pressed:not(:disabled) {
+  transform: translate3d(0, 3px, 0);
+  box-shadow: 0 0 0 0 var(--brand);
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.num-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* No red on kid answers: fade tried numeral cleanly to muted neutral */
+.num-btn.wrong {
+  background: var(--bg-game);
+  border-color: var(--border);
+  color: var(--ink-faded);
+  opacity: 1;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   GAME MASTER (TAULU) MODE — LARGER STAGE FOR 65" CLEVERTOUCH
+   ========================================================================== */
+.seq-screen.mode-teacher .stage-card {
+  width: min(100%, 1120px);
+  max-height: 540px;
+}
+
+.seq-screen.mode-teacher .seq-track {
+  width: min(100%, 960px);
+}
+
+.seq-screen.mode-teacher .sort-slots-row {
+  max-width: 920px;
+}
+
+.seq-screen.mode-teacher .sort-bank {
+  max-width: 780px;
+}
+
+.seq-screen.mode-teacher .answer-dock {
+  width: min(100%, 1120px);
+}
+
+@media (max-width: 720px) {
+  .seq-screen {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
+  }
+  .stage-card {
+    padding: 14px 10px;
+    border-radius: 18px;
+  }
+  .sort-slot,
+  .bank-tile {
+    height: 70px;
+    border-radius: 14px;
+    font-size: 1.6rem;
+  }
+  .seq-tile {
+    border-radius: 14px;
+    font-size: 1.55rem;
+  }
+  .keypad {
+    gap: 8px;
+  }
+  .num-btn {
+    font-size: 1.35rem;
+    min-height: 58px;
+    border-radius: 14px;
+  }
+}
+
+@media (max-height: 660px) {
+  .seq-screen {
+    gap: 8px;
+  }
+  .stage-card {
+    padding: 12px 18px;
+  }
+  .sort-slot,
+  .bank-tile {
+    height: 68px;
+  }
+  .answer-dock {
+    --dock-h: 84px;
+  }
+  .num-btn {
+    min-height: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-fade {
+    animation: none;
+  }
+  .sort-workspace,
+  .seq-workspace,
+  .stage-card,
+  .sort-slot,
+  .bank-tile,
+  .seq-tile,
+  .num-btn {
+    transition: none;
+  }
+}
