@@ -10,6 +10,10 @@ Esikoulun matematiikkapelejä iPadeille ja kosketustauluille. Staattinen, ääne
 
 ## Suunnitellut lisäykset
 
+- **Lukujonot** (`games/lukujonot/`) — Lukujen järjestäminen ja lukujonotaidot: `Järjestä` (peräkkäiset ja harvat luvut), `Puuttuva` (naapuriluvut ja kymmenylitykset eteen/taakse) sekä `Askeleet` (`+2`, `+5`, `+10`, `−2`, `−10`).
+- **Sarjoittaminen** (`games/sarjoittaminen/`) — Visuaaliset säännönmukaisuudet ja toistuvat kuviot (`ABAB`, `AAB`, `ABC`, kasvavat sarjat).
+- **Kymppiparit** (`games/kymppiparit/`) — Lukujen hajotelmat ja kymppiparit.
+- **Laskut** (`games/yhteen-ja-vahennyslasku/`) — Yhteen- ja vähennyslaskut.
 - **Laskumato** (`games/laskumato/`) — Kosketusvedolla koottavat tavoitesummat.
 
 ## Käyttöönotto (GitHub Pages)

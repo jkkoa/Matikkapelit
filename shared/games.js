@@ -23,9 +23,15 @@ window.MATIKKA_GAMES = [
   }
   /* Planned next games (built one by one):
   {
-    id: 'laskumato',
-    title: 'Laskumato',
-    href: './games/laskumato/',
+    id: 'lukujonot',
+    title: 'Lukujonot',
+    href: './games/lukujonot/',
+    ready: true
+  },
+  {
+    id: 'sarjoittaminen',
+    title: 'Sarjoittaminen',
+    href: './games/sarjoittaminen/',
     ready: true
   },
   {
@@ -38,6 +44,12 @@ window.MATIKKA_GAMES = [
     id: 'yhteen-ja-vahennyslasku',
     title: 'Laskut',
     href: './games/yhteen-ja-vahennyslasku/',
+    ready: true
+  },
+  {
+    id: 'laskumato',
+    title: 'Laskumato',
+    href: './games/laskumato/',
     ready: true
   }
   */
