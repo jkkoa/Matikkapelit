@@ -1104,12 +1104,15 @@
   /* ========================================================================
      PUUTTUVA & ASKELEET RENDERING (Clean 5-Tile Row + Single Step Card)
      ======================================================================== */
-  function renderStepCard() {
+  function renderStepCard(revealed) {
     if (currentTurn.kind === 'step') {
       el.stepChip.textContent = formatStepCard(currentTurn.step);
       el.stepChip.classList.remove('hidden');
+      el.stepChip.classList.toggle('is-concealed', !revealed);
+      el.stepChip.setAttribute('aria-hidden', String(!revealed));
     } else {
       el.stepChip.classList.add('hidden');
+      el.stepChip.classList.remove('is-concealed');
       el.stepChip.textContent = '';
     }
   }
@@ -1263,7 +1266,7 @@
       el.seqWorkspace.classList.remove('hidden');
 
       el.seqWorkspace.classList.add('is-swapping');
-      renderStepCard();
+      renderStepCard(false);
       renderSeqTiles('initial');
       requestAnimationFrame(() => {
         el.seqWorkspace.classList.remove('is-swapping');
@@ -1315,6 +1318,7 @@
     if (currentTurn.kind === 'sort') {
       renderJarjestaState('correct');
     } else {
+      renderStepCard(true);
       renderSeqTiles('correct');
       setKeypadDisabled(true);
     }
@@ -1391,7 +1395,7 @@
       return;
     }
 
-    // Wrong choice: fade to muted neutral (never red) + calm ochre neighbor highlight
+    // Wrong choice: fade to muted neutral (never red) + calm ochre step & neighbor scaffold
     hadMissThisTurn = true;
     missCountThisTurn += 1;
     phase = 'retry';
@@ -1400,6 +1404,7 @@
     btn.disabled = true;
     el.stageCard.classList.add('state-retry');
 
+    renderStepCard(true);
     renderSeqTiles('retry');
   }
 
@@ -1418,6 +1423,7 @@
     if (currentTurn.kind === 'sort') {
       renderJarjestaState('teacher');
     } else {
+      renderStepCard(true);
       renderSeqTiles('teacher');
     }
 
