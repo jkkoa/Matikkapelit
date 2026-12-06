@@ -1,0 +1,602 @@
+/* Sarjoittaminen — iPad Landscape First + Clevertouch Taulu */
+
+.pattern-screen {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg-game);
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  gap: clamp(10px, 1.6vh, 18px);
+}
+
+/* CENTER STAGE (Matches Lukujonot & Lukusuora card geometry & state tokens) */
+.stage-zone {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-card {
+  position: relative;
+  width: min(100%, 940px);
+  height: 100%;
+  max-height: 460px;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-card);
+  overflow: hidden;
+  contain: layout style paint;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 2.4vh, 28px) clamp(16px, 2.6vw, 34px);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.stage-card.state-correct {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+
+.stage-card.state-teacher-focus {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.stage-card.state-retry {
+  border-color: var(--ochre-deep);
+  box-shadow: inset 0 0 0 0.5px var(--ochre-deep), var(--shadow-card);
+  background: var(--ochre-soft);
+}
+
+/* ==========================================================================
+   JATKA & PUUTTUVA WORKSPACE (Single Strip + Concealed Unit-of-Repeat Bar)
+   ========================================================================== */
+.strip-workspace {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.2vh, 22px);
+  transition: opacity 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.strip-workspace.is-swapping,
+.same-workspace.is-swapping {
+  opacity: 0;
+  transform: scale(0.985);
+}
+
+.pattern-row {
+  --cols: 6;
+  --row-max: 780px;
+  --tile-gap: clamp(8px, 1.3vw, 14px);
+  width: min(100%, var(--row-max));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--tile-gap);
+  align-items: center;
+}
+
+.pattern-row.is-growing-row {
+  --row-max: 820px;
+  --tile-gap: clamp(10px, 1.8vw, 18px);
+}
+
+.pat-tile {
+  aspect-ratio: 1 / 1;
+  max-height: clamp(72px, 16vh, 134px);
+  width: 100%;
+  border-radius: 18px;
+  border: 2.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 1.4vw, 14px);
+  box-shadow: 0 4px 0 0 var(--border-strong), var(--shadow-btn);
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.pat-tile.is-growing {
+  aspect-ratio: 1 / 1;
+  max-height: clamp(102px, 22vh, 168px);
+  padding: clamp(8px, 1.2vw, 14px);
+}
+
+.pat-tile svg {
+  width: 78%;
+  height: 78%;
+  display: block;
+  pointer-events: none;
+}
+
+.pat-tile.is-growing svg {
+  width: 90%;
+  height: 90%;
+}
+
+.pat-q {
+  font-size: clamp(1.7rem, 3.6vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Active ? slot waiting for tap */
+.pat-tile.is-active-slot {
+  background: var(--brand-soft);
+  border: 3px solid var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 0 4px 0 0 var(--brand-border);
+}
+
+/* Second ? slot queued in Jatka */
+.pat-tile.is-queued-slot {
+  background: var(--bg-page);
+  border: 2.5px dashed var(--border-strong);
+  color: var(--ink-faded);
+  box-shadow: none;
+}
+
+/* Slot 1 filled while waiting for slot 2 in Jatka */
+.pat-tile.is-filled-slot {
+  background: var(--surface);
+  border: 3px solid var(--sage);
+  box-shadow: 0 4px 0 0 var(--sage);
+}
+
+/* Verified target slot(s) — keep crisp white fill so colored shapes stay 100% legible */
+.pat-tile.is-verified {
+  background: var(--surface);
+  border: 3px solid var(--sage);
+  box-shadow: 0 4px 0 0 var(--sage);
+}
+
+/* Taulu revealed target slot(s) */
+.pat-tile.is-teacher-verified {
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  box-shadow: 0 4px 0 0 var(--accent);
+}
+
+.reveal-pop {
+  animation: patPop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes patPop {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* SUBTLE UNIT-OF-REPEAT SCAFFOLD BAR (Hidden until retry or verify/reveal) */
+.unit-bar {
+  --cols: 6;
+  --row-max: 780px;
+  --tile-gap: clamp(8px, 1.3vw, 14px);
+  width: min(100%, var(--row-max));
+  height: 10px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--tile-gap);
+  align-items: center;
+  transition: opacity 180ms ease;
+}
+
+.unit-bar.is-concealed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.unit-bar.is-hidden-bar {
+  display: none;
+}
+
+.unit-seg {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--brand);
+  opacity: 0.72;
+  transition: background-color 140ms ease;
+}
+
+.unit-seg.is-partial {
+  opacity: 0.42;
+}
+
+.stage-card.state-retry .unit-seg {
+  background: var(--ochre-deep);
+  opacity: 0.85;
+}
+
+.stage-card.state-correct .unit-seg {
+  background: var(--sage);
+  opacity: 0.85;
+}
+
+.stage-card.state-teacher-focus .unit-seg {
+  background: var(--accent);
+  opacity: 0.88;
+}
+
+/* ==========================================================================
+   SAMA WORKSPACE (Model Strip + 3 Vertically Aligned Translated Strips)
+   ========================================================================== */
+.same-workspace {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.5vh, 24px);
+  transition: opacity 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.same-model-wrap {
+  --cols: 6;
+  --same-max: 680px;
+  width: min(100%, var(--same-max));
+  background: var(--brand-soft);
+  border: 2px solid var(--brand-border);
+  border-radius: 18px;
+  padding: clamp(8px, 1.2vh, 12px) clamp(12px, 1.8vw, 18px) clamp(6px, 0.9vh, 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.stage-card.state-retry .same-model-wrap {
+  background: var(--surface);
+  border-color: var(--ochre-deep);
+}
+
+.stage-card.state-correct .same-model-wrap {
+  background: var(--surface);
+  border-color: var(--sage);
+}
+
+.stage-card.state-teacher-focus .same-model-wrap {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.same-model-row,
+.same-choice-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
+  gap: clamp(6px, 1.1vw, 12px);
+  align-items: center;
+  justify-items: center;
+}
+
+.same-cell {
+  width: 100%;
+  height: clamp(44px, 7.6vh, 66px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.same-cell svg {
+  height: 82%;
+  width: auto;
+  max-width: 82%;
+  display: block;
+  pointer-events: none;
+}
+
+.unit-bar--compact {
+  width: 100%;
+  height: 6px;
+  gap: clamp(6px, 1.1vw, 12px);
+}
+
+.unit-bar--compact .unit-seg {
+  height: 5px;
+}
+
+.same-choices {
+  --cols: 6;
+  --same-max: 680px;
+  width: min(100%, var(--same-max));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.3vh, 12px);
+}
+
+.same-choice-btn {
+  width: 100%;
+  padding: clamp(7px, 1.1vh, 11px) clamp(12px, 1.8vw, 18px) clamp(5px, 0.8vh, 8px);
+  border-radius: 16px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 4px 0 0 var(--border-strong), var(--shadow-btn);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 75ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, opacity 140ms ease;
+}
+
+.same-choice-btn:active:not(:disabled),
+.same-choice-btn.pressed:not(:disabled) {
+  transform: translate3d(0, 3px, 0);
+  box-shadow: 0 1px 0 0 var(--brand);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.same-choice-btn:disabled {
+  cursor: default;
+}
+
+/* Teacher mode: clean display cards, not tactile buttons */
+.same-choice-btn.is-teacher-card {
+  box-shadow: var(--shadow-btn);
+}
+
+/* No red on wrong kid answer — fade calmly to muted neutral */
+.same-choice-btn.wrong {
+  background: var(--bg-game);
+  border-color: var(--border);
+  box-shadow: none;
+  opacity: 0.42;
+}
+
+.same-choice-btn.is-dimmed {
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+.same-choice-btn.is-correct {
+  background: var(--surface);
+  border: 3px solid var(--sage);
+  box-shadow: 0 4px 0 0 var(--sage);
+  opacity: 1;
+}
+
+.same-choice-btn.is-teacher-correct {
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  box-shadow: 0 4px 0 0 var(--accent);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   ANSWER DOCK — FIXED HEIGHT SO STAGE NEVER JUMPS
+   ========================================================================== */
+.answer-dock {
+  position: relative;
+  z-index: 1;
+  --dock-h: clamp(98px, 14.5vh, 126px);
+  flex: 0 0 var(--dock-h);
+  height: var(--dock-h);
+  width: min(100%, 940px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.dock-action-bar .btn-next,
+.dock-action-bar .btn-teacher {
+  min-height: clamp(66px, 9.8vh, 82px);
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  padding: 0 36px;
+  flex: 1 1 0;
+  max-width: 280px;
+}
+
+.btn-next svg {
+  width: 36px;
+  height: 36px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* SYMBOL & GROWING-FIGURE KEYCAPS */
+.choice-pad {
+  display: grid;
+  gap: clamp(12px, 1.8vw, 20px);
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.choice-pad.choices-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 310px;
+}
+
+.choice-pad.choices-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 450px;
+}
+
+.choice-pad.choices-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 580px;
+}
+
+.choice-btn {
+  height: clamp(76px, 11.4vh, 98px);
+  padding: clamp(8px, 1.2vh, 12px);
+  border-radius: 18px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 0 var(--border-strong), var(--shadow-btn);
+  transition: transform 75ms ease, background-color 110ms ease, border-color 110ms ease, opacity 120ms ease, box-shadow 90ms ease;
+}
+
+.choice-btn svg {
+  height: 78%;
+  width: auto;
+  max-width: 82%;
+  display: block;
+  pointer-events: none;
+}
+
+.choice-btn.is-growing-choice {
+  padding: 5px;
+}
+
+.choice-btn.is-growing-choice svg {
+  height: 98%;
+  max-width: 98%;
+}
+
+.choice-btn:active:not(:disabled),
+.choice-btn.pressed:not(:disabled) {
+  transform: translate3d(0, 3px, 0);
+  box-shadow: 0 1px 0 0 var(--brand);
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.choice-btn:disabled {
+  cursor: default;
+}
+
+/* No red on kid answers: fade tried choice cleanly to muted neutral */
+.choice-btn.wrong {
+  background: var(--bg-game);
+  border-color: var(--border);
+  opacity: 0.34;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   GAME MASTER (TAULU) MODE — LARGER STAGE FOR 65" CLEVERTOUCH
+   ========================================================================== */
+.pattern-screen.mode-teacher .stage-card {
+  width: min(100%, 1120px);
+  max-height: 550px;
+}
+
+.pattern-screen.mode-teacher .pattern-row,
+.pattern-screen.mode-teacher .unit-bar {
+  --row-max: 960px;
+}
+
+.pattern-screen.mode-teacher .same-model-wrap,
+.pattern-screen.mode-teacher .same-choices {
+  --same-max: 820px;
+}
+
+.pattern-screen.mode-teacher .answer-dock {
+  width: min(100%, 1120px);
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS (Portrait / Narrow / Compact Height)
+   ========================================================================== */
+@media (max-width: 720px) {
+  .pattern-screen {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
+  }
+  .stage-card {
+    padding: 14px 10px;
+    border-radius: 18px;
+  }
+  .pat-tile {
+    border-radius: 12px;
+    padding: 5px;
+    border-width: 2px;
+  }
+  .pat-q {
+    font-size: 1.45rem;
+  }
+  .same-cell {
+    height: 38px;
+  }
+  .same-model-wrap,
+  .same-choice-btn {
+    padding: 7px 8px 5px;
+    border-radius: 14px;
+  }
+  .choice-pad {
+    gap: 8px;
+  }
+  .choice-btn {
+    height: 68px;
+    border-radius: 14px;
+  }
+}
+
+@media (max-height: 660px) {
+  .pattern-screen {
+    gap: 8px;
+  }
+  .stage-card {
+    padding: 12px 18px;
+  }
+  .same-workspace {
+    gap: 8px;
+  }
+  .same-cell {
+    height: 38px;
+  }
+  .same-choices {
+    gap: 7px;
+  }
+  .answer-dock {
+    --dock-h: 86px;
+  }
+  .choice-btn {
+    height: 62px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pop {
+    animation: none;
+  }
+  .strip-workspace,
+  .same-workspace,
+  .stage-card,
+  .pat-tile,
+  .unit-bar,
+  .unit-seg,
+  .same-model-wrap,
+  .same-choice-btn,
+  .choice-btn {
+    transition: none;
+  }
+}

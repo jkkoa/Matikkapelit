@@ -90,6 +90,16 @@ window.MatikkaHubIcons = (() => {
         </svg>`;
     },
 
+    /* Sarjoittaminen — Clean repeating solid geometric blocks (circle, square, circle) */
+    sarjoittaminen() {
+      return `
+        <svg class="hub-svg hub-svg--sarjoittaminen" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="23" cy="60" r="14.5" fill="#6B5CA5" />
+          <rect x="46" y="46" width="28" height="28" rx="7" fill="#534585" />
+          <circle cx="97" cy="60" r="14.5" fill="#6B5CA5" />
+        </svg>`;
+    },
+
     /* Kymppiparit (planned) — Solid 10-frame block (7 white + 3 muted, gentle -4° tilt) */
     kymppiparit() {
       return `

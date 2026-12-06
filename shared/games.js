@@ -26,14 +26,14 @@ window.MATIKKA_GAMES = [
     title: 'Lukujonot',
     href: './games/lukujonot/',
     ready: true
-  }
-  /* Planned next games (built one by one):
+  },
   {
     id: 'sarjoittaminen',
     title: 'Sarjoittaminen',
     href: './games/sarjoittaminen/',
     ready: true
-  },
+  }
+  /* Planned next games (built one by one):
   {
     id: 'kymppiparit',
     title: 'Kymppiparit',
