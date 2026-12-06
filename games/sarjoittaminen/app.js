@@ -1,8 +1,9 @@
-/* Sarjoittaminen — Evidence-Based Patterning & Early Algebra Engine
- * Modes: Jatka (extend repeating by 2 slots / growing by 1),
+/* Sarjoittaminen — Evidence-Based Patterning & 2D Visual Matrix Engine
+ * Modes: Jatka (extend repeating by 2 slots),
  *        Puuttuva (internal missing-item interpolation),
- *        Sama (pattern abstraction across disjoint shape+color sets).
- * Silent, 0ms tactile tap, concealed unit-of-repeat scaffold, no-shame ochre retry, zero PII.
+ *        Parit (pattern abstraction across disjoint shape+color sets),
+ *        Matriisi (2x2 & 3x3 Raven's-style visual pattern matrices).
+ * Silent, 0ms tactile tap, concealed structural scaffolds, no-shame ochre retry, zero PII.
  */
 (() => {
   const { MatikkaUI, MatikkaHubIcons, MatikkaScheduler } = window;
@@ -17,14 +18,20 @@
   const TASKS = [
     { id: 'jatka',    label: 'Jatka' },
     { id: 'puuttuva', label: 'Puuttuva' },
-    { id: 'sama',     label: 'Sama' }
+    { id: 'parit',    label: 'Parit' },
+    { id: 'matriisi', label: 'Matriisi' }
   ];
 
   const TIERS = [
-    { id: 'ab',      label: 'AB' },
-    { id: 'tri',     label: 'AAB · ABC' },
-    { id: 'mix',     label: 'AB–AABB' },
-    { id: 'kasvava', label: 'Kasvava' }
+    { id: 'ab',  label: 'AB' },
+    { id: 'tri', label: 'AAB · ABC' },
+    { id: 'mix', label: 'AB–AABB' }
+  ];
+
+  const MATRIX_SIZES = [
+    { id: '2x2',      label: '2×2' },
+    { id: '3x3',      label: '3×3' },
+    { id: 'sekoitus', label: 'Sekoitus' }
   ];
 
   const MODES = [
@@ -35,64 +42,99 @@
   const config = {
     taskId: 'jatka',
     tierId: 'tri',
+    matrixSizeId: '2x2',
     modeId: 'player'
   };
 
   /* ========================================================================
-     DUAL-CODED GEOMETRIC SYMBOLS (Colorblind-Safe, Calm Nordic Palette)
-     6 distinct silhouettes × 6 distinct calm colors — guarantees 0 surface
-     overlap between Model and Choices in Sama even for 3-symbol patterns.
+     DUAL-CODED GEOMETRIC SHAPES & CALM NORDIC PALETTE (Colorblind-Safe)
      ======================================================================== */
-  const SYMBOLS = [
+  const SHAPES = [
     {
       id: 'circle',
       label: 'Ympyrä',
-      color: '#6B5CA5',
-      svg: `<svg viewBox="0 0 80 80" aria-hidden="true">
-        <circle cx="40" cy="40" r="28" fill="#6B5CA5" />
-      </svg>`
+      defaultColor: '#6B5CA5',
+      render: (fill) => `<circle cx="40" cy="40" r="28" fill="${fill}" />`
     },
     {
       id: 'square',
       label: 'Neliö',
-      color: '#2E72A8',
-      svg: `<svg viewBox="0 0 80 80" aria-hidden="true">
-        <rect x="14" y="14" width="52" height="52" rx="12" fill="#2E72A8" />
-      </svg>`
+      defaultColor: '#2E72A8',
+      render: (fill) => `<rect x="14" y="14" width="52" height="52" rx="12" fill="${fill}" />`
     },
     {
       id: 'triangle',
       label: 'Kolmio',
-      color: '#C7684B',
-      svg: `<svg viewBox="0 0 80 80" aria-hidden="true">
-        <path d="M40 12 C42.8 12 44.8 13.6 46.2 16.2 L68.4 57.5 C70.5 61.4 67.8 66 63.3 66 L16.7 66 C12.2 66 9.5 61.4 11.6 57.5 L33.8 16.2 C35.2 13.6 37.2 12 40 12 Z" fill="#C7684B" />
-      </svg>`
+      defaultColor: '#C7684B',
+      render: (fill) => `<path d="M40 12 C42.8 12 44.8 13.6 46.2 16.2 L68.4 57.5 C70.5 61.4 67.8 66 63.3 66 L16.7 66 C12.2 66 9.5 61.4 11.6 57.5 L33.8 16.2 C35.2 13.6 37.2 12 40 12 Z" fill="${fill}" />`
     },
     {
       id: 'star',
       label: 'Tähti',
-      color: '#258278',
-      svg: `<svg viewBox="0 0 80 80" aria-hidden="true">
-        <path d="M40 11 C42.3 11 46.9 24.7 49.1 26.8 C51.3 28.6 65.8 30 67.4 32.3 C68.8 34.5 57.9 44 57.1 46.9 C56.3 49.9 59.3 63.8 57.1 65.9 C54.9 67.5 42.9 60.1 40 60.1 C37.1 60.1 25.1 67.5 22.9 65.9 C20.7 63.8 23.7 49.9 22.9 46.9 C22.1 44 11.2 34.5 12.6 32.3 C14.2 30 28.7 28.6 30.9 26.8 C33.1 24.7 37.7 11 40 11 Z" fill="#258278" />
-      </svg>`
+      defaultColor: '#258278',
+      render: (fill) => `<path d="M40 11 C42.3 11 46.9 24.7 49.1 26.8 C51.3 28.6 65.8 30 67.4 32.3 C68.8 34.5 57.9 44 57.1 46.9 C56.3 49.9 59.3 63.8 57.1 65.9 C54.9 67.5 42.9 60.1 40 60.1 C37.1 60.1 25.1 67.5 22.9 65.9 C20.7 63.8 23.7 49.9 22.9 46.9 C22.1 44 11.2 34.5 12.6 32.3 C14.2 30 28.7 28.6 30.9 26.8 C33.1 24.7 37.7 11 40 11 Z" fill="${fill}" />`
     },
     {
       id: 'diamond',
       label: 'Salmiakki',
-      color: '#334155',
-      svg: `<svg viewBox="0 0 80 80" aria-hidden="true">
-        <rect x="19" y="19" width="42" height="42" rx="9" fill="#334155" transform="rotate(45 40 40)" />
-      </svg>`
+      defaultColor: '#334155',
+      render: (fill) => `<rect x="19" y="19" width="42" height="42" rx="9" fill="${fill}" transform="rotate(45 40 40)" />`
     },
     {
       id: 'heart',
       label: 'Sydän',
-      color: '#965282',
-      svg: `<svg viewBox="0 0 80 80" aria-hidden="true">
-        <path d="M40 67 C38 67 12 50.8 12 31.5 C12 21.2 19.8 14 28.8 14 C34.2 14 38 17 40 20.6 C42 17 45.8 14 51.2 14 C60.2 14 68 21.2 68 31.5 C68 50.8 42 67 40 67 Z" fill="#965282" />
-      </svg>`
+      defaultColor: '#965282',
+      render: (fill) => `<path d="M40 67 C38 67 12 50.8 12 31.5 C12 21.2 19.8 14 28.8 14 C34.2 14 38 17 40 20.6 C42 17 45.8 14 51.2 14 C60.2 14 68 21.2 68 31.5 C68 50.8 42 67 40 67 Z" fill="${fill}" />`
     }
   ];
+
+  const PALETTE_COLORS = [
+    { id: 'violet',     hex: '#6B5CA5', label: 'Violetti' },
+    { id: 'cobalt',     hex: '#2E72A8', label: 'Sininen' },
+    { id: 'terracotta', hex: '#C7684B', label: 'Oranssi' },
+    { id: 'teal',       hex: '#258278', label: 'Turkoosi' },
+    { id: 'slate',      hex: '#334155', label: 'Tumma' },
+    { id: 'plum',       hex: '#965282', label: 'Luumu' }
+  ];
+
+  function renderShapeSvg(shape, colorHex, opts = {}) {
+    const { scale = 1, count = 1 } = opts;
+    const inner = shape.render(colorHex);
+
+    if (count === 2) {
+      const s = 0.48;
+      return `<svg viewBox="0 0 80 80" aria-hidden="true">
+        <g transform="translate(21 40) scale(${s}) translate(-40 -40)">${inner}</g>
+        <g transform="translate(59 40) scale(${s}) translate(-40 -40)">${inner}</g>
+      </svg>`;
+    }
+
+    if (count === 3) {
+      const s = 0.43;
+      return `<svg viewBox="0 0 80 80" aria-hidden="true">
+        <g transform="translate(40 22) scale(${s}) translate(-40 -40)">${inner}</g>
+        <g transform="translate(21 57) scale(${s}) translate(-40 -40)">${inner}</g>
+        <g transform="translate(59 57) scale(${s}) translate(-40 -40)">${inner}</g>
+      </svg>`;
+    }
+
+    if (scale !== 1) {
+      return `<svg viewBox="0 0 80 80" aria-hidden="true">
+        <g transform="translate(40 40) scale(${scale}) translate(-40 -40)">${inner}</g>
+      </svg>`;
+    }
+
+    return `<svg viewBox="0 0 80 80" aria-hidden="true">${inner}</svg>`;
+  }
+
+  // Dual-coded 1D symbols (distinct shape + distinct color)
+  const SYMBOLS = SHAPES.map(shape => ({
+    id: shape.id,
+    label: shape.label,
+    color: shape.defaultColor,
+    shape,
+    svg: renderShapeSvg(shape, shape.defaultColor)
+  }));
 
   /* ========================================================================
      REPEATING PATTERN RULES & NON-ISOMORPHIC DISTRACTORS
@@ -127,7 +169,7 @@
       core: [0, 1, 1],
       symCount: 2,
       extendShown: [6, 5],       // 8 tiles (answers A,B) or 7 tiles (answers B,A)
-      missingLen: 6,
+      missingLen: 6,             // 2 full cycles
       sameLen: 6,
       sameDistractors: [
         [0, 0, 1, 0, 0, 1],      // AAB (2 symbols)
@@ -139,7 +181,7 @@
       core: [0, 1, 2],
       symCount: 3,
       extendShown: [6, 5],       // 8 tiles (answers A,B) or 7 tiles (answers C,A)
-      missingLen: 6,
+      missingLen: 6,             // 2 full cycles
       sameLen: 6,
       sameDistractors: [
         [0, 0, 1, 1, 2, 2],      // AABBCC (same 3 symbols, 2 each)
@@ -163,7 +205,7 @@
       core: [0, 1, 1, 2],
       symCount: 3,
       extendShown: [6],          // A B B C A B [?] [?] -> B, C (8 tiles)
-      missingLen: 8,
+      missingLen: 8,             // 2 full cycles
       sameLen: 8,
       sameDistractors: [
         [0, 1, 0, 2, 0, 1, 0, 2],// ABAC (3 symbols)
@@ -175,7 +217,7 @@
       core: [0, 1, 0, 2],
       symCount: 3,
       extendShown: [6],          // A B A C A B [?] [?] -> A, C (8 tiles)
-      missingLen: 8,
+      missingLen: 8,             // 2 full cycles
       sameLen: 8,
       sameDistractors: [
         [0, 1, 1, 2, 0, 1, 1, 2],// ABBC (3 symbols)
@@ -183,80 +225,6 @@
       ]
     }
   };
-
-  /* ========================================================================
-     VISUAL GROWING FAMILIES (Subitizable <= 8 blocks, pure geometric growth)
-     ======================================================================== */
-  const GROWING_COLORS = ['#6B5CA5', '#2E72A8', '#258278', '#C7684B'];
-  const ANCHOR_COLOR = '#334155';
-
-  function renderGrowingFigure(family, value, color) {
-    const blocks = [];
-    const rx = 3.8;
-
-    if (family === 'tower1') {
-      // 1..6 stacked vertical blocks (bottom-aligned inside 6-slot vertical grid)
-      const size = 14.2;
-      const gap = 2.2;
-      const x = (100 - size) / 2;
-      const bottomY = 98;
-      for (let i = 0; i < value; i++) {
-        const y = bottomY - (i + 1) * size - i * gap;
-        blocks.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" rx="${rx}" fill="${color}" />`);
-      }
-    } else if (family === 'row1') {
-      // 1..6 horizontal blocks (left-aligned inside 6-slot horizontal grid)
-      const size = 14.2;
-      const gap = 2.2;
-      const startX = 2;
-      const y = (100 - size) / 2;
-      for (let i = 0; i < value; i++) {
-        const x = startX + i * (size + gap);
-        blocks.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" rx="${rx}" fill="${color}" />`);
-      }
-    } else if (family === 'anchor1') {
-      // Constant 1 slate anchor block + (value - 1) growing colored blocks (total 2..7)
-      const size = 12.2;
-      const gap = 2.0;
-      const startX = 2;
-      const y = (100 - size) / 2;
-      blocks.push(`<rect x="${startX.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" rx="${rx}" fill="${ANCHOR_COLOR}" />`);
-      for (let i = 1; i < value; i++) {
-        const x = startX + i * (size + gap);
-        blocks.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" rx="${rx}" fill="${color}" />`);
-      }
-    } else if (family === 'pairs2') {
-      // Even pairs (value = 2, 4, 6, 8, or distractor 10 -> 1..5 twin rows bottom-aligned)
-      const rows = Math.round(value / 2);
-      const size = 16.4;
-      const gap = 3.0;
-      const leftX = 50 - size - gap / 2;
-      const rightX = 50 + gap / 2;
-      const bottomY = 97;
-      for (let r = 0; r < rows; r++) {
-        const y = bottomY - (r + 1) * size - r * gap;
-        blocks.push(`<rect x="${leftX.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" rx="${rx}" fill="${color}" />`);
-        blocks.push(`<rect x="${rightX.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" rx="${rx}" fill="${color}" />`);
-      }
-    } else if (family === 'lshape2') {
-      // Growing L-shape (arm = 0..4 => value = 1, 3, 5, 7, 9 blocks)
-      const arm = Math.max(0, Math.round((value - 1) / 2));
-      const size = 16.0;
-      const gap = 3.0;
-      const baseX = 4;
-      const baseY = 96 - size;
-      // Corner block
-      blocks.push(`<rect x="${baseX.toFixed(1)}" y="${baseY.toFixed(1)}" width="${size}" height="${size}" rx="${rx}" fill="${color}" />`);
-      for (let k = 1; k <= arm; k++) {
-        const xRight = baseX + k * (size + gap);
-        const yUp = baseY - k * (size + gap);
-        blocks.push(`<rect x="${xRight.toFixed(1)}" y="${baseY.toFixed(1)}" width="${size}" height="${size}" rx="${rx}" fill="${color}" />`);
-        blocks.push(`<rect x="${baseX.toFixed(1)}" y="${yUp.toFixed(1)}" width="${size}" height="${size}" rx="${rx}" fill="${color}" />`);
-      }
-    }
-
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">${blocks.join('')}</svg>`;
-  }
 
   /* ========================================================================
      DOM ELEMENTS
@@ -267,7 +235,10 @@
     setupHome: document.getElementById('btn-setup-home'),
     setupAsideArt: document.getElementById('setup-aside-art'),
     setupTask: document.getElementById('setup-task'),
+    setupTierGroup: document.getElementById('setup-tier-group'),
     setupTier: document.getElementById('setup-tier'),
+    setupMatrixGroup: document.getElementById('setup-matrix-group'),
+    setupMatrix: document.getElementById('setup-matrix'),
     setupMode: document.getElementById('setup-mode'),
     btnStart: document.getElementById('btn-start'),
 
@@ -280,9 +251,13 @@
     unitBar: document.getElementById('unit-bar'),
 
     sameWorkspace: document.getElementById('same-workspace'),
+    sameModelWrap: document.getElementById('same-model-wrap'),
     sameModelRow: document.getElementById('same-model-row'),
     sameModelUnits: document.getElementById('same-model-units'),
     sameChoices: document.getElementById('same-choices'),
+
+    matrixWorkspace: document.getElementById('matrix-workspace'),
+    matrixGrid: document.getElementById('matrix-grid'),
 
     answerDock: document.getElementById('answer-dock'),
     choicePad: document.getElementById('choice-pad'),
@@ -325,11 +300,11 @@
   /* ========================================================================
      SETUP SCREEN — BUILT ONCE, TOGGLED IN PLACE
      ======================================================================== */
-  const setupButtons = { task: [], tier: [], mode: [] };
+  const setupButtons = { task: [], tier: [], matrix: [], mode: [] };
 
   function allowedTiersForTask(taskId) {
-    if (taskId === 'sama') return new Set(['tri', 'mix']);
-    return new Set(['ab', 'tri', 'mix', 'kasvava']);
+    if (taskId === 'parit') return new Set(['tri', 'mix']);
+    return new Set(['ab', 'tri', 'mix']);
   }
 
   function buildSingleSelect(container, options, onPick) {
@@ -354,8 +329,12 @@
   }
 
   function syncSetupState() {
+    const isMatrix = config.taskId === 'matriisi';
+    el.setupTierGroup.classList.toggle('hidden', isMatrix);
+    el.setupMatrixGroup.classList.toggle('hidden', !isMatrix);
+
     const allowedTiers = allowedTiersForTask(config.taskId);
-    if (!allowedTiers.has(config.tierId)) {
+    if (!isMatrix && !allowedTiers.has(config.tierId)) {
       config.tierId = 'tri';
     }
 
@@ -371,6 +350,11 @@
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     }
+    for (const b of setupButtons.matrix) {
+      const on = b.dataset.val === config.matrixSizeId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
     for (const b of setupButtons.mode) {
       const on = b.dataset.val === config.modeId;
       b.classList.toggle('active', on);
@@ -381,6 +365,7 @@
   function initSetup() {
     setupButtons.task = buildSingleSelect(el.setupTask, TASKS, v => { config.taskId = v; });
     setupButtons.tier = buildSingleSelect(el.setupTier, TIERS, v => { config.tierId = v; });
+    setupButtons.matrix = buildSingleSelect(el.setupMatrix, MATRIX_SIZES, v => { config.matrixSizeId = v; });
     setupButtons.mode = buildSingleSelect(el.setupMode, MODES, v => { config.modeId = v; });
     syncSetupState();
   }
@@ -419,13 +404,11 @@
   }
 
   let lastFirstSymId = null;
-  let lastGrowColor = null;
 
   function pickSymbolSet(count, excludeIds = []) {
     const exclude = new Set(excludeIds);
     const pool = SYMBOLS.filter(s => !exclude.has(s.id));
     let picked = shuffle(pool).slice(0, count);
-    // Avoid repeating the exact same leading symbol back-to-back
     if (excludeIds.length === 0 && picked[0].id === lastFirstSymId && pool.length > count) {
       picked = shuffle(pool).slice(0, count);
     }
@@ -435,21 +418,18 @@
     return picked;
   }
 
-  function pickGrowingColor() {
-    const pool = GROWING_COLORS.filter(c => c !== lastGrowColor);
-    const color = pick(pool.length ? pool : GROWING_COLORS);
-    lastGrowColor = color;
-    return color;
-  }
-
   /* ========================================================================
-     ITEM GENERATORS (Jatka, Puuttuva, Sama × Repeating & Kasvava)
+     ITEM GENERATORS (Jatka, Puuttuva, Parit, Matriisi)
      ======================================================================== */
   function getPoolForConfig() {
+    if (config.taskId === 'matriisi') {
+      if (config.matrixSizeId === '2x2') return ['m2-color', 'm2-size', 'm2-count'];
+      if (config.matrixSizeId === '3x3') return ['m3-color', 'm3-latin', 'm3-count'];
+      return ['m2-color', 'm2-size', 'm2-count', 'm3-color', 'm3-latin', 'm3-count'];
+    }
     if (config.tierId === 'ab') return ['AB:0', 'AB:1', 'AB:2', 'AB:3'];
     if (config.tierId === 'tri') return ['AAB', 'ABB', 'ABC'];
-    if (config.tierId === 'mix') return ['AB', 'AAB', 'ABB', 'ABC', 'AABB', 'ABBC', 'ABAC'];
-    return ['tower1', 'row1', 'anchor1', 'pairs2', 'lshape2'];
+    return ['AB', 'AAB', 'ABB', 'ABC', 'AABB', 'ABBC', 'ABAC'];
   }
 
   function generateRepeatingStripItem(ruleKey, isExtend) {
@@ -466,7 +446,6 @@
       blankIndices = [shown, shown + 1];
     } else {
       totalLen = rule.missingLen;
-      // Internal slot only (never first or last, leaves at least one full unit intact)
       const candidates = [];
       for (let i = 1; i < totalLen - 1; i++) candidates.push(i);
       blankIndices = [pick(candidates)];
@@ -475,7 +454,6 @@
     const patternIdx = expandCore(rule.core, totalLen);
     const tiles = patternIdx.map(symIdx => palette[symIdx]);
 
-    // Choices: only the distinct symbols present in the pattern, shuffled
     const choices = shuffle(palette).map(sym => ({
       id: sym.id,
       label: sym.label,
@@ -484,7 +462,6 @@
 
     return {
       kind: 'strip',
-      isGrowing: false,
       ruleId: rule.id,
       unitLen: rule.core.length,
       tiles,
@@ -494,68 +471,7 @@
     };
   }
 
-  function generateGrowingItem(family, isExtend) {
-    const color = pickGrowingColor();
-    let values;
-    let distractorPool;
-
-    if (family === 'tower1' || family === 'row1') {
-      const start = Math.random() < 0.65 ? 1 : 2;
-      values = [start, start + 1, start + 2, start + 3, start + 4];
-      distractorPool = [1, 2, 3, 4, 5, 6];
-    } else if (family === 'anchor1') {
-      values = [2, 3, 4, 5, 6];
-      distractorPool = [2, 3, 4, 5, 6, 7];
-    } else if (family === 'pairs2') {
-      values = [2, 4, 6, 8];
-      distractorPool = [2, 4, 6, 8, 10];
-    } else {
-      // lshape2
-      values = [1, 3, 5, 7];
-      distractorPool = [1, 3, 5, 7, 9];
-    }
-
-    let missingIdx;
-    if (isExtend) {
-      missingIdx = values.length - 1;
-    } else {
-      const internal = [];
-      for (let i = 1; i < values.length - 1; i++) internal.push(i);
-      missingIdx = pick(internal);
-    }
-
-    const answerVal = values[missingIdx];
-    const nearby = distractorPool
-      .filter(v => v !== answerVal)
-      .sort((a, b) => Math.abs(a - answerVal) - Math.abs(b - answerVal));
-
-    const choiceVals = shuffle([answerVal, ...nearby.slice(0, 3)]);
-
-    const tiles = values.map(v => ({
-      id: String(v),
-      label: String(v),
-      svg: renderGrowingFigure(family, v, color)
-    }));
-
-    const choices = choiceVals.map(v => ({
-      id: String(v),
-      label: String(v),
-      svg: renderGrowingFigure(family, v, color)
-    }));
-
-    return {
-      kind: 'strip',
-      isGrowing: true,
-      ruleId: family,
-      unitLen: 0,
-      tiles,
-      blankIndices: [missingIdx],
-      answers: [String(answerVal)],
-      choices
-    };
-  }
-
-  function generateSameItem(ruleKey) {
+  function generateParitItem(ruleKey) {
     const ruleId = ruleKey.split(':')[0];
     const rule = REPEATING_RULES[ruleId] || REPEATING_RULES.AAB;
 
@@ -566,7 +482,6 @@
     const modelCanon = canonicalPattern(modelIdx);
     const modelTiles = modelIdx.map(i => modelPalette[i]);
 
-    // Build target + 2 guaranteed non-isomorphic distractors using disjoint Set 2
     const rawOptions = [
       { seq: modelIdx, isCorrect: true },
       ...rule.sameDistractors
@@ -576,7 +491,6 @@
     ];
 
     const options = shuffle(rawOptions).map((opt, idx) => {
-      // Fresh random bijection of Set 2 symbols per strip keeps shapes varied while preserving structure
       const symMap = shuffle(choicePalette);
       return {
         id: `opt-${idx}`,
@@ -586,7 +500,7 @@
     });
 
     return {
-      kind: 'same',
+      kind: 'parit',
       ruleId: rule.id,
       unitLen: rule.core.length,
       modelTiles,
@@ -594,13 +508,151 @@
     };
   }
 
+  function makeMatrixCell(shape, colorObj, opts = {}) {
+    const { scale = 1, count = 1 } = opts;
+    const sizeLabel = scale < 1 ? 'Pieni ' : '';
+    const countLabel = count > 1 ? `${count} × ` : '';
+    return {
+      id: `${shape.id}:${colorObj.id}:${scale}:${count}`,
+      label: `${countLabel}${sizeLabel}${colorObj.label} ${shape.label}`,
+      svg: renderShapeSvg(shape, colorObj.hex, { scale, count })
+    };
+  }
+
+  function generateMatrixItem(ruleKey) {
+    const transpose = Math.random() < 0.5;
+
+    if (ruleKey === 'm2-color') {
+      const shapes = shuffle(SHAPES).slice(0, 2);
+      const colors = shuffle(PALETTE_COLORS).slice(0, 2);
+      const cells = [];
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          const s = transpose ? shapes[c] : shapes[r];
+          const col = transpose ? colors[r] : colors[c];
+          cells.push(makeMatrixCell(s, col));
+        }
+      }
+      const target = cells[3];
+      const choices = shuffle([
+        makeMatrixCell(shapes[1], colors[1]),
+        makeMatrixCell(shapes[1], colors[0]),
+        makeMatrixCell(shapes[0], colors[1]),
+        makeMatrixCell(shapes[0], colors[0])
+      ]);
+      return { kind: 'matrix', dim: 2, ruleId: ruleKey, cells, answer: target, choices };
+    }
+
+    if (ruleKey === 'm2-size') {
+      const syms = pickSymbolSet(2);
+      const colObjs = syms.map(s => PALETTE_COLORS.find(c => c.hex === s.color) || PALETTE_COLORS[0]);
+      const scales = Math.random() < 0.5 ? [0.48, 1] : [1, 0.48];
+      const cells = [];
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          const symIdx = transpose ? c : r;
+          const sc = transpose ? scales[r] : scales[c];
+          cells.push(makeMatrixCell(syms[symIdx].shape, colObjs[symIdx], { scale: sc }));
+        }
+      }
+      const target = cells[3];
+      const choices = shuffle([
+        makeMatrixCell(syms[1].shape, colObjs[1], { scale: scales[1] }),
+        makeMatrixCell(syms[1].shape, colObjs[1], { scale: scales[0] }),
+        makeMatrixCell(syms[0].shape, colObjs[0], { scale: scales[1] }),
+        makeMatrixCell(syms[0].shape, colObjs[0], { scale: scales[0] })
+      ]);
+      return { kind: 'matrix', dim: 2, ruleId: ruleKey, cells, answer: target, choices };
+    }
+
+    if (ruleKey === 'm2-count') {
+      const syms = pickSymbolSet(2);
+      const colObjs = syms.map(s => PALETTE_COLORS.find(c => c.hex === s.color) || PALETTE_COLORS[0]);
+      const counts = Math.random() < 0.7 ? [1, 2] : [2, 1];
+      const cells = [];
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          const symIdx = transpose ? c : r;
+          const cnt = transpose ? counts[r] : counts[c];
+          cells.push(makeMatrixCell(syms[symIdx].shape, colObjs[symIdx], { count: cnt }));
+        }
+      }
+      const target = cells[3];
+      const choices = shuffle([
+        makeMatrixCell(syms[1].shape, colObjs[1], { count: counts[1] }),
+        makeMatrixCell(syms[1].shape, colObjs[1], { count: counts[0] }),
+        makeMatrixCell(syms[0].shape, colObjs[0], { count: counts[1] }),
+        makeMatrixCell(syms[0].shape, colObjs[0], { count: counts[0] })
+      ]);
+      return { kind: 'matrix', dim: 2, ruleId: ruleKey, cells, answer: target, choices };
+    }
+
+    if (ruleKey === 'm3-color') {
+      const shapes = shuffle(SHAPES).slice(0, 3);
+      const colors = shuffle(PALETTE_COLORS).slice(0, 3);
+      const cells = [];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const s = transpose ? shapes[c] : shapes[r];
+          const col = transpose ? colors[r] : colors[c];
+          cells.push(makeMatrixCell(s, col));
+        }
+      }
+      const target = cells[8];
+      const dCol = Math.random() < 0.5 ? colors[0] : colors[1];
+      const dShape = Math.random() < 0.5 ? shapes[0] : shapes[1];
+      const otherCol = dCol === colors[0] ? colors[1] : colors[0];
+      const otherShape = dShape === shapes[0] ? shapes[1] : shapes[0];
+      const choices = shuffle([
+        makeMatrixCell(shapes[2], colors[2]),
+        makeMatrixCell(shapes[2], dCol),
+        makeMatrixCell(dShape, colors[2]),
+        makeMatrixCell(otherShape, otherCol)
+      ]);
+      return { kind: 'matrix', dim: 3, ruleId: ruleKey, cells, answer: target, choices };
+    }
+
+    if (ruleKey === 'm3-latin') {
+      const syms = pickSymbolSet(3);
+      const colObjs = syms.map(s => PALETTE_COLORS.find(c => c.hex === s.color) || PALETTE_COLORS[0]);
+      const shift = Math.random() < 0.5 ? 1 : 2;
+      const cells = [];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const idx = (r * shift + c) % 3;
+          cells.push(makeMatrixCell(syms[idx].shape, colObjs[idx]));
+        }
+      }
+      const target = cells[8];
+      const choices = shuffle([0, 1, 2].map(i => makeMatrixCell(syms[i].shape, colObjs[i])));
+      return { kind: 'matrix', dim: 3, ruleId: ruleKey, cells, answer: target, choices };
+    }
+
+    // m3-count: 3 distinct symbols × subitizable counts [1, 2, 3]
+    const syms = pickSymbolSet(3);
+    const colObjs = syms.map(s => PALETTE_COLORS.find(c => c.hex === s.color) || PALETTE_COLORS[0]);
+    const counts = [1, 2, 3];
+    const cells = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const symIdx = transpose ? c : r;
+        const cnt = transpose ? counts[r] : counts[c];
+        cells.push(makeMatrixCell(syms[symIdx].shape, colObjs[symIdx], { count: cnt }));
+      }
+    }
+    const target = cells[8];
+    const choices = shuffle([
+      makeMatrixCell(syms[2].shape, colObjs[2], { count: 3 }),
+      makeMatrixCell(syms[2].shape, colObjs[2], { count: 2 }),
+      makeMatrixCell(syms[1].shape, colObjs[1], { count: 3 }),
+      makeMatrixCell(syms[0].shape, colObjs[0], { count: 2 })
+    ]);
+    return { kind: 'matrix', dim: 3, ruleId: ruleKey, cells, answer: target, choices };
+  }
+
   function generateItem(key) {
-    if (config.taskId === 'sama') {
-      return generateSameItem(key);
-    }
-    if (config.tierId === 'kasvava') {
-      return generateGrowingItem(key, config.taskId === 'jatka');
-    }
+    if (config.taskId === 'parit') return generateParitItem(key);
+    if (config.taskId === 'matriisi') return generateMatrixItem(key);
     return generateRepeatingStripItem(key, config.taskId === 'jatka');
   }
 
@@ -614,8 +666,7 @@
   let turnState = {
     activeSlotPos: 0,
     hadMistake: false,
-    solved: false,
-    scaffoldShown: false
+    solved: false
   };
   let swapTimer = 0;
 
@@ -674,80 +725,21 @@
   }
 
   /* ========================================================================
-     RENDERING — STRIP WORKSPACE (Jatka & Puuttuva)
+     SHARED DOCK CHOICE PAD (Jatka, Puuttuva & Matriisi)
      ======================================================================== */
-  function renderStripWorkspace(item) {
-    el.sameWorkspace.classList.add('hidden');
-    el.stripWorkspace.classList.remove('hidden');
-
-    const total = item.tiles.length;
-    el.patternRow.style.setProperty('--cols', String(total));
-    el.patternRow.classList.toggle('is-growing-row', item.isGrowing);
-
-    // Adjust max row width cleanly by tile count
-    const rowMax = item.isGrowing
-      ? (total <= 4 ? '720px' : '820px')
-      : (total <= 6 ? '740px' : '850px');
-    el.patternRow.style.setProperty('--row-max', rowMax);
-    el.unitBar.style.setProperty('--row-max', rowMax);
-
+  function renderChoicePad(choices, onPick) {
+    el.choicePad.className = `choice-pad choices-${choices.length}`;
     const frag = document.createDocumentFragment();
-    const blankSet = new Set(item.blankIndices);
 
-    item.tiles.forEach((tile, idx) => {
-      const cell = document.createElement('div');
-      cell.className = item.isGrowing ? 'pat-tile is-growing' : 'pat-tile';
-      cell.dataset.idx = String(idx);
-
-      if (blankSet.has(idx)) {
-        const blankOrder = item.blankIndices.indexOf(idx);
-        if (blankOrder === 0) {
-          cell.classList.add('is-active-slot');
-        } else {
-          cell.classList.add('is-queued-slot');
-        }
-        cell.innerHTML = `<span class="pat-q" aria-label="Puuttuva">?</span>`;
-      } else {
-        cell.innerHTML = tile.svg;
-        cell.setAttribute('aria-label', tile.label);
-      }
-      frag.appendChild(cell);
-    });
-
-    el.patternRow.replaceChildren(frag);
-
-    renderUnitBar(el.unitBar, total, item.unitLen);
-    el.unitBar.classList.add('is-concealed');
-
-    // Render Dock
-    if (isTeacherMode()) {
-      el.choicePad.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else {
-      el.teacherBar.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.choicePad.classList.remove('hidden');
-      renderChoicePad(item);
-    }
-  }
-
-  function renderChoicePad(item) {
-    const count = item.choices.length;
-    el.choicePad.className = `choice-pad choices-${count}`;
-
-    const frag = document.createDocumentFragment();
-    item.choices.forEach((choice, idx) => {
+    choices.forEach((choice, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = item.isGrowing ? 'choice-btn is-growing-choice' : 'choice-btn';
+      btn.className = 'choice-btn';
       btn.dataset.choiceId = choice.id;
       btn.dataset.keyIdx = String(idx);
       btn.setAttribute('aria-label', choice.label);
       btn.innerHTML = choice.svg;
-      MatikkaUI.bindFastTap(btn, () => handleStripChoice(btn, choice.id));
+      MatikkaUI.bindFastTap(btn, () => onPick(btn, choice.id));
       frag.appendChild(btn);
     });
 
@@ -761,6 +753,58 @@
     });
   }
 
+  /* ========================================================================
+     RENDERING — STRIP WORKSPACE (Jatka & Puuttuva)
+     ======================================================================== */
+  function renderStripWorkspace(item) {
+    el.sameWorkspace.classList.add('hidden');
+    el.matrixWorkspace.classList.add('hidden');
+    el.stripWorkspace.classList.remove('hidden');
+
+    const total = item.tiles.length;
+    el.patternRow.style.setProperty('--cols', String(total));
+
+    const rowMax = total <= 6 ? '740px' : '850px';
+    el.patternRow.style.setProperty('--row-max', rowMax);
+    el.unitBar.style.setProperty('--row-max', rowMax);
+
+    const frag = document.createDocumentFragment();
+    const blankSet = new Set(item.blankIndices);
+
+    item.tiles.forEach((tile, idx) => {
+      const cell = document.createElement('div');
+      cell.className = 'pat-tile';
+      cell.dataset.idx = String(idx);
+
+      if (blankSet.has(idx)) {
+        const blankOrder = item.blankIndices.indexOf(idx);
+        cell.classList.add(blankOrder === 0 ? 'is-active-slot' : 'is-queued-slot');
+        cell.innerHTML = `<span class="pat-q" aria-label="Puuttuva">?</span>`;
+      } else {
+        cell.innerHTML = tile.svg;
+        cell.setAttribute('aria-label', tile.label);
+      }
+      frag.appendChild(cell);
+    });
+
+    el.patternRow.replaceChildren(frag);
+    renderUnitBar(el.unitBar, total, item.unitLen);
+    el.unitBar.classList.add('is-concealed');
+
+    if (isTeacherMode()) {
+      el.choicePad.classList.add('hidden');
+      el.nextBar.classList.add('hidden');
+      el.teacherBar.classList.remove('hidden');
+      el.btnGmReveal.classList.remove('hidden');
+      el.btnGmNext.classList.add('hidden');
+    } else {
+      el.teacherBar.classList.add('hidden');
+      el.nextBar.classList.add('hidden');
+      el.choicePad.classList.remove('hidden');
+      renderChoicePad(item.choices, handleStripChoice);
+    }
+  }
+
   function handleStripChoice(btn, choiceId) {
     if (!currentItem || currentItem.kind !== 'strip' || turnState.solved || isTeacherMode()) return;
     if (btn.disabled) return;
@@ -771,7 +815,6 @@
     const targetTile = el.patternRow.children[tileIdx];
 
     if (choiceId === expectedId) {
-      // Snap correct symbol into active slot
       targetTile.classList.remove('is-active-slot', 'is-queued-slot');
       targetTile.innerHTML = currentItem.tiles[tileIdx].svg;
       targetTile.setAttribute('aria-label', currentItem.tiles[tileIdx].label);
@@ -792,7 +835,6 @@
         }
         resetChoicePadForNextSlot();
       } else {
-        // Turn complete!
         turnState.solved = true;
         currentItem.blankIndices.forEach(idx => {
           const t = el.patternRow.children[idx];
@@ -803,10 +845,7 @@
         });
         el.stageCard.classList.remove('state-retry');
         el.stageCard.classList.add('state-correct');
-
-        if (currentItem.unitLen > 0) {
-          el.unitBar.classList.remove('is-concealed');
-        }
+        el.unitBar.classList.remove('is-concealed');
 
         session.record({ correct: !turnState.hadMistake });
         updateProgress();
@@ -815,36 +854,30 @@
         el.nextBar.classList.remove('hidden');
       }
     } else {
-      // No-shame ochre retry + reveal unit-of-repeat scaffold
       turnState.hadMistake = true;
       btn.disabled = true;
       btn.classList.add('wrong');
       el.stageCard.classList.add('state-retry');
-
-      if (currentItem.unitLen > 0) {
-        turnState.scaffoldShown = true;
-        el.unitBar.classList.remove('is-concealed');
-      }
+      el.unitBar.classList.remove('is-concealed');
     }
   }
 
   /* ========================================================================
-     RENDERING — SAMA WORKSPACE (Pattern Abstraction)
+     RENDERING — PARIT WORKSPACE (De-boxed Pattern Abstraction)
      ======================================================================== */
-  function renderSameWorkspace(item) {
+  function renderParitWorkspace(item) {
     el.stripWorkspace.classList.add('hidden');
+    el.matrixWorkspace.classList.add('hidden');
     el.sameWorkspace.classList.remove('hidden');
 
     const total = item.modelTiles.length;
-    const sameMax = total <= 6 ? '640px' : '740px';
+    const sameMax = total <= 6 ? '700px' : '800px';
 
-    const modelWrap = el.sameModelRow.parentElement;
-    modelWrap.style.setProperty('--cols', String(total));
-    modelWrap.style.setProperty('--same-max', sameMax);
+    el.sameModelWrap.style.setProperty('--cols', String(total));
+    el.sameModelWrap.style.setProperty('--same-max', sameMax);
     el.sameChoices.style.setProperty('--cols', String(total));
     el.sameChoices.style.setProperty('--same-max', sameMax);
 
-    // Model row
     const modelFrag = document.createDocumentFragment();
     item.modelTiles.forEach(sym => {
       const cell = document.createElement('div');
@@ -857,7 +890,6 @@
     renderUnitBar(el.sameModelUnits, total, item.unitLen);
     el.sameModelUnits.classList.add('is-concealed');
 
-    // 3 vertically aligned choice strips
     const choicesFrag = document.createDocumentFragment();
     item.options.forEach((opt, idx) => {
       const btn = document.createElement('button');
@@ -886,13 +918,12 @@
       btn.appendChild(unitEl);
 
       if (!isTeacherMode()) {
-        MatikkaUI.bindFastTap(btn, () => handleSameChoice(btn, opt));
+        MatikkaUI.bindFastTap(btn, () => handleParitChoice(btn, opt));
       }
       choicesFrag.appendChild(btn);
     });
     el.sameChoices.replaceChildren(choicesFrag);
 
-    // Dock: empty while choosing in iPad mode (choices live vertically inside stage card)
     el.choicePad.classList.add('hidden');
     el.nextBar.classList.add('hidden');
     if (isTeacherMode()) {
@@ -904,16 +935,14 @@
     }
   }
 
-  function handleSameChoice(btn, opt) {
-    if (!currentItem || currentItem.kind !== 'same' || turnState.solved || isTeacherMode()) return;
+  function handleParitChoice(btn, opt) {
+    if (!currentItem || currentItem.kind !== 'parit' || turnState.solved || isTeacherMode()) return;
     if (btn.disabled) return;
 
     if (opt.isCorrect) {
       turnState.solved = true;
       el.stageCard.classList.remove('state-retry');
       el.stageCard.classList.add('state-correct');
-
-      // Show matching unit-of-repeat bars on model & winning strip
       el.sameModelUnits.classList.remove('is-concealed');
 
       el.sameChoices.querySelectorAll('.same-choice-btn').forEach(b => {
@@ -935,9 +964,90 @@
       btn.disabled = true;
       btn.classList.add('wrong');
       el.stageCard.classList.add('state-retry');
-
-      // Reveal unit-of-repeat grouping on model strip as gentle structural scaffold
       el.sameModelUnits.classList.remove('is-concealed');
+    }
+  }
+
+  /* ========================================================================
+     RENDERING — MATRIISI WORKSPACE (2x2 & 3x3 Visual Pattern Matrix)
+     ======================================================================== */
+  function renderMatrixWorkspace(item) {
+    el.stripWorkspace.classList.add('hidden');
+    el.sameWorkspace.classList.add('hidden');
+    el.matrixWorkspace.classList.remove('hidden');
+
+    const dim = item.dim;
+    const total = dim * dim;
+    const targetIdx = total - 1;
+
+    el.matrixGrid.className = dim === 3 ? 'matrix-grid dim-3' : 'matrix-grid';
+
+    const frag = document.createDocumentFragment();
+    item.cells.forEach((cellData, idx) => {
+      const r = Math.floor(idx / dim);
+      const c = idx % dim;
+      const tile = document.createElement('div');
+      tile.className = 'mat-tile';
+      tile.dataset.idx = String(idx);
+
+      if (idx === targetIdx) {
+        tile.classList.add('is-active-slot');
+        tile.innerHTML = `<span class="pat-q" aria-label="Puuttuva">?</span>`;
+      } else {
+        if (r === dim - 1 || c === dim - 1) {
+          tile.classList.add('is-axis-hint');
+        }
+        tile.innerHTML = cellData.svg;
+        tile.setAttribute('aria-label', cellData.label);
+      }
+      frag.appendChild(tile);
+    });
+
+    el.matrixGrid.replaceChildren(frag);
+
+    if (isTeacherMode()) {
+      el.choicePad.classList.add('hidden');
+      el.nextBar.classList.add('hidden');
+      el.teacherBar.classList.remove('hidden');
+      el.btnGmReveal.classList.remove('hidden');
+      el.btnGmNext.classList.add('hidden');
+    } else {
+      el.teacherBar.classList.add('hidden');
+      el.nextBar.classList.add('hidden');
+      el.choicePad.classList.remove('hidden');
+      renderChoicePad(item.choices, handleMatrixChoice);
+    }
+  }
+
+  function handleMatrixChoice(btn, choiceId) {
+    if (!currentItem || currentItem.kind !== 'matrix' || turnState.solved || isTeacherMode()) return;
+    if (btn.disabled) return;
+
+    const targetIdx = currentItem.dim * currentItem.dim - 1;
+    const targetTile = el.matrixGrid.children[targetIdx];
+
+    if (choiceId === currentItem.answer.id) {
+      turnState.solved = true;
+      targetTile.classList.remove('is-active-slot');
+      targetTile.classList.add('is-verified');
+      targetTile.innerHTML = currentItem.answer.svg;
+      targetTile.setAttribute('aria-label', currentItem.answer.label);
+      const svgEl = targetTile.querySelector('svg');
+      if (svgEl) svgEl.classList.add('reveal-pop');
+
+      el.stageCard.classList.remove('state-retry');
+      el.stageCard.classList.add('state-correct');
+
+      session.record({ correct: !turnState.hadMistake });
+      updateProgress();
+
+      el.choicePad.classList.add('hidden');
+      el.nextBar.classList.remove('hidden');
+    } else {
+      turnState.hadMistake = true;
+      btn.disabled = true;
+      btn.classList.add('wrong');
+      el.stageCard.classList.add('state-retry');
     }
   }
 
@@ -960,10 +1070,8 @@
         const svgEl = tile.querySelector('svg');
         if (svgEl) svgEl.classList.add('reveal-pop');
       });
-      if (currentItem.unitLen > 0) {
-        el.unitBar.classList.remove('is-concealed');
-      }
-    } else {
+      el.unitBar.classList.remove('is-concealed');
+    } else if (currentItem.kind === 'parit') {
       el.sameModelUnits.classList.remove('is-concealed');
       el.sameChoices.querySelectorAll('.same-choice-btn').forEach(b => {
         if (b.dataset.correct === 'true') {
@@ -974,6 +1082,17 @@
           b.classList.add('is-dimmed');
         }
       });
+    } else {
+      const targetIdx = currentItem.dim * currentItem.dim - 1;
+      const targetTile = el.matrixGrid.children[targetIdx];
+      if (targetTile) {
+        targetTile.classList.remove('is-active-slot');
+        targetTile.classList.add('is-teacher-verified');
+        targetTile.innerHTML = currentItem.answer.svg;
+        targetTile.setAttribute('aria-label', currentItem.answer.label);
+        const svgEl = targetTile.querySelector('svg');
+        if (svgEl) svgEl.classList.add('reveal-pop');
+      }
     }
 
     el.btnGmReveal.classList.add('hidden');
@@ -983,6 +1102,12 @@
   /* ========================================================================
      TURN LIFECYCLE
      ======================================================================== */
+  function getActiveWorkspace() {
+    if (config.taskId === 'parit') return el.sameWorkspace;
+    if (config.taskId === 'matriisi') return el.matrixWorkspace;
+    return el.stripWorkspace;
+  }
+
   function loadNextTurn(animate = false) {
     clearTimeout(swapTimer);
 
@@ -991,7 +1116,7 @@
       return;
     }
 
-    const activeWorkspace = config.taskId === 'sama' ? el.sameWorkspace : el.stripWorkspace;
+    const activeWorkspace = getActiveWorkspace();
 
     const mount = () => {
       const key = isTeacherMode() ? nextTeacherKey() : session.current().key;
@@ -999,15 +1124,16 @@
       turnState = {
         activeSlotPos: 0,
         hadMistake: false,
-        solved: false,
-        scaffoldShown: false
+        solved: false
       };
 
       el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
       updateProgress();
 
-      if (currentItem.kind === 'same') {
-        renderSameWorkspace(currentItem);
+      if (currentItem.kind === 'parit') {
+        renderParitWorkspace(currentItem);
+      } else if (currentItem.kind === 'matrix') {
+        renderMatrixWorkspace(currentItem);
       } else {
         renderStripWorkspace(currentItem);
       }
@@ -1031,9 +1157,9 @@
     el.setupScreen.classList.add('hidden');
     el.gameScreen.classList.remove('hidden');
     el.gameScreen.classList.toggle('mode-teacher', isTeacherMode());
+    el.gameScreen.classList.toggle('is-parit-mode', config.taskId === 'parit');
 
     lastFirstSymId = null;
-    lastGrowColor = null;
 
     if (isTeacherMode()) {
       session = null;
@@ -1118,11 +1244,16 @@
         if (btn && !btn.disabled) {
           handleStripChoice(btn, btn.dataset.choiceId);
         }
-      } else if (currentItem && currentItem.kind === 'same') {
+      } else if (currentItem && currentItem.kind === 'matrix') {
+        const btn = el.choicePad.children[idx];
+        if (btn && !btn.disabled) {
+          handleMatrixChoice(btn, btn.dataset.choiceId);
+        }
+      } else if (currentItem && currentItem.kind === 'parit') {
         const btn = el.sameChoices.children[idx];
         const opt = currentItem.options[idx];
         if (btn && opt && !btn.disabled) {
-          handleSameChoice(btn, opt);
+          handleParitChoice(btn, opt);
         }
       }
     }

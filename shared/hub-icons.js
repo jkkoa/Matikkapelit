@@ -90,13 +90,20 @@ window.MatikkaHubIcons = (() => {
         </svg>`;
     },
 
-    /* Sarjoittaminen — Clean repeating solid geometric blocks (circle, square, circle) */
+    /* Sarjoittaminen — Playful 2x2 solid geometric pattern (heart, diamond, star, triangle) */
     sarjoittaminen() {
       return `
         <svg class="hub-svg hub-svg--sarjoittaminen" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="23" cy="60" r="14.5" fill="#6B5CA5" />
-          <rect x="46" y="46" width="28" height="28" rx="7" fill="#534585" />
-          <circle cx="97" cy="60" r="14.5" fill="#6B5CA5" />
+          <g transform="rotate(-3 60 60)">
+            <!-- Top-left: Heart (#6B5CA5) -->
+            <path d="M36 53 C34.8 53 18 42.6 18 30.2 C18 23.6 23 19 28.8 19 C32.3 19 34.7 20.9 36 23.2 C37.3 20.9 39.7 19 43.2 19 C49 19 54 23.6 54 30.2 C54 42.6 37.2 53 36 53 Z" fill="#6B5CA5" />
+            <!-- Top-right: Diamond (#534585) -->
+            <rect x="70.5" y="22.5" width="27" height="27" rx="6" fill="#534585" transform="rotate(45 84 36)" />
+            <!-- Bottom-left: Star (#534585) -->
+            <path d="M36 65.5 C37.5 65.5 40.5 74.3 41.9 75.7 C43.3 76.9 52.6 77.8 53.6 79.3 C54.5 80.7 47.5 86.8 47 88.7 C46.5 90.6 48.4 99.6 47 100.9 C45.6 102 37.9 97.2 36 97.2 C34.1 97.2 26.4 102 25 100.9 C23.6 99.6 25.5 90.6 25 88.7 C24.5 86.8 17.5 80.7 18.4 79.3 C19.4 77.8 28.7 76.9 30.1 75.7 C31.5 74.3 34.5 65.5 36 65.5 Z" fill="#534585" />
+            <!-- Bottom-right: Rounded Triangle (#6B5CA5) -->
+            <path d="M84 66.5 C85.8 66.5 87.2 67.6 88.1 69.3 L102 95.3 C103.3 97.8 101.6 100.8 98.7 100.8 L69.3 100.8 C66.4 100.8 64.7 97.8 66 95.3 L79.9 69.3 C80.8 67.6 82.2 66.5 84 66.5 Z" fill="#6B5CA5" />
+          </g>
         </svg>`;
     },
 

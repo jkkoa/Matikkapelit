@@ -8,7 +8,7 @@ Esikoulun matematiikkapelejä iPadeille ja kosketustauluille. Staattinen, ääne
 - **Vertailu** (`games/lukumaarien-vertailu/`) — Lukumäärien ja lukujen vertailu (`1–5`, `1–10`, `5–10`, `1–20` numeroilla). Tilat: `> = <`, `Enemmän`, `Vähemmän` sekä `iPad`- ja `Taulu`-tilat.
 - **Lukusuora** (`games/lukusuora/`) — Lukusuoran hahmottaminen (`0–10`, `0–20`, `10–20`, `0–100`) ja asteikon häivytys (`Viivat`, `Puoliväli`, `Tyhjä`). Tilat: `Sijoita`, `Arvioi`, `Hypyt` sekä `iPad`- ja `Taulu`-tilat.
 - **Lukujonot** (`games/lukujonot/`) — Lukujen järjestäminen ja lukujonotaidot (`0–10`, `0–20`, `10–20`, `0–100`; `Eteen`, `Taakse`, `Sekoitus`). Tilat: `Järjestä` (peräkkäiset ja harvat luvut), `Puuttuva` (naapuriluvut ja kymmenylitykset) ja `Askeleet` (`±2`, `±5`, `±10`) sekä `iPad`- ja `Taulu`-tilat.
-- **Sarjoittaminen** (`games/sarjoittaminen/`) — Visuaaliset säännönmukaisuudet ja toistuvat kuviot (`AB`, `AAB · ABC`, `AB–AABB`, `Kasvava`). Tilat: `Jatka`, `Puuttuva` ja `Sama` (kaavan abstraktointi eri kuvioihin) sekä `iPad`- ja `Taulu`-tilat.
+- **Sarjoittaminen** (`games/sarjoittaminen/`) — Visuaaliset säännönmukaisuudet ja matriisit (`AB`, `AAB · ABC`, `AB–AABB`; `2×2` ja `3×3`). Tilat: `Jatka`, `Puuttuva`, `Parit` (kaavan abstraktointi eri kuvioihin) ja `Matriisi` sekä `iPad`- ja `Taulu`-tilat.
 
 ## Suunnitellut lisäykset
 

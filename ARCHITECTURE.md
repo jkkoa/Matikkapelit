@@ -43,7 +43,7 @@ Sister app to **Kirjainpelit**. Reference document for adding future mini-games 
   - `lukumaarien-vertailu` (`Vertailu`) — Standalone violet `1` `<` existing `img/hands/hand-3.webp`
   - `lukusuora` — Level (`0°`) number line `1 — 2 — 3`
   - `lukujonot` — Three solid ascending number tiles (`1`, `2`, `?`)
-  - `sarjoittaminen` — Clean repeating solid geometric blocks (circle, square, circle)
+  - `sarjoittaminen` — Playful 2×2 solid geometric pattern (heart, diamond, star, triangle)
   - `kymppiparit` (planned) — Solid violet 10-frame (`-4°`)
   - `yhteen-ja-vahennyslasku` (`Laskut`, planned) — Offset diagonal `+` and `−` solid blocks
 - **End-of-round emblem (`MatikkaUI.END_BADGE`):** Clean warm golden-ochre (`#DF9E3E`) rounded star inside a soft lavender circle (zero praise text, zero dashed rings or floating dots). Any broader visual theme can be layered on later once the full mini-game suite and 10-minute mixed review mode are built.
