@@ -1,6 +1,6 @@
 /* Matikkapelit — Hub & Setup Activity Icons (Bold Solid Blocks)
  * Style rules:
- * - Solid --brand (#6B5CA5) rounded blocks with crisp white pips, symbols, or SIL Andika Bold numerals.
+ * - Solid --brand rounded blocks with crisp white pips, symbols, or SIL Andika Bold numerals.
  * - Zero thin wireframe borders, zero decorative floating dots or dashed lines.
  * - Varied postures across games (avoid repeating identical tilt/stagger on every tile).
  */
@@ -42,7 +42,7 @@ window.MatikkaHubIcons = (() => {
       return `
         <svg class="hub-svg hub-svg--subitisaatio" viewBox="0 0 120 120" aria-hidden="true">
           <g transform="rotate(6 60 60)">
-            <rect x="23" y="23" width="74" height="74" rx="18" fill="#6B5CA5" />
+            <rect x="23" y="23" width="74" height="74" rx="18" fill="var(--brand)" />
             ${diePips(60, 60, 74, 5)}
           </g>
         </svg>`;
@@ -54,9 +54,9 @@ window.MatikkaHubIcons = (() => {
       return `
         <svg class="hub-svg hub-svg--lukumaarien-vertailu" viewBox="0 0 120 120" aria-hidden="true">
           <g transform="rotate(-4 24 61)">
-            ${glyph('1', 24, 61, 44, '#6B5CA5')}
+            ${glyph('1', 24, 61, 44, 'var(--brand)')}
           </g>
-          <polyline points="59,50 47,60 59,70" fill="none" stroke="#534585" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="59,50 47,60 59,70" fill="none" stroke="var(--brand-deep)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
           <g transform="rotate(4 90 60)">
             <image href="${hand3}" x="66" y="25" width="48" height="70" preserveAspectRatio="xMidYMid meet" />
           </g>
@@ -67,13 +67,13 @@ window.MatikkaHubIcons = (() => {
     lukusuora() {
       return `
         <svg class="hub-svg hub-svg--lukusuora" viewBox="0 0 120 120" aria-hidden="true">
-          <rect x="14" y="68" width="92" height="7" rx="3.5" fill="#6B5CA5" />
-          <rect x="23" y="59" width="6" height="24" rx="3" fill="#6B5CA5" />
-          <rect x="57" y="59" width="6" height="24" rx="3" fill="#6B5CA5" />
-          <rect x="91" y="59" width="6" height="24" rx="3" fill="#6B5CA5" />
-          ${glyph('1', 26, 41, 22, '#3E3466')}
-          ${glyph('2', 60, 41, 22, '#3E3466')}
-          ${glyph('3', 94, 41, 22, '#3E3466')}
+          <rect x="14" y="68" width="92" height="7" rx="3.5" fill="var(--brand)" />
+          <rect x="23" y="59" width="6" height="24" rx="3" fill="var(--brand)" />
+          <rect x="57" y="59" width="6" height="24" rx="3" fill="var(--brand)" />
+          <rect x="91" y="59" width="6" height="24" rx="3" fill="var(--brand)" />
+          ${glyph('1', 26, 41, 22, 'var(--brand-ink)')}
+          ${glyph('2', 60, 41, 22, 'var(--brand-ink)')}
+          ${glyph('3', 94, 41, 22, 'var(--brand-ink)')}
         </svg>`;
     },
 
@@ -81,11 +81,11 @@ window.MatikkaHubIcons = (() => {
     lukujonot() {
       return `
         <svg class="hub-svg hub-svg--lukujonot" viewBox="0 0 120 120" aria-hidden="true">
-          <rect x="9" y="54" width="30" height="36" rx="8" fill="#6B5CA5" />
+          <rect x="9" y="54" width="30" height="36" rx="8" fill="var(--brand)" />
           ${glyph('1', 24, 72, 18, '#FFFFFF')}
-          <rect x="45" y="42" width="30" height="36" rx="8" fill="#6B5CA5" />
+          <rect x="45" y="42" width="30" height="36" rx="8" fill="var(--brand)" />
           ${glyph('2', 60, 60, 18, '#FFFFFF')}
-          <rect x="81" y="30" width="30" height="36" rx="8" fill="#534585" />
+          <rect x="81" y="30" width="30" height="36" rx="8" fill="var(--brand-deep)" />
           ${glyph('?', 96, 48, 19, '#FFFFFF')}
         </svg>`;
     },
@@ -95,14 +95,14 @@ window.MatikkaHubIcons = (() => {
       return `
         <svg class="hub-svg hub-svg--sarjoittaminen" viewBox="0 0 120 120" aria-hidden="true">
           <g transform="rotate(-3 60 60)">
-            <!-- Top-left: Heart (#6B5CA5) -->
-            <path d="M36 53 C34.8 53 18 42.6 18 30.2 C18 23.6 23 19 28.8 19 C32.3 19 34.7 20.9 36 23.2 C37.3 20.9 39.7 19 43.2 19 C49 19 54 23.6 54 30.2 C54 42.6 37.2 53 36 53 Z" fill="#6B5CA5" />
-            <!-- Top-right: Diamond (#534585) -->
-            <rect x="70.5" y="22.5" width="27" height="27" rx="6" fill="#534585" transform="rotate(45 84 36)" />
-            <!-- Bottom-left: Star (#534585) -->
-            <path d="M36 65.5 C37.5 65.5 40.5 74.3 41.9 75.7 C43.3 76.9 52.6 77.8 53.6 79.3 C54.5 80.7 47.5 86.8 47 88.7 C46.5 90.6 48.4 99.6 47 100.9 C45.6 102 37.9 97.2 36 97.2 C34.1 97.2 26.4 102 25 100.9 C23.6 99.6 25.5 90.6 25 88.7 C24.5 86.8 17.5 80.7 18.4 79.3 C19.4 77.8 28.7 76.9 30.1 75.7 C31.5 74.3 34.5 65.5 36 65.5 Z" fill="#534585" />
-            <!-- Bottom-right: Rounded Triangle (#6B5CA5) -->
-            <path d="M84 66.5 C85.8 66.5 87.2 67.6 88.1 69.3 L102 95.3 C103.3 97.8 101.6 100.8 98.7 100.8 L69.3 100.8 C66.4 100.8 64.7 97.8 66 95.3 L79.9 69.3 C80.8 67.6 82.2 66.5 84 66.5 Z" fill="#6B5CA5" />
+            <!-- Top-left: Heart -->
+            <path d="M36 53 C34.8 53 18 42.6 18 30.2 C18 23.6 23 19 28.8 19 C32.3 19 34.7 20.9 36 23.2 C37.3 20.9 39.7 19 43.2 19 C49 19 54 23.6 54 30.2 C54 42.6 37.2 53 36 53 Z" fill="var(--brand)" />
+            <!-- Top-right: Diamond -->
+            <rect x="70.5" y="22.5" width="27" height="27" rx="6" fill="var(--brand-deep)" transform="rotate(45 84 36)" />
+            <!-- Bottom-left: Star -->
+            <path d="M36 65.5 C37.5 65.5 40.5 74.3 41.9 75.7 C43.3 76.9 52.6 77.8 53.6 79.3 C54.5 80.7 47.5 86.8 47 88.7 C46.5 90.6 48.4 99.6 47 100.9 C45.6 102 37.9 97.2 36 97.2 C34.1 97.2 26.4 102 25 100.9 C23.6 99.6 25.5 90.6 25 88.7 C24.5 86.8 17.5 80.7 18.4 79.3 C19.4 77.8 28.7 76.9 30.1 75.7 C31.5 74.3 34.5 65.5 36 65.5 Z" fill="var(--brand-deep)" />
+            <!-- Bottom-right: Rounded Triangle -->
+            <path d="M84 66.5 C85.8 66.5 87.2 67.6 88.1 69.3 L102 95.3 C103.3 97.8 101.6 100.8 98.7 100.8 L69.3 100.8 C66.4 100.8 64.7 97.8 66 95.3 L79.9 69.3 C80.8 67.6 82.2 66.5 84 66.5 Z" fill="var(--brand)" />
           </g>
         </svg>`;
     },
@@ -112,7 +112,7 @@ window.MatikkaHubIcons = (() => {
       return `
         <svg class="hub-svg hub-svg--kymppiparit" viewBox="0 0 120 120" aria-hidden="true">
           <g transform="rotate(-4 60 60)">
-            <rect x="12" y="35" width="96" height="50" rx="12" fill="#6B5CA5" />
+            <rect x="12" y="35" width="96" height="50" rx="12" fill="var(--brand)" />
             <rect x="18" y="41" width="15" height="17" rx="4" fill="#FFFFFF" />
             <rect x="35.5" y="41" width="15" height="17" rx="4" fill="#FFFFFF" />
             <rect x="53" y="41" width="15" height="17" rx="4" fill="#FFFFFF" />
@@ -120,9 +120,9 @@ window.MatikkaHubIcons = (() => {
             <rect x="88" y="41" width="15" height="17" rx="4" fill="#FFFFFF" />
             <rect x="18" y="62" width="15" height="17" rx="4" fill="#FFFFFF" />
             <rect x="35.5" y="62" width="15" height="17" rx="4" fill="#FFFFFF" />
-            <rect x="53" y="62" width="15" height="17" rx="4" fill="#8E80C2" />
-            <rect x="70.5" y="62" width="15" height="17" rx="4" fill="#8E80C2" />
-            <rect x="88" y="62" width="15" height="17" rx="4" fill="#8E80C2" />
+            <rect x="53" y="62" width="15" height="17" rx="4" fill="#FFFFFF" opacity="0.34" />
+            <rect x="70.5" y="62" width="15" height="17" rx="4" fill="#FFFFFF" opacity="0.34" />
+            <rect x="88" y="62" width="15" height="17" rx="4" fill="#FFFFFF" opacity="0.34" />
           </g>
         </svg>`;
     },
@@ -132,12 +132,12 @@ window.MatikkaHubIcons = (() => {
       return `
         <svg class="hub-svg hub-svg--laskut" viewBox="0 0 120 120" aria-hidden="true">
           <g transform="rotate(5 38 40)">
-            <rect x="15" y="17" width="46" height="46" rx="13" fill="#6B5CA5" />
+            <rect x="15" y="17" width="46" height="46" rx="13" fill="var(--brand)" />
             <rect x="34.5" y="27" width="7" height="26" rx="3.5" fill="#FFFFFF" />
             <rect x="25" y="36.5" width="26" height="7" rx="3.5" fill="#FFFFFF" />
           </g>
           <g transform="rotate(-4 82 80)">
-            <rect x="59" y="57" width="46" height="46" rx="13" fill="#534585" />
+            <rect x="59" y="57" width="46" height="46" rx="13" fill="var(--brand-deep)" />
             <rect x="69" y="76.5" width="26" height="7" rx="3.5" fill="#FFFFFF" />
           </g>
         </svg>`;

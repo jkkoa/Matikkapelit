@@ -53,29 +53,24 @@
   const PIN_HEAD_Y = 50;
 
   const COLORS = {
-    ink: '#1E293B',
-    inkSoft: '#55657A',
-    inkFaded: '#7C8593',
-    tickMinor: '#94A3B8',
-    surface: '#FFFFFF',
-    brand: '#6B5CA5',
-    brandDeep: '#534585',
-    brandSoft: '#EFEDF6',
-    sage: '#2F744B',
-    sageDeep: '#225938',
-    sageSoft: '#E8F4ED',
-    ochreSoft: '#FBF3E4',
-    ochreDeep: '#B8791E',
-    ochreInk: '#7A4E0F',
-    accent: '#2E6FB8',
-    accentDeep: '#235894',
-    accentSoft: '#E9F1FA'
+    ink: 'var(--ink)',
+    inkSoft: 'var(--ink-soft)',
+    inkFaded: 'var(--ink-faded)',
+    tickMinor: 'var(--border-strong)',
+    surface: 'var(--surface)',
+    brand: 'var(--brand)',
+    brandDeep: 'var(--brand-deep)',
+    brandSoft: 'var(--brand-soft)',
+    sage: 'var(--sage)',
+    sageDeep: 'var(--sage-deep)',
+    sageSoft: 'var(--sage-soft)',
+    ochreSoft: 'var(--ochre-soft)',
+    ochreDeep: 'var(--ochre-deep)',
+    ochreInk: 'var(--ochre-ink)',
+    accent: 'var(--accent)',
+    accentDeep: 'var(--accent-deep)',
+    accentSoft: 'var(--accent-soft)'
   };
-
-  const ICON_CHECK = `
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <polyline points="4.5 12.5 9.8 17.8 19.5 6.8"></polyline>
-    </svg>`;
 
   /* ========================================================================
      DOM ELEMENTS
@@ -134,7 +129,7 @@
   if (el.setupAsideArt && MatikkaHubIcons) {
     el.setupAsideArt.innerHTML = MatikkaHubIcons.render('lukusuora');
   }
-  el.btnCheck.innerHTML = ICON_CHECK;
+  el.btnCheck.innerHTML = MatikkaUI.ICON_CHECK;
   el.btnNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;

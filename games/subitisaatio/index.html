@@ -15,6 +15,7 @@
   <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../../shared/palette.css" />
   <link rel="stylesheet" href="../../shared/style.css" />
+  <link rel="stylesheet" href="../../shared/math.css" />
   <link rel="stylesheet" href="./style.css" />
   <script type="speculationrules">
     {
@@ -70,7 +71,7 @@
   </main>
 
   <!-- GAME SCREEN -->
-  <main id="game-screen" class="screen subit-screen hidden">
+  <main id="game-screen" class="screen game-screen subit-screen hidden">
     <header class="game-topbar">
       <div id="progress-dots" class="progress-dots" aria-label="Edistyminen"></div>
       <div class="topbar-tools">
@@ -79,40 +80,42 @@
       </div>
     </header>
 
-    <section class="stage-zone">
-      <div id="stage-card" class="stage-card">
-        <div id="stimulus-layer" class="stimulus-layer"></div>
-        <div id="reveal-badge" class="reveal-badge hidden" aria-live="polite"></div>
-        <div id="flash-bar" class="flash-bar" aria-hidden="true">
-          <div id="flash-bar-fill" class="flash-bar-fill"></div>
-        </div>
+    <div class="play-cluster stage-md">
+      <section class="stage-zone">
+        <div id="stage-card" class="stage-card">
+          <div id="stimulus-layer" class="stimulus-layer"></div>
+          <div id="reveal-badge" class="reveal-badge hidden" aria-live="polite"></div>
+          <div id="flash-bar" class="flash-bar" aria-hidden="true">
+            <div id="flash-bar-fill" class="flash-bar-fill"></div>
+          </div>
 
-        <!-- CURTAIN OVERLAY -->
-        <div id="curtain" class="curtain">
-          <div class="curtain-inner">
-            <button id="btn-curtain-look" type="button" class="curtain-cta" aria-label="Katso"></button>
-            <div id="curtain-question" class="curtain-question hidden" aria-hidden="true">?</div>
+          <!-- CURTAIN OVERLAY -->
+          <div id="curtain" class="curtain">
+            <div class="curtain-inner">
+              <button id="btn-curtain-look" type="button" class="curtain-cta" aria-label="Katso"></button>
+              <div id="curtain-question" class="curtain-question hidden" aria-hidden="true">?</div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="answer-dock">
-      <!-- 1P IPAD KEYPAD -->
-      <div id="keypad" class="keypad" role="group" aria-label="Valitse luku"></div>
+      <section class="answer-dock">
+        <!-- 1P IPAD KEYPAD -->
+        <div id="keypad" class="keypad" role="group" aria-label="Valitse luku"></div>
 
-      <!-- ICON-ONLY NEXT BAR (iPad mode) -->
-      <div id="next-bar" class="dock-action-bar hidden">
-        <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
-      </div>
+        <!-- ICON-ONLY NEXT BAR (iPad mode) -->
+        <div id="next-bar" class="dock-action-bar hidden">
+          <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
+        </div>
 
-      <!-- TAULU / GAME MASTER DOCK -->
-      <div id="teacher-bar" class="dock-action-bar hidden">
-        <button id="btn-gm-peek" type="button" class="btn-teacher-soft btn-gm-icon" aria-label="Vilkaise"></button>
-        <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
-        <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
-      </div>
-    </section>
+        <!-- TAULU / GAME MASTER DOCK -->
+        <div id="teacher-bar" class="dock-action-bar hidden">
+          <button id="btn-gm-peek" type="button" class="btn-teacher-soft btn-gm-icon" aria-label="Vilkaise"></button>
+          <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+          <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
+        </div>
+      </section>
+    </div>
 
     <!-- Gentle curved horizon wave cradling the dock (100% still) -->
     <svg class="game-horizon" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">

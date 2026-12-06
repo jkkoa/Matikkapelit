@@ -10,7 +10,7 @@
  */
 
 /* ==========================================================================
-   SHARED STATE COLORS (BOTH APPS)
+   SHARED STATE COLORS & LAYOUT TOKENS (BOTH APPS)
    ========================================================================== */
 :root {
   --sage: #2F744B;
@@ -31,6 +31,26 @@
   --danger-deep: #A63631;
   --danger-soft: #FAEBEA;
   --danger-border: rgba(201, 72, 66, 0.34);
+
+  /* Shared pill radius */
+  --radius-pill: 999px;
+
+  /* Keycap 3D lip depths */
+  --lip-sm: 2px;
+  --lip-md: 3px;
+  --lip-lg: 4px;
+
+  /* Stage width presets (iPad + 65" Clevertouch Taulu) */
+  --stage-sm: 640px;
+  --stage-md: 780px;
+  --stage-lg: 960px;
+  --stage-taulu-sm: 920px;
+  --stage-taulu-md: 1180px;
+  --stage-taulu-lg: 1440px;
+
+  /* Keyboard focus ring */
+  --focus-offset: 3px;
+  --focus-width: 3px;
 }
 
 /* ==========================================================================
@@ -42,7 +62,7 @@
   --surface: #FFFFFF;
 
   --horizon-back: #F3E4DB;
-  --horizon-front: #E7EFE3;
+  --horizon-front: #E9D5C9;
   --horizon-game: #E6DECE;
 
   --ink: #2B2622;
@@ -64,7 +84,9 @@
 
   --radius-card: 26px;
   --radius-art: 20px;
+  --radius-tile: 18px;
   --radius-btn: 16px;
+  --radius-control: 13px;
 
   --shadow-tile: 0 5px 14px rgba(43, 38, 34, 0.06);
   --shadow-btn: 0 3px 8px rgba(43, 38, 34, 0.06);
@@ -107,7 +129,9 @@
 
   --radius-card: 20px;
   --radius-art: 14px;
+  --radius-tile: 16px;
   --radius-btn: 14px;
+  --radius-control: 12px;
 
   --shadow-tile: 0 5px 14px rgba(30, 41, 59, 0.06);
   --shadow-btn: 0 3px 8px rgba(30, 41, 59, 0.06);

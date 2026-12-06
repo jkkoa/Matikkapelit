@@ -1,24 +1,11 @@
-/* Vertailu — iPad Landscape First + Clevertouch Taulu */
-
-.compare-screen {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  background: var(--bg-game);
-  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
-  gap: clamp(10px, 1.6vh, 18px);
-}
+/* Vertailu — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
 
 /* CENTER TOP BAR PILL (Enemmän / Vähemmän) */
 .task-pill {
   grid-column: 2;
   justify-self: center;
   padding: 7px 20px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--brand-soft);
   border: 2px solid var(--brand-border);
   color: var(--brand-ink);
@@ -29,20 +16,13 @@
 }
 
 /* CENTER STAGE — COMPACT CARDS + GENEROUS CENTER SIGN SQUARE */
-.stage-zone {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.compare-screen .stage-zone {
+  --stage-max-h: clamp(310px, 52vh, 420px);
 }
 
 .compare-stage {
-  width: min(100%, 920px);
+  width: min(100%, var(--stage-max, var(--stage-lg)));
   height: 100%;
-  max-height: 410px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(128px, 16vw, 176px) minmax(0, 1fr);
   align-items: center;
@@ -70,12 +50,12 @@
 .compare-card.tappable {
   cursor: pointer;
   border-color: var(--border-strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 0 0 var(--border-strong), var(--shadow-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 var(--lip-md) 0 0 var(--border-strong), var(--shadow-card);
 }
 
 .compare-card.tappable:active,
 .compare-card.tappable.pressed {
-  transform: translate3d(0, 3px, 0);
+  transform: translate3d(0, var(--lip-md), 0);
   box-shadow: 0 0 0 0 var(--brand);
   background: var(--brand-soft);
   border-color: var(--brand);
@@ -149,38 +129,17 @@
   max-width: 70%;
 }
 
-/* REVEAL NUMERAL BADGE */
-.reveal-badge {
-  position: absolute;
+/* COMPACT REVEAL BADGE FOR SIDE-BY-SIDE CARDS */
+.compare-card .reveal-badge {
   top: clamp(10px, 1.5vh, 14px);
   right: clamp(10px, 1.5vw, 14px);
   min-width: clamp(48px, 5.2vw, 64px);
   height: clamp(48px, 5.2vw, 64px);
   padding: 0 10px;
-  border-radius: 15px;
-  background: var(--surface);
-  border: 2.5px solid var(--sage);
-  color: var(--sage);
+  border-radius: var(--radius-btn);
+  border-width: 2.5px;
   font-size: clamp(1.45rem, 2.6vw, 2.05rem);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  box-shadow: var(--shadow-badge);
   animation: softReveal 140ms ease-out both;
-}
-
-.reveal-badge.neutral {
-  background: var(--bg-page);
-  border-color: var(--border-strong);
-  color: var(--ink);
-}
-
-.reveal-badge.teacher {
-  background: var(--surface);
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 @keyframes softReveal {
@@ -201,7 +160,7 @@
   right: 12px;
   bottom: 10px;
   padding: 5px 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: rgba(244, 247, 250, 0.94);
   border: 1.5px solid var(--border);
   display: flex;
@@ -294,20 +253,6 @@
   stroke-linejoin: round;
 }
 
-/* ANSWER DOCK — CONSTANT FIXED HEIGHT SO STAGE NEVER JUMPS */
-.answer-dock {
-  position: relative;
-  z-index: 1;
-  --dock-h: clamp(98px, 14vh, 122px);
-  flex: 0 0 var(--dock-h);
-  height: var(--dock-h);
-  width: min(100%, 760px);
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 /* SQUARE 3D KEYCAP SIGN BUTTONS MATCHING THE CENTER SQUARE */
 .symbol-bar {
   display: flex;
@@ -320,7 +265,7 @@
   width: clamp(86px, 12.2vh, 108px);
   height: clamp(86px, 12.2vh, 108px);
   aspect-ratio: 1 / 1;
-  border-radius: 20px;
+  border-radius: var(--radius-card);
   border: 2.5px solid var(--border-strong);
   background: var(--surface);
   color: var(--ink);
@@ -329,7 +274,7 @@
   align-items: center;
   justify-content: center;
   padding: 8px;
-  box-shadow: 0 3px 0 0 var(--border-strong), var(--shadow-btn);
+  box-shadow: 0 var(--lip-md) 0 0 var(--border-strong), var(--shadow-btn);
   transition: transform 75ms ease, background-color 100ms ease, border-color 100ms ease, opacity 120ms ease;
 }
 
@@ -340,7 +285,7 @@
 
 .sym-btn:active:not(:disabled),
 .sym-btn.pressed:not(:disabled) {
-  transform: translate3d(0, 3px, 0);
+  transform: translate3d(0, var(--lip-md), 0);
   box-shadow: 0 0 0 0 var(--brand);
   background: var(--brand-soft);
   border-color: var(--brand);
@@ -361,86 +306,52 @@
   box-shadow: none;
 }
 
-.dock-action-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  width: 100%;
-}
-
-.dock-action-bar .btn-next,
-.dock-action-bar .btn-teacher,
-.dock-action-bar .btn-secondary {
-  min-height: clamp(68px, 10vh, 84px);
-  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
-  padding: 0 36px;
-  flex: 1 1 0;
-  max-width: 280px;
-}
-
-.btn-next svg {
-  width: 34px;
-  height: 34px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* GAME MASTER (TAULU) MODE — LARGER STAGE FOR CLEVERTOUCH */
+/* GAME MASTER (TAULU) MODE — LARGER STAGE FOR 65" CLEVERTOUCH */
 .compare-screen.mode-teacher .compare-stage {
-  width: min(100%, 1120px);
-  max-height: 520px;
-  grid-template-columns: minmax(0, 1fr) clamp(152px, 16.5vw, 206px) minmax(0, 1fr);
+  width: min(92vw, 1380px);
+  grid-template-columns: minmax(0, 1fr) clamp(160px, 16vw, 224px) minmax(0, 1fr);
 }
 
 .compare-screen.mode-teacher .compare-card .qty-svg {
-  max-width: 440px;
-  max-height: 360px;
+  max-width: 520px;
+  max-height: 440px;
 }
 
 .compare-screen.mode-teacher .compare-card .qty-hand {
-  max-height: 270px;
+  max-height: 340px;
+}
+
+.compare-screen.mode-teacher .compare-card .qty-hands.single .qty-hand {
+  max-height: 380px;
 }
 
 .compare-screen.mode-teacher .compare-slot {
-  max-height: 206px;
+  max-height: 224px;
 }
 
 @media (max-width: 680px) {
-  .compare-screen {
-    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
-  }
   .compare-stage {
     grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr);
     gap: 8px;
   }
   .compare-card {
-    border-radius: 18px;
+    border-radius: var(--radius-tile);
     padding: 8px;
   }
   .compare-slot {
-    border-radius: 18px;
+    border-radius: var(--radius-tile);
     padding: 6px;
   }
   .sym-btn {
     width: 78px;
     height: 78px;
-    border-radius: 18px;
+    border-radius: var(--radius-tile);
   }
 }
 
 @media (max-height: 660px) {
-  .compare-screen {
-    gap: 8px;
-  }
-  .compare-stage {
-    max-height: 340px;
-  }
-  .answer-dock {
-    --dock-h: 82px;
+  .compare-screen .stage-zone {
+    --stage-max-h: 340px;
   }
   .sym-btn {
     width: 74px;

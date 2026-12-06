@@ -58,26 +58,23 @@
      PALETTE & SVG CONSTANTS (Synced with shared/palette.css)
      ======================================================================== */
   const COLORS = {
-    brand: '#6B5CA5',
-    sage: '#2F744B',
-    ochreDeep: '#B8791E',
-    accent: '#2E6FB8'
+    brand: 'var(--brand)',
+    sage: 'var(--sage)',
+    ochreDeep: 'var(--ochre-deep)',
+    accent: 'var(--accent)'
   };
 
-  const ICON_CHECK = `
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <polyline points="4.5 12.5 9.8 17.8 19.5 6.8"></polyline>
-    </svg>`;
-
-  /* Pure-visual magnitude stair cue (small -> tall vs tall -> small; zero arrows) */
+  /* Pure-visual magnitude unit-block cue aligned above the 4 sort slots (1-2-3-4 vs 4-3-2-1; zero text, zero arrows) */
   function renderDirCueSvg(isAsc, color) {
-    const heights = isAsc ? [7, 12, 18, 24] : [24, 18, 12, 7];
-    const bars = heights.map((h, i) => {
-      const x = i * 12;
-      const y = 24 - h;
-      return `<rect x="${x}" y="${y}" width="8" height="${h}" rx="3" fill="${color}" />`;
+    const counts = isAsc ? [1, 2, 3, 4] : [4, 3, 2, 1];
+    return counts.map(n => {
+      let blocks = '';
+      for (let k = 0; k < n; k++) {
+        const y = 36 - (k + 1) * 7 - k * 2.5;
+        blocks += `<rect x="3" y="${y.toFixed(1)}" width="26" height="7" rx="3" fill="${color}" />`;
+      }
+      return `<div class="sort-cue-col"><svg viewBox="0 0 32 36" aria-hidden="true">${blocks}</svg></div>`;
     }).join('');
-    return `<svg viewBox="0 0 44 24" aria-hidden="true">${bars}</svg>`;
   }
 
   /* ========================================================================
@@ -139,7 +136,7 @@
   if (el.setupAsideArt && MatikkaHubIcons) {
     el.setupAsideArt.innerHTML = MatikkaHubIcons.render('lukujonot');
   }
-  el.btnCheck.innerHTML = ICON_CHECK;
+  el.btnCheck.innerHTML = MatikkaUI.ICON_CHECK;
   el.btnNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
