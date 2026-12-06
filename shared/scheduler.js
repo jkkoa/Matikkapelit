@@ -31,7 +31,7 @@ window.MatikkaScheduler = (() => {
     // Fill initial queue evenly from shuffled passes without back-to-back duplicates
     while (queue.length < roundLength) {
       let pass = shuffle(uniquePool);
-      if (queue.length > 0 && pass.length > 1 && pass[0] === queue[queue.length - 1]) {
+      if (queue.length > 0 && pass.length > 1 && pass[0] === queue[queue.length - 1].key) {
         [pass[0], pass[1]] = [pass[1], pass[0]];
       }
       for (const key of pass) {

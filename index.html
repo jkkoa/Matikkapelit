@@ -13,14 +13,23 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
   <link rel="preload" href="./fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./img/hands/hand-3.webp" as="image" type="image/webp" />
+  <link rel="stylesheet" href="./shared/palette.css" />
   <link rel="stylesheet" href="./shared/style.css" />
+  <script type="speculationrules">
+    {
+      "prerender": [
+        { "where": { "selector_matches": ".game-tile" }, "eagerness": "moderate" }
+      ]
+    }
+  </script>
 </head>
 <body>
   <main class="screen hub-screen">
     <div class="hub-container">
       <header class="hub-header">
         <div class="hub-brand">
-          <img class="hub-icon" src="./icons/icon-192.svg" alt="" decoding="sync" draggable="false" />
+          <img class="hub-icon" src="./icons/icon-192.svg" alt="" width="58" height="58" decoding="sync" draggable="false" />
           <h1 class="hub-title">Matikkapelit</h1>
         </div>
       </header>
@@ -52,6 +61,8 @@
           <h2 class="game-tile-title">${game.title}</h2>
         </a>
       `).join('');
+
+      grid.querySelectorAll('.game-tile').forEach(window.MatikkaUI.bindFastLink);
     })();
   </script>
 </body>

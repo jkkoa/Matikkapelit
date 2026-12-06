@@ -15,18 +15,21 @@ window.MatikkaQuantities = (() => {
     return src ? new URL('../img/hands/', src).href : '../../img/hands/';
   })();
 
-  // Preload & decode all 5 hand assets into memory so turns never pop in late on iPad
+  // Preload & decode all 5 hand assets asynchronously during idle time so setup paint is never blocked
   const PRELOADED_HANDS = [];
   if (typeof Image !== 'undefined') {
-    for (let i = 1; i <= 5; i++) {
-      const preload = new Image();
-      preload.decoding = 'sync';
-      preload.src = `${HANDS_BASE}hand-${i}.webp`;
-      if (typeof preload.decode === 'function') {
-        preload.decode().catch(() => {});
+    const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 16));
+    scheduleIdle(() => {
+      for (let i = 1; i <= 5; i++) {
+        const preload = new Image();
+        preload.decoding = 'async';
+        preload.src = `${HANDS_BASE}hand-${i}.webp`;
+        if (typeof preload.decode === 'function') {
+          preload.decode().catch(() => {});
+        }
+        PRELOADED_HANDS.push(preload);
       }
-      PRELOADED_HANDS.push(preload);
-    }
+    });
   }
 
   function pick(arr) {
@@ -56,18 +59,26 @@ window.MatikkaQuantities = (() => {
     const rad = (angleDeg * Math.PI) / 180;
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
-    return pts.map(([px, py]) => {
+    let out = '';
+    for (let i = 0; i < pts.length; i++) {
+      const px = pts[i][0];
+      const py = pts[i][1];
       const rx = (px * cos - py * sin) * scale;
       const ry = (px * sin + py * cos) * scale;
-      return svgDot(cx + rx, cy + ry, dotR);
-    }).join('');
+      out += svgDot(cx + rx, cy + ry, dotR);
+    }
+    return out;
   }
 
-  let clipCounter = 0;
+  const TENFRAME_CACHE = new Map();
+  const FINGERS_CACHE = new Map();
+  const NUMERAL_CACHE = new Map();
 
-  /* 1. TEN-FRAME (Kymppiruudukko — crisp ThinkMath black frame & solid black dots) */
+  /* 1. TEN-FRAME (Kymppiruudukko — lightweight 6-primitive ThinkMath frame, zero clipPath overhead) */
   function renderTenFrame(n) {
-    const clipId = `tf-clip-${++clipCounter}`;
+    const cached = TENFRAME_CACHE.get(n);
+    if (cached) return cached;
+
     const W = 520;
     const H = 260;
     const cols = 5;
@@ -78,13 +89,10 @@ window.MatikkaQuantities = (() => {
     const ox = (W - gridW) / 2;
     const oy = (H - gridH) / 2;
 
-    let cells = '';
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = ox + c * cell;
-        const y = oy + r * cell;
-        cells += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="#FFFFFF" stroke="${INK}" stroke-width="2.6" />`;
-      }
+    let lines = `<line x1="${ox}" y1="${oy + cell}" x2="${ox + gridW}" y2="${oy + cell}" stroke="${INK}" stroke-width="2.6" />`;
+    for (let c = 1; c < cols; c++) {
+      const x = ox + c * cell;
+      lines += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + gridH}" stroke="${INK}" stroke-width="2.6" />`;
     }
 
     // Standard ThinkMath left-to-right top row (1-5), then bottom row (6-10)
@@ -98,20 +106,9 @@ window.MatikkaQuantities = (() => {
       dots += svgDot(cx, cy, dotR);
     }
 
-    return `
-      <svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä kymppiruudukossa">
-        <g clip-path="url(#${clipId})">
-          ${cells}
-        </g>
-        <defs>
-          <clipPath id="${clipId}">
-            <rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" />
-          </clipPath>
-        </defs>
-        <rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" fill="none" stroke="${INK}" stroke-width="4.5" />
-        ${dots}
-      </svg>
-    `;
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä kymppiruudukossa"><rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5" />${lines}${dots}</svg>`;
+    TENFRAME_CACHE.set(n, svg);
+    return svg;
   }
 
   /* 2. GROUPED DOTS (Pisteet — crisp spatial subgroups with generous breathing room) */
@@ -155,17 +152,14 @@ window.MatikkaQuantities = (() => {
       inner += placeCluster(ordered[2], 422, 160 + rand(-10, 10), 46, rand(-10, 10), dotR);
     }
 
-    return `
-      <svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä">
-        <rect x="20" y="16" width="${W - 40}" height="${H - 32}" rx="32" fill="${PLATE_BG}" stroke="${PLATE_RIM}" stroke-width="3" />
-        ${inner}
-      </svg>
-    `;
+    return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä"><rect x="20" y="16" width="${W - 40}" height="${H - 32}" rx="32" fill="${PLATE_BG}" stroke="${PLATE_RIM}" stroke-width="3" />${inner}</svg>`;
   }
 
   /* 3. ROUND DOT PLATE (Lautaset — always a round plate with clean well-spaced black dots) */
   function samplePlatePoints(n, cx, cy, usableR, minDist) {
-    const pts = [];
+    const minDistSq = minDist * minDist;
+    const ptsX = new Float64Array(n);
+    const ptsY = new Float64Array(n);
     for (let i = 0; i < n; i++) {
       let placed = false;
       for (let attempt = 0; attempt < 220; attempt++) {
@@ -173,15 +167,25 @@ window.MatikkaQuantities = (() => {
         const dist = Math.sqrt(Math.random()) * usableR;
         const x = cx + Math.cos(angle) * dist;
         const y = cy + Math.sin(angle) * dist;
-        if (pts.every(p => Math.hypot(p.x - x, p.y - y) >= minDist)) {
-          pts.push({ x, y });
+        let ok = true;
+        for (let k = 0; k < i; k++) {
+          const dx = ptsX[k] - x;
+          const dy = ptsY[k] - y;
+          if (dx * dx + dy * dy < minDistSq) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) {
+          ptsX[i] = x;
+          ptsY[i] = y;
           placed = true;
           break;
         }
       }
       if (!placed) return null;
     }
-    return pts;
+    return { ptsX, ptsY };
   }
 
   function renderIrregularDots(n) {
@@ -199,7 +203,9 @@ window.MatikkaQuantities = (() => {
 
     let dots = '';
     if (pts) {
-      dots = pts.map(p => svgDot(p.x, p.y, dotR)).join('');
+      for (let i = 0; i < n; i++) {
+        dots += svgDot(pts.ptsX[i], pts.ptsY[i], dotR);
+      }
     } else {
       // Deterministic clean fallback inside the round plate (two spatial groups)
       const leftN = Math.ceil(n / 2);
@@ -208,13 +214,7 @@ window.MatikkaQuantities = (() => {
            + placeCluster(rightN, cx + 54, cy, 42, rand(-15, 15), dotR);
     }
 
-    return `
-      <svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä lautasella">
-        <circle cx="${cx}" cy="${cy}" r="${plateR}" fill="${PLATE_BG}" stroke="${INK}" stroke-width="4.5" />
-        <circle cx="${cx}" cy="${cy}" r="${plateR - 10}" fill="none" stroke="${PLATE_RIM}" stroke-width="2" />
-        ${dots}
-      </svg>
-    `;
+    return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä lautasella"><circle cx="${cx}" cy="${cy}" r="${plateR}" fill="${PLATE_BG}" stroke="${INK}" stroke-width="4.5" /><circle cx="${cx}" cy="${cy}" r="${plateR - 10}" fill="none" stroke="${PLATE_RIM}" stroke-width="2" />${dots}</svg>`;
   }
 
   /* 4. DICE (Nopat: 1 die for 1-6, 2 dice for 7-10, crisp black pips) */
@@ -238,18 +238,13 @@ window.MatikkaQuantities = (() => {
     const half = size / 2;
     const step = size * 0.27;
     const pipR = size * 0.095;
-    const pips = (DIE_PIPS[val] || []).map(([gx, gy]) =>
-      `<circle cx="${(gx * step).toFixed(1)}" cy="${(gy * step).toFixed(1)}" r="${pipR.toFixed(1)}" fill="${INK}" />`
-    ).join('');
+    const list = DIE_PIPS[val] || [];
+    let pips = '';
+    for (let i = 0; i < list.length; i++) {
+      pips += `<circle cx="${(list[i][0] * step).toFixed(1)}" cy="${(list[i][1] * step).toFixed(1)}" r="${pipR.toFixed(1)}" fill="${INK}" />`;
+    }
 
-    return `
-      <g transform="translate(${cx}, ${cy}) rotate(${tiltDeg.toFixed(1)})">
-        <rect x="${-half + 4}" y="${-half + 7}" width="${size}" height="${size}" rx="26" fill="${DIE_SHADOW}" />
-        <rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="26" fill="#FFFFFF" stroke="${INK}" stroke-width="5.5" />
-        <rect x="${-half + 8}" y="${-half + 8}" width="${size - 16}" height="${size - 16}" rx="19" fill="none" stroke="${DIE_INNER_RIM}" stroke-width="2" />
-        ${pips}
-      </g>
-    `;
+    return `<g transform="translate(${cx}, ${cy}) rotate(${tiltDeg.toFixed(1)})"><rect x="${-half + 4}" y="${-half + 7}" width="${size}" height="${size}" rx="26" fill="${DIE_SHADOW}" /><rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="26" fill="#FFFFFF" stroke="${INK}" stroke-width="5.5" /><rect x="${-half + 8}" y="${-half + 8}" width="${size - 16}" height="${size - 16}" rx="19" fill="none" stroke="${DIE_INNER_RIM}" stroke-width="2" />${pips}</g>`;
   }
 
   function renderDice(n) {
@@ -264,39 +259,33 @@ window.MatikkaQuantities = (() => {
       inner += svgDie(a, 162, H / 2 + rand(-6, 6), 164, rand(-7, -1));
       inner += svgDie(b, 358, H / 2 + rand(-6, 6), 164, rand(1, 7));
     }
-    return `
-      <svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} nopissa">
-        ${inner}
-      </svg>
-    `;
+    return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} nopissa">${inner}</svg>`;
   }
 
   /* 5. HANDS (Sormet: approved uniform closed-wrist WebP assets) */
   function renderFingers(n) {
     const clamped = Math.max(1, Math.min(10, n));
+    const cached = FINGERS_CACHE.get(clamped);
+    if (cached) return cached;
+
+    let html;
     if (clamped <= 5) {
-      return `
-        <div class="qty-hands single" role="img" aria-label="${clamped} sormea">
-          <img class="qty-hand" src="${HANDS_BASE}hand-${clamped}.webp" alt="" decoding="sync" draggable="false" />
-        </div>
-      `;
+      html = `<div class="qty-hands single" role="img" aria-label="${clamped} sormea"><img class="qty-hand" src="${HANDS_BASE}hand-${clamped}.webp" alt="" decoding="async" draggable="false" /></div>`;
+    } else {
+      const rightCount = clamped - 5;
+      html = `<div class="qty-hands pair" role="img" aria-label="${clamped} sormea"><img class="qty-hand" src="${HANDS_BASE}hand-5.webp" alt="" decoding="async" draggable="false" /><img class="qty-hand mirror" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="async" draggable="false" /></div>`;
     }
-    const rightCount = clamped - 5;
-    return `
-      <div class="qty-hands pair" role="img" aria-label="${clamped} sormea">
-        <img class="qty-hand" src="${HANDS_BASE}hand-5.webp" alt="" decoding="sync" draggable="false" />
-        <img class="qty-hand mirror" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="sync" draggable="false" />
-      </div>
-    `;
+    FINGERS_CACHE.set(clamped, html);
+    return html;
   }
 
   /* 6. NUMERAL (for Määrävertailu & reveals) */
   function renderNumeral(n) {
-    return `
-      <svg viewBox="0 0 320 260" class="qty-svg" role="img" aria-label="Luku ${n}">
-        <text x="160" y="182" text-anchor="middle" font-family="MatikkaReader, sans-serif" font-size="168" font-weight="700" fill="${INK}">${n}</text>
-      </svg>
-    `;
+    const cached = NUMERAL_CACHE.get(n);
+    if (cached) return cached;
+    const svg = `<svg viewBox="0 0 320 260" class="qty-svg" role="img" aria-label="Luku ${n}"><text x="160" y="182" text-anchor="middle" font-family="MatikkaReader, sans-serif" font-size="168" font-weight="700" fill="${INK}">${n}</text></svg>`;
+    NUMERAL_CACHE.set(n, svg);
+    return svg;
   }
 
   /**

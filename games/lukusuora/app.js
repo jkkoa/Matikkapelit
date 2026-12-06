@@ -130,6 +130,7 @@
      STATIC ICONS & EXIT MODAL
      ======================================================================== */
   el.setupHome.innerHTML = MatikkaUI.ICON_HOME;
+  MatikkaUI.bindFastLink(el.setupHome);
   if (el.setupAsideArt && MatikkaHubIcons) {
     el.setupAsideArt.innerHTML = MatikkaHubIcons.render('lukusuora');
   }
@@ -472,9 +473,30 @@
   }
 
   /* ========================================================================
-     SVG RENDERING LAYERS
+     SVG RENDERING LAYERS (Persistent SVG handles for 120fps zero-churn drag)
      ======================================================================== */
+  let renderedTrackRangeId = null;
+  let activePinGroup = null;
+  let draftArcGroup = null;
+  let draftArcPath = null;
+  let draftArcHead = null;
+  let keypadBtns = [];
+
+  function clearActivePin() {
+    activePinGroup = null;
+    el.layerPin.textContent = '';
+  }
+
+  function clearDraftArc() {
+    draftArcGroup = null;
+    draftArcPath = null;
+    draftArcHead = null;
+    el.layerArc.textContent = '';
+  }
+
   function renderTrackLayer(range) {
+    if (renderedTrackRangeId === range.id) return;
+    renderedTrackRangeId = range.id;
     const x1 = LINE_X1;
     const x2 = LINE_X2;
     el.layerTrack.innerHTML = `
@@ -552,7 +574,7 @@
 
   function renderAnchorLayer(range) {
     if (config.taskId !== 'hypyt' || startVal === null) {
-      el.layerAnchor.innerHTML = '';
+      el.layerAnchor.textContent = '';
       return;
     }
     const sx = valToX(startVal, range);
@@ -567,13 +589,13 @@
   function renderJumpArc(range, toVal, style) {
     // style: 'draft' | 'correct' | 'teacher'
     if (config.taskId !== 'hypyt' || startVal === null || toVal === null) {
-      el.layerArc.innerHTML = '';
+      clearDraftArc();
       return;
     }
     const x1 = valToX(startVal, range);
     const x2 = valToX(toVal, range);
     if (Math.abs(x2 - x1) < 6) {
-      el.layerArc.innerHTML = '';
+      clearDraftArc();
       return;
     }
 
@@ -587,11 +609,6 @@
     const lift = Math.min(62, Math.max(34, dist * 0.28));
     const ctrlY = Math.max(82, LINE_Y - 22 - lift);
 
-    const color = style === 'correct'
-      ? COLORS.sage
-      : (style === 'teacher' ? COLORS.accent : COLORS.brand);
-    const dash = style === 'draft' ? ' stroke-dasharray="8 6"' : '';
-
     // Clean directional arrowhead near landing point
     const ax = endX;
     const ay = endY;
@@ -600,28 +617,57 @@
     const wing2X = ax - dir * 2;
     const wing2Y = ay - 13;
 
-    let labelMarkup = '';
-    if (style !== 'draft') {
-      const signStr = jumpDelta > 0 ? `+${jumpDelta}` : `−${Math.abs(jumpDelta)}`;
-      const pillBg = style === 'teacher' ? COLORS.accentSoft : COLORS.sageSoft;
-      // Curve apex at t=0.5 of quadratic Bezier
-      const apexY = 0.25 * startY + 0.5 * ctrlY + 0.25 * endY;
-      const ly = Math.max(86, apexY - 2);
-      labelMarkup = `
-        <g class="reveal-fade">
-          <rect x="${(midX - 28).toFixed(1)}" y="${(ly - 15).toFixed(1)}" width="56" height="30" rx="10"
-                fill="${pillBg}" stroke="${color}" stroke-width="2" />
-          <text class="svg-arc-label" x="${midX.toFixed(1)}" y="${ly.toFixed(1)}" fill="${color}">${signStr}</text>
-        </g>
-      `;
+    const pathD = `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+    const headPts = `${wing1X.toFixed(1)},${wing1Y.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)} ${wing2X.toFixed(1)},${wing2Y.toFixed(1)}`;
+
+    // Fast persistent DOM path during live dragging (zero SVG re-parse)
+    if (style === 'draft') {
+      if (!draftArcGroup || draftArcGroup.parentNode !== el.layerArc) {
+        draftArcGroup = document.createElementNS(SVG_NS, 'g');
+        draftArcPath = document.createElementNS(SVG_NS, 'path');
+        draftArcPath.setAttribute('fill', 'none');
+        draftArcPath.setAttribute('stroke', COLORS.brand);
+        draftArcPath.setAttribute('stroke-width', '4');
+        draftArcPath.setAttribute('stroke-linecap', 'round');
+        draftArcPath.setAttribute('stroke-dasharray', '8 6');
+
+        draftArcHead = document.createElementNS(SVG_NS, 'polyline');
+        draftArcHead.setAttribute('fill', 'none');
+        draftArcHead.setAttribute('stroke', COLORS.brand);
+        draftArcHead.setAttribute('stroke-width', '4');
+        draftArcHead.setAttribute('stroke-linecap', 'round');
+        draftArcHead.setAttribute('stroke-linejoin', 'round');
+
+        draftArcGroup.appendChild(draftArcPath);
+        draftArcGroup.appendChild(draftArcHead);
+        el.layerArc.replaceChildren(draftArcGroup);
+      }
+      draftArcPath.setAttribute('d', pathD);
+      draftArcHead.setAttribute('points', headPts);
+      return;
     }
 
+    draftArcGroup = null;
+    draftArcPath = null;
+    draftArcHead = null;
+
+    const color = style === 'correct' ? COLORS.sage : COLORS.accent;
+    const signStr = jumpDelta > 0 ? `+${jumpDelta}` : `−${Math.abs(jumpDelta)}`;
+    const pillBg = style === 'teacher' ? COLORS.accentSoft : COLORS.sageSoft;
+    const apexY = 0.25 * startY + 0.5 * ctrlY + 0.25 * endY;
+    const ly = Math.max(86, apexY - 2);
+    const labelMarkup = `
+      <g class="reveal-fade">
+        <rect x="${(midX - 28).toFixed(1)}" y="${(ly - 15).toFixed(1)}" width="56" height="30" rx="10"
+              fill="${pillBg}" stroke="${color}" stroke-width="2" />
+        <text class="svg-arc-label" x="${midX.toFixed(1)}" y="${ly.toFixed(1)}" fill="${color}">${signStr}</text>
+      </g>
+    `;
+
     el.layerArc.innerHTML = `
-      <g${style !== 'draft' ? ' class="reveal-fade"' : ''}>
-        <path d="M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}"
-              fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"${dash} />
-        <polyline points="${wing1X.toFixed(1)},${wing1Y.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)} ${wing2X.toFixed(1)},${wing2Y.toFixed(1)}"
-                  fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      <g class="reveal-fade">
+        <path d="${pathD}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" />
+        <polyline points="${headPts}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
         ${labelMarkup}
       </g>
     `;
@@ -653,7 +699,7 @@
 
   function renderGhostLayer(range) {
     if (lastMissVal === null || phase === 'verified') {
-      el.layerGhost.innerHTML = '';
+      el.layerGhost.textContent = '';
       return;
     }
 
@@ -677,8 +723,9 @@
 
   function renderActivePin(range) {
     if (config.taskId === 'arvioi') {
+      activePinGroup = null;
       if (phase === 'verified') {
-        el.layerPin.innerHTML = '';
+        el.layerPin.textContent = '';
         return;
       }
       const tx = valToX(targetVal, range);
@@ -691,17 +738,23 @@
     }
 
     if (placedVal === null || phase === 'verified') {
-      el.layerPin.innerHTML = '';
+      clearActivePin();
       return;
     }
 
     const px = valToX(placedVal, range);
-    el.layerPin.innerHTML = renderPinSvg(px, {
-      fill: COLORS.brand,
-      stroke: COLORS.brandDeep,
-      isDot: true,
-      isDraggingPin: isDragging
-    });
+    if (!activePinGroup || activePinGroup.parentNode !== el.layerPin) {
+      el.layerPin.innerHTML = renderPinSvg(px, {
+        fill: COLORS.brand,
+        stroke: COLORS.brandDeep,
+        isDot: true,
+        isDraggingPin: isDragging
+      });
+      activePinGroup = el.layerPin.firstElementChild;
+    } else {
+      activePinGroup.setAttribute('transform', `translate(${px.toFixed(1)} 0)`);
+      activePinGroup.classList.toggle('dragging', isDragging);
+    }
 
     if (config.taskId === 'hypyt') {
       renderJumpArc(range, placedVal, 'draft');
@@ -726,8 +779,8 @@
       }
     }
 
-    el.layerPin.innerHTML = '';
-    el.layerGhost.innerHTML = '';
+    clearActivePin();
+    el.layerGhost.textContent = '';
     el.layerTarget.innerHTML = `
       <g class="reveal-fade">
         ${calibrationMarkup}
@@ -748,7 +801,7 @@
       // Pin on the number line carries ? -> answer cleanly with zero duplicate box above
       el.promptRow.classList.add('hidden');
       el.promptRow.classList.remove('is-faded');
-      el.promptRow.innerHTML = '';
+      el.promptRow.textContent = '';
       return;
     }
 
@@ -773,6 +826,7 @@
     activeKeypadChoices = values;
     el.keypad.className = `keypad ${layoutClass}`;
 
+    const btns = [];
     const frag = document.createDocumentFragment();
     for (const n of values) {
       const btn = document.createElement('button');
@@ -784,19 +838,18 @@
         if (btn.disabled) return;
         handleKeypadTap(n, btn);
       });
+      btns.push(btn);
       frag.appendChild(btn);
     }
+    keypadBtns = btns;
     el.keypad.replaceChildren(frag);
   }
 
   function setKeypadDisabled(disabled) {
-    el.keypad.querySelectorAll('.num-btn').forEach(btn => {
-      if (btn.classList.contains('wrong')) {
-        btn.disabled = true;
-      } else {
-        btn.disabled = disabled;
-      }
-    });
+    for (let i = 0; i < keypadBtns.length; i++) {
+      const btn = keypadBtns[i];
+      btn.disabled = btn.classList.contains('wrong') ? true : disabled;
+    }
   }
 
   /* ========================================================================
@@ -828,6 +881,7 @@
     canAdvance = false;
     isDragging = false;
     activePointerId = null;
+    cancelPendingDragFrame();
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
     el.setupScreen.classList.remove('hidden');
@@ -868,10 +922,10 @@
     el.lineSvg.classList.remove('dragging');
 
     // Clear dynamic SVG layers
-    el.layerArc.innerHTML = '';
-    el.layerGhost.innerHTML = '';
-    el.layerTarget.innerHTML = '';
-    el.layerPin.innerHTML = '';
+    clearDraftArc();
+    el.layerGhost.textContent = '';
+    el.layerTarget.textContent = '';
+    clearActivePin();
 
     renderTrackLayer(range);
     renderRulerLayer(range, 'initial');
@@ -920,6 +974,7 @@
     phase = 'verified';
     isDragging = false;
     activePointerId = null;
+    cancelPendingDragFrame();
 
     session.record({ correct: !hadMissThisTurn, assisted: false });
     renderProgress();
@@ -959,8 +1014,8 @@
     el.btnCheck.disabled = true;
 
     el.stageCard.classList.add('state-retry');
-    el.layerArc.innerHTML = '';
-    el.layerPin.innerHTML = '';
+    clearDraftArc();
+    clearActivePin();
     renderRulerLayer(range, missCountThisTurn >= 2 ? 'retry2' : 'retry1');
     renderGhostLayer(range);
   }
@@ -993,6 +1048,7 @@
     phase = 'verified';
     isDragging = false;
     activePointerId = null;
+    cancelPendingDragFrame();
 
     session.record({ correct: true, assisted: false });
     renderProgress();
@@ -1025,32 +1081,72 @@
     canAdvance = false;
     isDragging = false;
     activePointerId = null;
+    cancelPendingDragFrame();
     el.endScreen.classList.remove('hidden');
   }
 
   /* ========================================================================
-     TOUCH & POINTER INTERACTION (0ms Tap + 60fps Drag via getScreenCTM)
+     TOUCH & POINTER INTERACTION (0ms Tap + 120fps Zero-Reflow Drag)
      ======================================================================== */
-  function clientToSvgX(clientX, clientY) {
+  const reusableSvgPt = el.lineSvg.createSVGPoint ? el.lineSvg.createSVGPoint() : null;
+  let dragInvCtm = null;
+  let dragRect = null;
+  let dragRange = null;
+  let dragRafId = 0;
+  let hasPendingMove = false;
+  let pendingClientX = 0;
+  let pendingClientY = 0;
+
+  function cacheDragTransform() {
     const ctm = el.lineSvg.getScreenCTM && el.lineSvg.getScreenCTM();
-    if (ctm) {
-      const pt = el.lineSvg.createSVGPoint();
-      pt.x = clientX;
-      pt.y = clientY;
-      return pt.matrixTransform(ctm.inverse()).x;
+    if (ctm && reusableSvgPt) {
+      dragInvCtm = ctm.inverse();
+      dragRect = null;
+    } else {
+      dragInvCtm = null;
+      dragRect = el.lineSvg.getBoundingClientRect();
     }
-    const rect = el.lineSvg.getBoundingClientRect();
+  }
+
+  function cancelPendingDragFrame() {
+    if (dragRafId) {
+      cancelAnimationFrame(dragRafId);
+      dragRafId = 0;
+    }
+    hasPendingMove = false;
+  }
+
+  window.addEventListener('resize', () => {
+    if (isDragging) cacheDragTransform();
+  }, { passive: true });
+
+  function clientToSvgX(clientX, clientY) {
+    if (dragInvCtm && reusableSvgPt) {
+      reusableSvgPt.x = clientX;
+      reusableSvgPt.y = clientY;
+      return reusableSvgPt.matrixTransform(dragInvCtm).x;
+    }
+    const rect = dragRect || el.lineSvg.getBoundingClientRect();
     return ((clientX - rect.left) / Math.max(1, rect.width)) * 920;
   }
 
-  function updatePlacementFromClient(clientX, clientY) {
-    const range = getRange();
+  function applyPlacementFromClient(clientX, clientY, forceRender = false) {
+    const range = dragRange || getRange();
     const svgX = clientToSvgX(clientX, clientY);
-    placedVal = xToVal(svgX, range);
+    const nextVal = xToVal(svgX, range);
+    if (!forceRender && nextVal === placedVal) return;
+    placedVal = nextVal;
     renderActivePin(range);
-    if (config.modeId === 'player') {
+    if (config.modeId === 'player' && el.btnCheck.disabled) {
       el.btnCheck.disabled = false;
     }
+  }
+
+  function flushDragFrame() {
+    dragRafId = 0;
+    if (!hasPendingMove || !isDragging) return;
+    hasPendingMove = false;
+    applyPlacementFromClient(pendingClientX, pendingClientY, false);
   }
 
   el.lineSvg.addEventListener('pointerdown', (e) => {
@@ -1059,31 +1155,47 @@
     e.preventDefault();
     isDragging = true;
     activePointerId = e.pointerId;
+    dragRange = getRange();
+    cacheDragTransform();
     el.lineSvg.classList.add('dragging');
     try {
       el.lineSvg.setPointerCapture(e.pointerId);
     } catch (_) {}
-    updatePlacementFromClient(e.clientX, e.clientY);
+    applyPlacementFromClient(e.clientX, e.clientY, true);
   });
 
   el.lineSvg.addEventListener('pointermove', (e) => {
     if (!isDragging || e.pointerId !== activePointerId) return;
     e.preventDefault();
-    updatePlacementFromClient(e.clientX, e.clientY);
+    pendingClientX = e.clientX;
+    pendingClientY = e.clientY;
+    hasPendingMove = true;
+    if (!dragRafId) {
+      dragRafId = requestAnimationFrame(flushDragFrame);
+    }
   });
 
   function endDrag(e) {
     if (!isDragging || (e && e.pointerId !== activePointerId)) return;
+    if (hasPendingMove) {
+      cancelPendingDragFrame();
+      applyPlacementFromClient(pendingClientX, pendingClientY, false);
+    } else {
+      cancelPendingDragFrame();
+    }
     isDragging = false;
     activePointerId = null;
+    dragInvCtm = null;
+    dragRect = null;
+    dragRange = null;
     el.lineSvg.classList.remove('dragging');
     if (e) {
       try {
         el.lineSvg.releasePointerCapture(e.pointerId);
       } catch (_) {}
     }
-    if (phase === 'answering' || phase === 'retry') {
-      renderActivePin(getRange());
+    if ((phase === 'answering' || phase === 'retry') && activePinGroup) {
+      activePinGroup.classList.remove('dragging');
     }
   }
 
@@ -1136,7 +1248,7 @@
         const idx = Number(e.key) - 1;
         if (idx < activeKeypadChoices.length) {
           const matchVal = activeKeypadChoices[idx];
-          const btn = el.keypad.querySelector(`.num-btn[data-num="${matchVal}"]`);
+          const btn = keypadBtns[idx];
           if (btn && !btn.disabled) {
             e.preventDefault();
             handleKeypadTap(matchVal, btn);

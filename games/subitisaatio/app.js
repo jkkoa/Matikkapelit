@@ -91,6 +91,7 @@
      STATIC ICONS & EXIT MODAL
      ======================================================================== */
   el.setupHome.innerHTML = MatikkaUI.ICON_HOME;
+  MatikkaUI.bindFastLink(el.setupHome);
   if (el.setupAsideArt && MatikkaHubIcons) {
     el.setupAsideArt.innerHTML = MatikkaHubIcons.render('subitisaatio');
   }
@@ -242,6 +243,8 @@
     return active[Math.floor(Math.random() * active.length)];
   }
 
+  let keypadBtns = [];
+
   function buildKeypad() {
     const range = getRange();
     const isSmall = range.max <= 5;
@@ -249,6 +252,7 @@
 
     el.answerDock.classList.toggle('compact', isSmall || config.modeId === 'teacher');
 
+    const btns = [];
     const frag = document.createDocumentFragment();
     for (let n = 1; n <= maxBtn; n++) {
       const btn = document.createElement('button');
@@ -261,26 +265,26 @@
         if (btn.disabled) return;
         handleAnswerTap(n, btn);
       });
+      btns.push(btn);
       frag.appendChild(btn);
     }
+    keypadBtns = btns;
     el.keypad.replaceChildren(frag);
   }
 
   function setKeypadEnabled(enabled) {
-    el.keypad.querySelectorAll('.num-btn').forEach(btn => {
-      if (btn.classList.contains('wrong')) {
-        btn.disabled = true;
-      } else {
-        btn.disabled = !enabled;
-      }
-    });
+    for (let i = 0; i < keypadBtns.length; i++) {
+      const btn = keypadBtns[i];
+      btn.disabled = btn.classList.contains('wrong') ? true : !enabled;
+    }
   }
 
   function resetKeypadVisuals() {
-    el.keypad.querySelectorAll('.num-btn').forEach(btn => {
+    for (let i = 0; i < keypadBtns.length; i++) {
+      const btn = keypadBtns[i];
       btn.classList.remove('wrong', 'pressed');
       btn.disabled = true;
-    });
+    }
   }
 
   function renderProgress() {

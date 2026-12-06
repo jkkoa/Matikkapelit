@@ -78,21 +78,89 @@ window.MatikkaUI = (() => {
   function bindFastTap(node, handler) {
     if (!node) return;
     let lastTouchTime = 0;
+    let pressTimer = 0;
 
     node.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary || e.button > 0) return;
       if (node.disabled) return;
       lastTouchTime = performance.now();
       e.preventDefault();
+      clearTimeout(pressTimer);
       node.classList.add('pressed');
       handler(e);
-      setTimeout(() => node.classList.remove('pressed'), 90);
+      pressTimer = setTimeout(() => node.classList.remove('pressed'), 90);
     });
 
     node.addEventListener('click', (e) => {
       if (performance.now() - lastTouchTime < 450) return;
       if (node.disabled) return;
       handler(e);
+    });
+  }
+
+  /* Scroll-safe fast navigation link: 0ms tactile depression, hover/touch pre-warm, instant pointerup nav */
+  const warmedUrls = new Set();
+  function warmUrl(href) {
+    if (!href || warmedUrls.has(href)) return;
+    warmedUrls.add(href);
+    try {
+      fetch(href, { credentials: 'same-origin' }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function bindFastLink(anchor) {
+    if (!anchor) return;
+    const href = anchor.getAttribute('href');
+    if (!href) return;
+
+    let activeId = null;
+    let startX = 0;
+    let startY = 0;
+    let dragged = false;
+    let handledPointerNav = 0;
+
+    anchor.addEventListener('pointerenter', () => warmUrl(href), { passive: true });
+
+    anchor.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button > 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      activeId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      dragged = false;
+      anchor.classList.add('pressed');
+      warmUrl(href);
+    }, { passive: true });
+
+    anchor.addEventListener('pointermove', (e) => {
+      if (activeId !== e.pointerId || dragged) return;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+        dragged = true;
+        anchor.classList.remove('pressed');
+      }
+    }, { passive: true });
+
+    const cancelPress = (e) => {
+      if (activeId !== e.pointerId) return;
+      activeId = null;
+      anchor.classList.remove('pressed');
+    };
+    anchor.addEventListener('pointercancel', cancelPress, { passive: true });
+
+    anchor.addEventListener('pointerup', (e) => {
+      if (activeId !== e.pointerId) return;
+      activeId = null;
+      anchor.classList.remove('pressed');
+      if (dragged) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      handledPointerNav = performance.now();
+      window.location.assign(anchor.href);
+    });
+
+    anchor.addEventListener('click', (e) => {
+      if (performance.now() - handledPointerNav < 450) {
+        e.preventDefault();
+      }
     });
   }
 
@@ -158,6 +226,7 @@ window.MatikkaUI = (() => {
     END_BADGE,
     registerSW,
     bindFastTap,
+    bindFastLink,
     renderProgressDots,
     wireExitModal
   };
