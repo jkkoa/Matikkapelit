@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fi" data-theme="cool">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F7FA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sarjoittaminen" />
+  <title>Sarjoittaminen – Matikkapelit</title>
+  <link rel="manifest" href="../../manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="../../icons/icon-192.svg" />
+  <link rel="preload" href="../../fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../../shared/palette.css" />
+  <link rel="stylesheet" href="../../shared/style.css" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="speculationrules">
+    {
+      "prerender": [
+        { "where": { "selector_matches": "#btn-setup-home" }, "eagerness": "moderate" }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <!-- SPLIT-PANEL SETUP SCREEN -->
+  <main id="setup-screen" class="screen setup-screen">
+    <div class="setup-layout">
+      <aside class="setup-aside">
+        <div class="setup-aside-top">
+          <a id="btn-setup-home" class="icon-btn" href="../../index.html" aria-label="Päävalikko"></a>
+          <h1>Sarjoittaminen</h1>
+        </div>
+        <div id="setup-aside-art" class="setup-aside-art" aria-hidden="true"></div>
+        <svg class="setup-aside-wave" viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,74 Q180,18 360,74 L360,120 L0,120 Z" fill="var(--horizon-front)" />
+        </svg>
+      </aside>
+
+      <div class="setup-panel">
+        <div class="setup-groups">
+          <div class="setup-group">
+            <span class="setup-label">Tapa</span>
+            <div id="setup-task" class="seg-row" role="group" aria-label="Tapa"></div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Sarja</span>
+            <div id="setup-tier" class="seg-row" role="group" aria-label="Sarja"></div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Tila</span>
+            <div id="setup-mode" class="seg-row" role="group" aria-label="Tila"></div>
+          </div>
+        </div>
+
+        <footer class="setup-footer">
+          <button id="btn-start" type="button" class="btn-brand">Aloita</button>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <!-- GAME SCREEN -->
+  <main id="game-screen" class="screen pattern-screen hidden">
+    <header class="game-topbar">
+      <div id="progress-dots" class="progress-dots" aria-label="Edistyminen"></div>
+      <div class="topbar-tools">
+        <button id="btn-exit" type="button" class="icon-btn" aria-label="Lopeta"></button>
+      </div>
+    </header>
+
+    <section class="stage-zone">
+      <div id="stage-card" class="stage-card">
+        <!-- JATKA & PUUTTUVA WORKSPACE (Single clean strip + concealed unit-of-repeat scaffold) -->
+        <div id="strip-workspace" class="strip-workspace hidden">
+          <div id="pattern-row" class="pattern-row" aria-live="polite"></div>
+          <div id="unit-bar" class="unit-bar is-concealed" aria-hidden="true"></div>
+        </div>
+
+        <!-- SAMA WORKSPACE (Model strip on top + 3 vertically aligned translated choice strips) -->
+        <div id="same-workspace" class="same-workspace hidden">
+          <div class="same-model-wrap">
+            <div id="same-model-row" class="same-model-row" aria-label="Malli"></div>
+            <div id="same-model-units" class="unit-bar unit-bar--compact is-concealed" aria-hidden="true"></div>
+          </div>
+          <div id="same-choices" class="same-choices" role="group" aria-label="Valitse sama sarja"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="answer-dock" class="answer-dock">
+      <!-- SYMBOL / FIGURE KEYPAD (Jatka & Puuttuva in iPad mode) -->
+      <div id="choice-pad" class="choice-pad hidden" role="group" aria-label="Valitse kuvio"></div>
+
+      <!-- ICON-ONLY NEXT BAR (iPad mode after verified) -->
+      <div id="next-bar" class="dock-action-bar hidden">
+        <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
+      </div>
+
+      <!-- TAULU / GAME MASTER DOCK -->
+      <div id="teacher-bar" class="dock-action-bar hidden">
+        <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+        <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
+      </div>
+    </section>
+
+    <!-- Gentle curved horizon wave cradling the dock (100% still) -->
+    <svg class="game-horizon" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,108 Q720,12 1440,108 L1440,180 L0,180 Z" fill="var(--horizon-game)" />
+    </svg>
+  </main>
+
+  <!-- SINGLE-STEP PROTECTED EXIT MODAL -->
+  <div id="exit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+    <div class="modal-card">
+      <h2 id="exit-title" class="modal-title">Lopeta?</h2>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" type="button" class="btn-secondary">Jatka</button>
+        <button id="btn-modal-confirm" type="button" class="btn-danger">Lopeta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END OF ROUND SCREEN (Calm neutral badge, zero praise text) -->
+  <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis">
+    <div class="end-card">
+      <div class="end-art">
+        <div id="end-art-badge" class="end-art-badge" aria-hidden="true"></div>
+      </div>
+      <div class="end-actions">
+        <button id="btn-end-setup" type="button" class="btn-secondary">Asetukset</button>
+        <button id="btn-end-again" type="button" class="btn-brand">Uudestaan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/hub-icons.js"></script>
+  <script src="../../shared/scheduler.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

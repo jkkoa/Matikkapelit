@@ -2,7 +2,7 @@
  * Versioned Cache-First for precached static assets (zero per-navigation network storms)
  * Instant cached HTML + non-blocking background revalidation on document navigations
  */
-const CACHE_NAME = 'matikkapelit-cache-v23';
+const CACHE_NAME = 'matikkapelit-cache-v24';
 
 const CORE_ASSETS = [
   './',
@@ -32,7 +32,11 @@ const CORE_ASSETS = [
   './games/lukujonot/',
   './games/lukujonot/index.html',
   './games/lukujonot/style.css',
-  './games/lukujonot/app.js'
+  './games/lukujonot/app.js',
+  './games/sarjoittaminen/',
+  './games/sarjoittaminen/index.html',
+  './games/sarjoittaminen/style.css',
+  './games/sarjoittaminen/app.js'
 ];
 
 const MEDIA_ASSETS = [
