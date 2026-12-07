@@ -141,7 +141,7 @@
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
 
-  MatikkaUI.wireExitModal({
+  const exitModalCtrl = MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,
     modal: el.exitModal,
     cancelBtn: el.btnModalCancel,
@@ -1086,6 +1086,7 @@
 
     node.addEventListener('pointerup', (e) => finishPointer(e, false));
     node.addEventListener('pointercancel', (e) => finishPointer(e, true));
+    node.addEventListener('lostpointercapture', (e) => finishPointer(e, true));
 
     node.addEventListener('click', () => {
       if (performance.now() - lastPointerAction < 450) return;
@@ -1117,10 +1118,11 @@
   function renderSeqTiles(mode) {
     // mode: 'initial' | 'retry' | 'correct' | 'teacher'
     const { nums, missingIdx } = currentTurn;
-    const frag = document.createDocumentFragment();
+    const reuse = mode !== 'initial' && el.seqRow.children.length === SEQ_COUNT;
+    const frag = reuse ? null : document.createDocumentFragment();
 
     for (let i = 0; i < SEQ_COUNT; i++) {
-      const tile = document.createElement('div');
+      const tile = reuse ? el.seqRow.children[i] : document.createElement('div');
       tile.className = 'seq-tile';
 
       if (i === missingIdx) {
@@ -1141,10 +1143,10 @@
         }
       }
 
-      frag.appendChild(tile);
+      if (frag) frag.appendChild(tile);
     }
 
-    el.seqRow.replaceChildren(frag);
+    if (frag) el.seqRow.replaceChildren(frag);
   }
 
   function buildKeypad(range) {
@@ -1220,6 +1222,7 @@
     canAdvance = false;
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
+    el.setupScreen.classList.add('is-returning');
     el.setupScreen.classList.remove('hidden');
   }
 
@@ -1252,22 +1255,16 @@
       sortSlots = Array(SORT_COUNT).fill(null);
       misplacedMask = Array(SORT_COUNT).fill(false);
 
-      el.sortWorkspace.classList.add('is-swapping');
       buildJarjestaDOM();
       renderJarjestaState(null);
-      requestAnimationFrame(() => {
-        el.sortWorkspace.classList.remove('is-swapping');
-      });
+      MatikkaUI.triggerSwap(el.sortWorkspace);
     } else {
       el.sortWorkspace.classList.add('hidden');
       el.seqWorkspace.classList.remove('hidden');
 
-      el.seqWorkspace.classList.add('is-swapping');
       renderStepCard(false);
       renderSeqTiles('initial');
-      requestAnimationFrame(() => {
-        el.seqWorkspace.classList.remove('is-swapping');
-      });
+      MatikkaUI.triggerSwap(el.seqWorkspace);
     }
 
     // Configure bottom dock
@@ -1460,7 +1457,7 @@
 
   window.addEventListener('keydown', (e) => {
     if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+      if (e.key === 'Escape') exitModalCtrl.close();
       return;
     }
 

@@ -1121,8 +1121,15 @@
     return el.stripWorkspace;
   }
 
+  function clearWorkspaceSwapping() {
+    el.stripWorkspace.classList.remove('is-swapping');
+    el.sameWorkspace.classList.remove('is-swapping');
+    el.matrixWorkspace.classList.remove('is-swapping');
+  }
+
   function loadNextTurn(animate = false) {
     clearTimeout(swapTimer);
+    swapTimer = 0;
 
     if (!isTeacherMode() && session.isDone()) {
       showEndScreen();
@@ -1130,8 +1137,10 @@
     }
 
     const activeWorkspace = getActiveWorkspace();
+    const shouldAnimate = animate && !MatikkaUI.prefersReducedMotion();
 
     const mount = () => {
+      swapTimer = 0;
       const key = isTeacherMode() ? nextTeacherKey() : session.current().key;
       currentItem = generateItem(key);
       turnState = {
@@ -1151,22 +1160,23 @@
         renderStripWorkspace(currentItem);
       }
 
-      if (animate) {
-        activeWorkspace.classList.remove('is-swapping');
-      }
+      clearWorkspaceSwapping();
     };
 
-    if (animate) {
+    if (shouldAnimate) {
       activeWorkspace.classList.add('is-swapping');
-      swapTimer = setTimeout(mount, 130);
+      swapTimer = setTimeout(mount, 120);
     } else {
       mount();
     }
   }
 
   function startSession() {
+    clearTimeout(swapTimer);
+    swapTimer = 0;
+    clearWorkspaceSwapping();
     el.endScreen.classList.add('hidden');
-    el.exitModal.classList.add('hidden');
+    if (exitModalCtrl) exitModalCtrl.close({ immediate: true });
     el.setupScreen.classList.add('hidden');
     el.gameScreen.classList.remove('hidden');
     el.gameScreen.classList.toggle('mode-teacher', isTeacherMode());
@@ -1196,9 +1206,12 @@
 
   function returnToSetup() {
     clearTimeout(swapTimer);
+    swapTimer = 0;
+    clearWorkspaceSwapping();
     el.endScreen.classList.add('hidden');
-    el.exitModal.classList.add('hidden');
+    if (exitModalCtrl) exitModalCtrl.close({ immediate: true });
     el.gameScreen.classList.add('hidden');
+    el.setupScreen.classList.add('is-returning');
     el.setupScreen.classList.remove('hidden');
     syncSetupState();
   }

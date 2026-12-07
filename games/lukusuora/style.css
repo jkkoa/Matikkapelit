@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: center;
   gap: clamp(10px, 1.6vw, 18px);
-  transition: opacity 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 180ms ease, transform 180ms var(--ease-out);
 }
 
 .prompt-row.is-swapping {
@@ -24,7 +24,7 @@
 
 .prompt-row.is-faded {
   opacity: 0;
-  transform: translateY(6px);
+  transform: translate3d(0, 6px, 0);
   pointer-events: none;
 }
 

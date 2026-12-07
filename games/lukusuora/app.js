@@ -134,7 +134,7 @@
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
 
-  MatikkaUI.wireExitModal({
+  const exitModalCtrl = MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,
     modal: el.exitModal,
     cancelBtn: el.btnModalCancel,
@@ -879,6 +879,7 @@
     cancelPendingDragFrame();
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
+    el.setupScreen.classList.add('is-returning');
     el.setupScreen.classList.remove('hidden');
   }
 
@@ -927,11 +928,8 @@
     renderAnchorLayer(range);
     renderActivePin(range);
 
-    el.promptRow.classList.add('is-swapping');
     renderPrompt(false, false);
-    requestAnimationFrame(() => {
-      el.promptRow.classList.remove('is-swapping');
-    });
+    MatikkaUI.triggerSwap(el.promptRow);
 
     // Configure bottom dock
     el.nextBar.classList.add('hidden');
@@ -1196,6 +1194,10 @@
 
   el.lineSvg.addEventListener('pointerup', endDrag);
   el.lineSvg.addEventListener('pointercancel', endDrag);
+  el.lineSvg.addEventListener('lostpointercapture', endDrag);
+  window.addEventListener('blur', () => {
+    if (isDragging) endDrag();
+  });
 
   /* ========================================================================
      EVENT LISTENERS & KEYBOARD SHORTCUTS (iPad + Clevertouch + Clicker)
@@ -1210,7 +1212,7 @@
 
   window.addEventListener('keydown', (e) => {
     if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+      if (e.key === 'Escape') exitModalCtrl.close();
       return;
     }
 
