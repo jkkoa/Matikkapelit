@@ -189,6 +189,53 @@ if (!fs.existsSync(swPath)) {
   }
 }
 
+/* 7. Motion tokens: no raw durations in shared/style.css or games/<id>/style.css (only shared/palette.css),
+ *    and no comma-list transition-duration/-timing-function overrides (use the --press-t / --press-e convention) */
+function stripCssComments(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+}
+
+const RAW_TIME_RE = /(?<![\w.-])\d*\.?\d+m?s\b/g;
+for (const { abs, rel } of allFiles) {
+  if (path.extname(rel).toLowerCase() !== '.css') continue;
+  if (rel === 'shared/palette.css') continue;
+  const isMotionScoped = rel === 'shared/style.css' || /^games\/[^/]+\/style\.css$/.test(rel);
+
+  const lines = stripCssComments(fs.readFileSync(abs, 'utf8')).split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (isMotionScoped) {
+      RAW_TIME_RE.lastIndex = 0;
+      const m = RAW_TIME_RE.exec(line);
+      if (m) {
+        fail(`Raw duration "${m[0]}" in ${rel}:${i + 1} (use var(--dur-*) from shared/palette.css)`);
+      }
+    }
+    const listMatch = line.match(/transition-(?:duration|timing-function)\s*:\s*([^;]+);/i);
+    if (listMatch && listMatch[1].includes(',')) {
+      fail(`Comma-list ${listMatch[0].split(':')[0].trim()} in ${rel}:${i + 1} (set --press-t / --press-e on the pressed state instead)`);
+    }
+  }
+}
+
+/* 8. Every *.css must have balanced braces (a dropped "}" silently swallows the rules after it) */
+for (const { abs, rel } of allFiles) {
+  if (path.extname(rel).toLowerCase() !== '.css') continue;
+  const text = stripCssComments(fs.readFileSync(abs, 'utf8'));
+  let depth = 0;
+  let line = 1;
+  for (const ch of text) {
+    if (ch === '\n') line += 1;
+    else if (ch === '{') depth += 1;
+    else if (ch === '}') depth -= 1;
+    if (depth < 0) {
+      fail(`Unbalanced "}" in ${rel}:${line}`);
+      break;
+    }
+  }
+  if (depth > 0) fail(`Unclosed "{" in ${rel} (${depth} missing "}")`);
+}
+
 if (errors.length > 0) {
   console.error(`\n[check-ui] ${REPO_NAME}: ${errors.length} violation(s) found:\n`);
   for (const err of errors) {

@@ -282,7 +282,7 @@
   function resetKeypadVisuals() {
     for (let i = 0; i < keypadBtns.length; i++) {
       const btn = keypadBtns[i];
-      btn.classList.remove('wrong', 'pressed');
+      btn.classList.remove('wrong', 'pressed', 'is-chosen');
       btn.disabled = true;
     }
   }
@@ -398,7 +398,8 @@
 
     phase = 'flashing';
     const duration = getFlashMs();
-    const openMs = MatikkaUI.prefersReducedMotion() ? 0 : 130;
+    // Exposure starts once the curtain is fully out of the way (slide, or fade under reduced motion)
+    const openMs = MatikkaUI.motionMs('--curtain-open', el.gameScreen);
 
     // Mount the target quantity while still concealed behind the closed curtain
     ensureStimulusMounted();
@@ -467,6 +468,7 @@
       renderProgress();
 
       setKeypadEnabled(false);
+      MatikkaUI.markChosen(btn);
       el.btnPeek.disabled = true;
 
       el.curtain.classList.add('open');

@@ -53,22 +53,48 @@ html, body {
   height: 100dvh;
 }
 
-/* Cross-document Hub <-> Game crossfade (progressive enhancement) */
+/* ==========================================================================
+   MOTION SYSTEM
+   - Durations/easings/distances are tokens in shared/palette.css; never raw ms here or in games/*.
+   - Distances use --rise-* / --zoom-* (zeroed by prefers-reduced-motion); fades & colour stay.
+   - PRESS CONVENTION for tactile keycaps (keeps the 3D lip's bottom edge pinned, zero flicker):
+       rest:    transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)),
+                            box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)),
+                            <colour props> var(--dur-fast) ease;
+       pressed: --press-t: var(--dur-press-in); --press-e: var(--ease-press);
+     transform + box-shadow share ONE timing, so face travel and lip shrink cancel out exactly.
+     Keep the box-shadow list shape (inset/outset order) identical between rest and pressed.
+   ========================================================================== */
+
+/* Cross-document Hub <-> Game crossfade + game icon morph (progressive enhancement) */
 @view-transition {
   navigation: auto;
 }
 
+::view-transition-group(*) {
+  animation-duration: var(--dur-emphasis);
+  animation-timing-function: var(--ease-out);
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 150ms;
+  animation-duration: var(--dur-quick);
   animation-timing-function: var(--ease-out);
+}
+
+/* Hub tile icon <-> setup aside icon share a name (--vt-icon: icon-<game id>); travel is skipped under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .game-tile-art > :is(svg, img),
+  .setup-aside-art > :is(svg, img) {
+    view-transition-name: var(--vt-icon, none);
+  }
 }
 
 /* Shared calm compositor-only keyframes (opacity + translate3d/scale only) */
 @keyframes screenSettle {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    transform: translate3d(0, var(--rise-md), 0);
   }
   to {
     opacity: 1;
@@ -79,7 +105,7 @@ html, body {
 @keyframes dockEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 4px, 0);
+    transform: translate3d(0, var(--rise-sm), 0);
   }
   to {
     opacity: 1;
@@ -100,7 +126,7 @@ html, body {
 @keyframes modalEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.97);
+    transform: translate3d(0, var(--rise-md), 0) scale(var(--zoom-xs));
   }
   to {
     opacity: 1;
@@ -115,19 +141,38 @@ html, body {
   }
   to {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.98);
+    transform: translate3d(0, var(--rise-sm), 0) scale(var(--zoom-xs));
   }
 }
 
 @keyframes cardEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.96);
+    transform: translate3d(0, var(--rise-lg), 0) scale(var(--zoom-sm));
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
+}
+
+/* Progress dot fill: sage disc grows from the centre of the ring */
+@keyframes dotFill {
+  from {
+    opacity: 0.5;
+    transform: scale(calc(1 - var(--motion) * 0.75));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Swap ghosts (fade-through snapshots made by UI.swapContent) never replay CSS motion */
+.swap-ghost,
+.swap-ghost * {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* Keyboard-only focus rings (never shown on pointer tap) */
@@ -243,12 +288,12 @@ html, body {
   text-align: left;
   contain: layout style;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 var(--lip-md) 0 0 var(--border-strong), var(--shadow-tile);
-  transition: transform var(--dur-press-out) var(--ease-out), border-color 110ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), border-color var(--dur-fast) ease;
 }
 
 @media (hover: hover) {
   .game-tile:hover {
-    transform: translate3d(0, -1px, 0);
+    transform: translate3d(0, calc(var(--motion) * -1px), 0);
     border-color: var(--brand);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 var(--lip-md) 0 0 var(--brand-border), var(--shadow-card);
   }
@@ -256,11 +301,11 @@ html, body {
 
 .game-tile:active,
 .game-tile.pressed {
-  transition-duration: var(--dur-press-in), 80ms;
-  transition-timing-function: var(--ease-press), ease;
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
   transform: translate3d(0, var(--lip-md), 0);
   border-color: var(--brand-deep);
-  box-shadow: 0 0 0 0 var(--brand-deep);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 0 var(--brand-deep);
 }
 
 .game-tile-art {
@@ -304,7 +349,7 @@ html, body {
 }
 
 .setup-screen.is-returning:not(.hidden) .setup-layout {
-  animation: screenSettle var(--dur-screen) var(--ease-out) backwards;
+  animation: screenSettle var(--dur-settle) var(--ease-out) backwards;
 }
 
 .setup-layout {
@@ -448,7 +493,7 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: transform var(--dur-press-out) var(--ease-out), background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .seg-btn.seg-tile {
@@ -477,8 +522,8 @@ html, body {
 
 .seg-btn:active:not(:disabled),
 .seg-btn.pressed:not(:disabled) {
-  transition-duration: var(--dur-press-in), 80ms, 80ms, 80ms;
-  transition-timing-function: var(--ease-press), ease, ease, ease;
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
   transform: translate3d(0, 1px, 0) scale(0.975);
 }
 
@@ -537,12 +582,12 @@ html, body {
   justify-content: center;
   gap: 8px;
   text-decoration: none;
-  transition: transform var(--dur-press-out) var(--ease-out), opacity 120ms ease, background-color 110ms ease, border-color 110ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), opacity var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
 :is(.btn-primary, .btn-brand, .btn-next, .btn-teacher, .btn-teacher-soft, .btn-secondary, .btn-danger):is(:active, .pressed):not(:disabled) {
-  transition-duration: var(--dur-press-in), 90ms, 80ms, 80ms;
-  transition-timing-function: var(--ease-press), ease, ease, ease;
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
 }
 
 .btn-primary {
@@ -670,13 +715,13 @@ html, body {
   padding: 0;
   flex-shrink: 0;
   text-decoration: none;
-  transition: transform var(--dur-press-out) var(--ease-out), background-color 110ms ease, border-color 110ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
 .icon-btn:active:not(:disabled),
 .icon-btn.pressed:not(:disabled) {
-  transition-duration: var(--dur-press-in), 80ms, 80ms;
-  transition-timing-function: var(--ease-press), ease, ease;
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
   transform: scale(0.94);
   background: var(--bg-game);
 }
@@ -728,17 +773,28 @@ html, body {
 }
 
 .prog-dot {
+  position: relative;
   width: clamp(14px, 1.5vw, 19px);
   height: clamp(14px, 1.5vw, 19px);
   border-radius: 50%;
   border: 2px solid var(--border-strong);
   background: var(--surface);
-  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  transition: transform var(--dur-settle) var(--ease-out), background-color var(--dur-settle) ease, border-color var(--dur-settle) ease;
 }
 
 .prog-dot.done {
-  background: var(--sage);
+  background: var(--surface);
   border-color: var(--sage);
+}
+
+/* Sage fill grows from the centre the moment an item is completed (one-shot, never on idle) */
+.prog-dot.done::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: var(--sage);
+  animation: dotFill var(--dur-emphasis) var(--ease-out) backwards;
 }
 
 .prog-dot.current {
@@ -773,7 +829,7 @@ html, body {
 }
 
 .game-screen:not(.hidden) .stage-zone {
-  animation: screenSettle var(--dur-screen) var(--ease-out) backwards;
+  animation: screenSettle var(--dur-settle) var(--ease-out) backwards;
 }
 
 .play-cluster {
@@ -832,7 +888,7 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: clamp(16px, 2.4vh, 28px) clamp(16px, 2.6vw, 34px);
-  transition: border-color 140ms ease, background-color 140ms ease;
+  transition: border-color var(--dur-quick) ease, background-color var(--dur-quick) ease;
 }
 
 .stage-card.state-correct {
@@ -893,15 +949,30 @@ html, body {
   height: var(--dock-h);
   width: min(100%, var(--stage-max, var(--stage-lg)));
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  /* One-cell stack: outgoing & incoming dock bars overlap in place (zero layout jump) */
+  display: grid;
+  grid-template: 'dock' minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
 }
 
-.answer-dock > :not(.hidden):not(#teacher-bar),
+/* Dock crossfade: the outgoing bar holds briefly (shows the chosen answer), then fades out while the
+   incoming bar rises in over the same window. Browsers without allow-discrete simply swap instantly. */
+.answer-dock > * {
+  grid-area: dock;
+  transition: opacity var(--dur-quick) var(--ease-in) var(--dur-fast), display var(--dur-quick) allow-discrete var(--dur-fast);
+}
+
+.answer-dock > .hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.answer-dock > :not(.hidden):not(#teacher-bar) {
+  animation: dockEnter var(--dur-quick) var(--ease-out) var(--dur-fast) backwards;
+}
+
 #teacher-bar > :not(.hidden) {
-  animation: dockEnter var(--dur-dock) var(--ease-out) backwards;
+  animation: dockEnter var(--dur-quick) var(--ease-out) backwards;
 }
 
 .dock-action-bar {
@@ -969,13 +1040,13 @@ html, body {
   line-height: 1;
   cursor: pointer;
   box-shadow: 0 var(--lip-md) 0 0 var(--border-strong), var(--shadow-btn);
-  transition: transform var(--dur-press-out) var(--ease-out), background-color 110ms ease, border-color 110ms ease, opacity 120ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
 
 .num-btn:active:not(:disabled),
 .num-btn.pressed:not(:disabled) {
-  transition-duration: var(--dur-press-in), 80ms, 80ms, 90ms;
-  transition-timing-function: var(--ease-press), ease, ease, ease;
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
   transform: translate3d(0, var(--lip-md), 0);
   box-shadow: 0 0 0 0 var(--brand);
   background: var(--brand-soft);
@@ -995,6 +1066,17 @@ html, body {
   color: var(--ink-faded);
   opacity: 1;
   box-shadow: none;
+}
+
+/* Chosen correct key stays readable in sage while the dock crossfades (cause -> effect) */
+.is-chosen:is(.num-btn, .sym-btn, .choice-btn),
+.is-chosen:is(.num-btn, .sym-btn, .choice-btn):disabled {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+  color: var(--sage-deep);
+  opacity: 1;
+  transform: translate3d(0, var(--lip-md), 0);
+  box-shadow: 0 0 0 0 var(--sage);
 }
 
 /* ==========================================================================
@@ -1052,12 +1134,12 @@ html, body {
 
 .modal-backdrop:not(.hidden),
 .end-backdrop:not(.hidden) {
-  animation: backdropEnter var(--dur-dock) var(--ease-out) backwards;
+  animation: backdropEnter var(--dur-quick) var(--ease-out) backwards;
 }
 
 .modal-backdrop.is-closing {
   pointer-events: none;
-  animation: backdropExit var(--dur-exit) var(--ease-press) forwards;
+  animation: backdropExit var(--dur-fast) var(--ease-in) forwards;
 }
 
 .modal-card {
@@ -1068,7 +1150,7 @@ html, body {
   box-shadow: var(--shadow-modal);
   padding: 28px 24px;
   text-align: center;
-  animation: modalEnter var(--dur-modal) var(--ease-out) backwards;
+  animation: modalEnter var(--dur-settle) var(--ease-out) backwards;
 }
 
 .modal-title {
@@ -1102,11 +1184,11 @@ html, body {
   align-items: center;
   gap: 18px;
   text-align: center;
-  animation: cardEnter 250ms var(--ease-out) backwards;
+  animation: cardEnter var(--dur-emphasis) var(--ease-out) backwards;
 }
 
 .modal-backdrop.is-closing .modal-card {
-  animation: modalExit var(--dur-exit) var(--ease-press) forwards;
+  animation: modalExit var(--dur-fast) var(--ease-in) forwards;
 }
 
 .end-art {
@@ -1221,13 +1303,5 @@ html, body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.01ms !important;
-  }
-}
+/* prefers-reduced-motion: handled by tokens. palette.css sets --motion: 0, which zeroes every
+   --rise-* / --zoom-* travel; fades, colour changes and direct press feedback remain. */

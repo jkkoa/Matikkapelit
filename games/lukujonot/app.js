@@ -1226,7 +1226,7 @@
     el.setupScreen.classList.remove('hidden');
   }
 
-  function prepareTurn() {
+  function prepareTurn(animate = false) {
     clearRetryTimer();
     cancelDrag(false);
 
@@ -1243,6 +1243,8 @@
     missCountThisTurn = 0;
     currentTurn = parseTurnKey(item.key);
 
+    // Fade-through: snapshot whichever workspace is showing before the new turn is rendered
+    const swap = MatikkaUI.beginSwap([el.sortWorkspace, el.seqWorkspace], { animate });
     renderProgress();
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
 
@@ -1257,15 +1259,14 @@
 
       buildJarjestaDOM();
       renderJarjestaState(null);
-      MatikkaUI.triggerSwap(el.sortWorkspace);
     } else {
       el.sortWorkspace.classList.add('hidden');
       el.seqWorkspace.classList.remove('hidden');
 
       renderStepCard(false);
       renderSeqTiles('initial');
-      MatikkaUI.triggerSwap(el.seqWorkspace);
     }
+    swap.commit();
 
     // Configure bottom dock
     el.nextBar.classList.add('hidden');
@@ -1298,7 +1299,7 @@
     });
   }
 
-  function completeCorrectPlayerTurn() {
+  function completeCorrectPlayerTurn(chosenBtn = null) {
     clearRetryTimer();
     cancelDrag(false);
     phase = 'verified';
@@ -1315,6 +1316,7 @@
       renderStepCard(true);
       renderSeqTiles('correct');
       setKeypadDisabled(true);
+      MatikkaUI.markChosen(chosenBtn);
     }
 
     el.confirmBar.classList.add('hidden');
@@ -1385,7 +1387,7 @@
     if (config.modeId !== 'player' || currentTurn.kind === 'sort') return;
 
     if (val === currentTurn.target) {
-      completeCorrectPlayerTurn();
+      completeCorrectPlayerTurn(btn);
       return;
     }
 
@@ -1432,7 +1434,7 @@
     if (session.isDone()) {
       finishRound();
     } else {
-      prepareTurn();
+      prepareTurn(true);
     }
   }
 

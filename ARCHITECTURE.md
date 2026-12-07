@@ -35,6 +35,13 @@ Sister app to **Kirjainpelit**. Reference document for adding future mini-games 
   - **Minimum text**: Kid-facing gameplay buttons are icon/numeral-only (`👁`, `✓`, `→`, `×`, `1–10`, pure mathematical `> = <`), with only the single-word `Enemmän` / `Vähemmän` pill in card-tap comparison mode. Teacher chrome uses 1-word Finnish labels (`Aloita`, `Näytä`, `Lopeta?`, `Jatka`, `Lopeta`, `Asetukset`, `Uudestaan`). Zero praise copy.
   - **Pure relational signs in `Vertailu`**: Uses clean mathematical signs (`>`, `=`, `<`) without crocodile illustrations.
   - **Unified tactile 3D keycaps**: Keycaps use `--lip-sm` (`2px`), `--lip-md` (`3px`), or `--lip-lg` (`4px`) bottom lips depressing smoothly via `translate3d` on `0ms` `pointerdown` (`MatikkaUI.bindFastTap`, zero layout reflow).
+  - **Pinned-lip press convention**: rest `transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, …) var(--press-e, …), <colours> var(--dur-fast) ease;` and pressed `--press-t: var(--dur-press-in); --press-e: var(--ease-press);`. `transform` + `box-shadow` share one timing, so the lip's bottom edge never moves (zero flicker). Keep the `box-shadow` list shape (inset/outset order) identical between rest and pressed. Never write comma-list `transition-duration` overrides.
+  - **Motion tokens (`shared/palette.css`, the only place raw durations live)**: `--dur-press-in` 55ms, `--dur-press-out` 120ms, `--dur-fast` 100ms, `--dur-quick` 150ms, `--dur-settle` 200ms, `--dur-emphasis` 250ms; `--ease-out`, `--ease-in`, `--ease-press`. Distances: `--rise-sm/md/lg` and `--zoom-xs/sm/md/lg`, all scaled by `--motion` (`1`, or `0` under `prefers-reduced-motion`: travel and zoom disappear, fades and colour changes stay). JS reads tokens via `MatikkaUI.motionMs()`.
+  - **Turn changes fade through (`MatikkaUI.swapContent` / `beginSwap`)**: the old content is snapshotted as an inert ghost that fades out (`--dur-fast`), then the new content fades/rises in (`--dur-quick`). Two quantities are never superimposed, and the DOM mutation stays synchronous. Pass `{ animate: false }` for the first turn of a session. `MatikkaUI.isSwapping(node)` guards taps on still-hidden content.
+  - **Dock crossfade**: `.answer-dock` is a one-cell grid; the outgoing bar holds for `--dur-fast` and then fades out while the incoming bar rises in (`display` with `allow-discrete`). The correct key is locked in sage via `MatikkaUI.markChosen(btn)` so the child sees cause → effect.
+  - **Progress dots**: a sage disc grows from the centre of the ring once, when an item is completed (dots are added/removed by delta, so they never replay).
+  - **Hub ↔ setup icon morph**: cross-document view transition; the hub tile's icon and `#setup-aside-art` share `--vt-icon: icon-<game id>` (only the tapped tile keeps its name when leaving the hub). New games must add `style="--vt-icon: icon-<id>"` on `#setup-aside-art`.
+  - **Teacher-only confirms act on release**: exit-modal `Jatka`/`Lopeta` use `bindFastTap(…, { on: 'up' })`; kid answers stay on `pointerdown`.
   - **No-shame feedback**: Never show red on child-facing answers. Eliminated/tried answers fade cleanly to muted neutral (`--ink-faded` on `--bg-game`); retry cards fill with `--ochre-soft` + `2.5px solid --ochre-deep`.
   - **Silent by design**: No audio engine or mute buttons.
   - **100% still when idle**: Zero ambient looping animations; tactile animations run only on interaction.
@@ -63,16 +70,16 @@ Sister app to **Kirjainpelit**. Reference document for adding future mini-games 
 | `shared/math.css` | — | Math-only `.qty-hands` / `.qty-hand` finger quantity layout linked by `subitisaatio` and `lukumaarien-vertailu`. |
 | `shared/scheduler.js` | `MatikkaScheduler` | Zero-PII within-session expanding-retrieval queue (lag 2 -> lag 4–5 on miss/assist, capped safely). |
 | `shared/quantities.js` | `MatikkaQuantities` | Crisp renderer for ThinkMath `var(--ink)` `tenframe` (`Ruudukko`), `subgroups` (`Pisteet`), round `dots` (`Lautaset`), `dice` (`Nopat`), approved `.webp` `fingers` (`Sormet`), and `numeral` (`Numerot`, `1–20`). |
-| `shared/ui.js` | `MatikkaUI` | Shared SVG icons (`ICON_CHECK`, etc.) + monochrome `FORMAT_ICONS`, themed `END_BADGE`, 0ms `bindFastTap`, scroll-safe `bindFastLink`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
+| `shared/ui.js` | `MatikkaUI` | Shared SVG icons (`ICON_CHECK`, etc.) + monochrome `FORMAT_ICONS`, themed `END_BADGE`, 0ms `bindFastTap` (`on: 'up'` option), scroll-safe `bindFastLink`, `renderProgressDots`, single-step exit modal wiring, fade-through `swapContent`/`beginSwap`/`isSwapping`, `markChosen`, `motionMs`, SW registration. |
 | `shared/hub-icons.js` | `MatikkaHubIcons` | Clean theme-neutral inline SVG activity icons (CSS var fills) for the hub and setup aside. |
 | `shared/games.js` | `MATIKKA_GAMES` | Plug-in game registry rendered by root `index.html`. |
 | `shared/preview.html` | — | Dev-only visual specimen (excluded from `index.html` and `sw.js`). |
-| `scripts/check-ui.mjs` | — | Zero-dependency guardrail script verifying sibling CSS parity, token hygiene, `Tila`-last order, and `sw.js` precache completeness. |
+| `scripts/check-ui.mjs` | — | Zero-dependency guardrail script verifying sibling CSS parity, token hygiene (colours, radii, motion durations, no comma-list timing overrides), balanced CSS braces, `Tila`-last order, and `sw.js` precache completeness. |
 
 ## Adding a New Game Checklist
 
 1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="cool">`, font preloads, split-panel `.setup-layout` with `Tila` (`#setup-mode`) last, `#setup-aside-art`, `.game-screen` + `.play-cluster.stage-{sm,md,lg}`, bottom `.game-horizon` wave, and `<div id="end-art-badge" class="end-art-badge">` populated from `MatikkaUI.END_BADGE`), `style.css`, `app.js` linking `../../shared/palette.css`, `../../shared/style.css`, `../../shared/hub-icons.js`, and needed `../../shared/*.js`.
-2. Add a clean functional activity SVG icon for `<id>` in `shared/hub-icons.js` (using `var(--brand)` / `var(--brand-deep)`) and inject it into `#setup-aside-art`.
+2. Add a clean functional activity SVG icon for `<id>` in `shared/hub-icons.js` (using `var(--brand)` / `var(--brand-deep)`) and inject it into `#setup-aside-art` (which carries `style="--vt-icon: icon-<id>"` for the hub icon morph).
 3. Add the game entry (`ready: true`) to `shared/games.js`.
 4. Add the new files (`./games/<id>/...`) to `sw.js` (`CORE_ASSETS`) and bump `CACHE_NAME`.
 5. Run `node scripts/check-ui.mjs` and verify zero violations before committing.

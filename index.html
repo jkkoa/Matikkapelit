@@ -54,8 +54,8 @@
       const readyGames = (window.MATIKKA_GAMES || []).filter(g => g.ready);
 
       grid.innerHTML = readyGames.map(game => `
-        <a class="game-tile" href="${game.href}">
-          <div class="game-tile-art">
+        <a class="game-tile" href="${game.href}" data-game="${game.id}">
+          <div class="game-tile-art" style="--vt-icon: icon-${game.id}">
             ${window.MatikkaHubIcons.render(game.id)}
           </div>
           <h2 class="game-tile-title">${game.title}</h2>
@@ -63,6 +63,20 @@
       `).join('');
 
       grid.querySelectorAll('.game-tile').forEach(window.MatikkaUI.bindFastLink);
+
+      // Icon morph: when leaving the hub, only the tapped tile keeps its view-transition name
+      // (every tile is named on arrival so the returning game's icon can land in its tile)
+      const keepOnlyTileName = (e) => {
+        const tile = e.target.closest('.game-tile');
+        if (!tile) return;
+        grid.querySelectorAll('.game-tile').forEach((t) => {
+          const art = t.querySelector('.game-tile-art');
+          if (t === tile) art.style.setProperty('--vt-icon', `icon-${t.dataset.game}`);
+          else art.style.removeProperty('--vt-icon');
+        });
+      };
+      grid.addEventListener('pointerdown', keepOnlyTileName, { capture: true, passive: true });
+      grid.addEventListener('click', keepOnlyTileName, { capture: true });
     })();
   </script>
 </body>
