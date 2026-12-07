@@ -11,12 +11,6 @@
   align-items: center;
   justify-content: center;
   gap: clamp(12px, 2vh, 22px);
-  transition: opacity 160ms ease, transform 160ms var(--ease-out);
-}
-
-.sort-workspace.is-swapping {
-  opacity: 0;
-  transform: scale(0.98);
 }
 
 /* Aligned 4-column stacked unit-block magnitude cue directly above sort slots */
@@ -58,7 +52,7 @@
 }
 
 .sort-bank {
-  transition: opacity 180ms ease;
+  transition: opacity var(--dur-settle) ease;
 }
 
 .sort-bank.is-faded {
@@ -92,7 +86,7 @@
   padding: 0;
   cursor: default;
   touch-action: none;
-  transition: transform var(--dur-press-out) var(--ease-out), background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .sort-slot.is-next-target {
@@ -104,7 +98,7 @@
   border-style: solid;
   border-color: var(--brand);
   background: var(--brand-soft);
-  transform: scale(1.05);
+  transform: scale(calc(1 + var(--motion) * 0.05));
 }
 
 .sort-slot.is-filled {
@@ -118,8 +112,8 @@
 
 .sort-slot.is-filled:active,
 .sort-slot.is-filled.pressed {
-  transition-duration: var(--dur-press-in), 80ms, 80ms, 80ms;
-  transition-timing-function: var(--ease-press), ease, ease, ease;
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
   transform: translate3d(0, var(--lip-md), 0);
   box-shadow: 0 1px 0 0 var(--brand-deep);
 }
@@ -183,13 +177,13 @@
   cursor: grab;
   touch-action: none;
   box-shadow: 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
-  transition: transform var(--dur-press-out) var(--ease-out), background-color 110ms ease, border-color 110ms ease, opacity 120ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
 
 .bank-tile:active:not(:disabled),
 .bank-tile.pressed:not(:disabled) {
-  transition-duration: var(--dur-press-in), 80ms, 80ms, 90ms;
-  transition-timing-function: var(--ease-press), ease, ease, ease;
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
   transform: translate3d(0, var(--lip-md), 0);
   box-shadow: 0 1px 0 0 var(--brand);
   border-color: var(--brand);
@@ -240,12 +234,6 @@
   align-items: center;
   justify-content: center;
   gap: clamp(22px, 3.8vh, 38px);
-  transition: opacity 160ms ease, transform 160ms var(--ease-out);
-}
-
-.seq-workspace.is-swapping {
-  opacity: 0;
-  transform: scale(0.98);
 }
 
 /* Single step card in Askeleet — mirrors Lukusuora .target-chip */
@@ -265,12 +253,12 @@
   justify-content: center;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  transition: opacity 160ms ease, transform 160ms var(--ease-out), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: opacity var(--dur-quick) ease, transform var(--dur-quick) var(--ease-out), background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, color var(--dur-quick) ease;
 }
 
 .step-chip.is-concealed {
   opacity: 0;
-  transform: translate3d(0, 6px, 0);
+  transform: translate3d(0, var(--rise-md), 0);
   pointer-events: none;
 }
 
@@ -316,7 +304,7 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+  transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 
 .seq-tile.is-missing {
@@ -348,7 +336,7 @@
 }
 
 .reveal-fade {
-  animation: seqFadeIn 160ms ease-out both;
+  animation: seqFadeIn var(--dur-quick) var(--ease-out) backwards;
 }
 
 @keyframes seqFadeIn {
@@ -416,19 +404,5 @@
   .sort-slot,
   .bank-tile {
     height: 68px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-fade {
-    animation: none;
-  }
-  .sort-workspace,
-  .seq-workspace,
-  .step-chip,
-  .sort-slot,
-  .bank-tile,
-  .seq-tile {
-    transition: none;
   }
 }

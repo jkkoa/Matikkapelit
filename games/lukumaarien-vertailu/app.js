@@ -447,7 +447,7 @@
     resetSlotVisuals();
 
     for (const btn of el.symbolBtns) {
-      btn.classList.remove('wrong', 'pressed');
+      btn.classList.remove('wrong', 'pressed', 'is-chosen');
       btn.disabled = false;
     }
 
@@ -468,7 +468,7 @@
     }
   }
 
-  function prepareTurn() {
+  function prepareTurn(animate = false) {
     const item = session.current();
     if (!item) {
       finishRound();
@@ -500,12 +500,14 @@
     const activeFormats = getActiveFormats();
     [leftFmt, rightFmt] = pickFormatsForPair(activeFormats);
 
+    // Fade-through: snapshot the old quantities (as shown, incl. dimmed tried card) before resetting
+    const swap = MatikkaUI.beginSwap([el.stimLeft, el.stimRight], { animate });
     renderProgress();
     resetTurnUI();
 
     el.stimLeft.innerHTML = MatikkaQuantities.render(leftVal, leftFmt);
     el.stimRight.innerHTML = MatikkaQuantities.render(rightVal, rightFmt);
-    MatikkaUI.triggerSwap([el.stimLeft, el.stimRight]);
+    swap.commit();
   }
 
   function enableAdvanceNextFrame() {
@@ -560,12 +562,13 @@
     }
   }
 
-  function completeCorrectPlayerTurn() {
+  function completeCorrectPlayerTurn(chosenBtn = null) {
     phase = 'verified';
     session.record({ correct: !hadMissThisTurn, assisted: false });
     renderProgress();
 
     for (const btn of el.symbolBtns) btn.disabled = true;
+    MatikkaUI.markChosen(chosenBtn);
 
     revealComparison(false);
 
@@ -606,7 +609,7 @@
     if (config.modeId !== 'player' || config.taskId !== 'symbol') return;
 
     if (rel === correctRel) {
-      completeCorrectPlayerTurn();
+      completeCorrectPlayerTurn(btn);
     } else {
       handleMiss(btn);
     }
@@ -647,7 +650,7 @@
     if (session.isDone()) {
       finishRound();
     } else {
-      prepareTurn();
+      prepareTurn(true);
     }
   }
 
@@ -669,11 +672,12 @@
     });
   }
 
+  // Ignore taps while a card's new quantity is still behind its fading ghost (never answer unseen)
   MatikkaUI.bindFastTap(el.cardLeft, () => handleCardTap('left', el.cardLeft), {
-    guard: () => el.cardLeft.classList.contains('tappable')
+    guard: () => el.cardLeft.classList.contains('tappable') && !MatikkaUI.isSwapping(el.stimLeft)
   });
   MatikkaUI.bindFastTap(el.cardRight, () => handleCardTap('right', el.cardRight), {
-    guard: () => el.cardRight.classList.contains('tappable')
+    guard: () => el.cardRight.classList.contains('tappable') && !MatikkaUI.isSwapping(el.stimRight)
   });
 
   MatikkaUI.bindFastTap(el.btnNext, nextTurn);

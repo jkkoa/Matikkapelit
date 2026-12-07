@@ -675,7 +675,6 @@
     hadMistake: false,
     solved: false
   };
-  let swapTimer = 0;
 
   function isTeacherMode() {
     return config.modeId === 'teacher';
@@ -860,6 +859,7 @@
         session.record({ correct: !turnState.hadMistake });
         updateProgress();
 
+        MatikkaUI.markChosen(btn);
         el.choicePad.classList.add('hidden');
         el.nextBar.classList.remove('hidden');
       }
@@ -1054,6 +1054,7 @@
       session.record({ correct: !turnState.hadMistake });
       updateProgress();
 
+      MatikkaUI.markChosen(btn);
       el.choicePad.classList.add('hidden');
       el.nextBar.classList.remove('hidden');
     } else {
@@ -1121,26 +1122,18 @@
     return el.stripWorkspace;
   }
 
-  function clearWorkspaceSwapping() {
-    el.stripWorkspace.classList.remove('is-swapping');
-    el.sameWorkspace.classList.remove('is-swapping');
-    el.matrixWorkspace.classList.remove('is-swapping');
-  }
-
   function loadNextTurn(animate = false) {
-    clearTimeout(swapTimer);
-    swapTimer = 0;
+    const activeWorkspace = getActiveWorkspace();
+    // A turn change is already fading through: ignore repeat taps/keys so no item is ever skipped
+    if (animate && MatikkaUI.isSwapping(activeWorkspace)) return;
 
     if (!isTeacherMode() && session.isDone()) {
       showEndScreen();
       return;
     }
 
-    const activeWorkspace = getActiveWorkspace();
-    const shouldAnimate = animate && !MatikkaUI.prefersReducedMotion();
-
-    const mount = () => {
-      swapTimer = 0;
+    // Fade-through: old pattern fades out, new one fades in right after (synchronous mount)
+    MatikkaUI.swapContent(activeWorkspace, () => {
       const key = isTeacherMode() ? nextTeacherKey() : session.current().key;
       currentItem = generateItem(key);
       turnState = {
@@ -1159,22 +1152,10 @@
       } else {
         renderStripWorkspace(currentItem);
       }
-
-      clearWorkspaceSwapping();
-    };
-
-    if (shouldAnimate) {
-      activeWorkspace.classList.add('is-swapping');
-      swapTimer = setTimeout(mount, 120);
-    } else {
-      mount();
-    }
+    }, { animate });
   }
 
   function startSession() {
-    clearTimeout(swapTimer);
-    swapTimer = 0;
-    clearWorkspaceSwapping();
     el.endScreen.classList.add('hidden');
     if (exitModalCtrl) exitModalCtrl.close({ immediate: true });
     el.setupScreen.classList.add('hidden');
@@ -1205,9 +1186,6 @@
   }
 
   function returnToSetup() {
-    clearTimeout(swapTimer);
-    swapTimer = 0;
-    clearWorkspaceSwapping();
     el.endScreen.classList.add('hidden');
     if (exitModalCtrl) exitModalCtrl.close({ immediate: true });
     el.gameScreen.classList.add('hidden');

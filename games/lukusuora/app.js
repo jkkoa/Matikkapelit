@@ -883,7 +883,7 @@
     el.setupScreen.classList.remove('hidden');
   }
 
-  function prepareTurn() {
+  function prepareTurn(animate = false) {
     const item = session.current();
     if (!item) {
       finishRound();
@@ -928,8 +928,7 @@
     renderAnchorLayer(range);
     renderActivePin(range);
 
-    renderPrompt(false, false);
-    MatikkaUI.triggerSwap(el.promptRow);
+    MatikkaUI.swapContent(el.promptRow, () => renderPrompt(false, false), { animate });
 
     // Configure bottom dock
     el.nextBar.classList.add('hidden');
@@ -962,7 +961,7 @@
     });
   }
 
-  function completeCorrectPlayerTurn() {
+  function completeCorrectPlayerTurn(chosenBtn = null) {
     const range = getRange();
     phase = 'verified';
     isDragging = false;
@@ -981,6 +980,7 @@
     renderVerifiedTarget(range, false);
 
     setKeypadDisabled(true);
+    MatikkaUI.markChosen(chosenBtn);
     el.confirmBar.classList.add('hidden');
     el.keypad.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
@@ -1018,7 +1018,7 @@
     if (config.modeId !== 'player' || config.taskId !== 'arvioi') return;
 
     if (val === targetVal) {
-      completeCorrectPlayerTurn();
+      completeCorrectPlayerTurn(btn);
       return;
     }
 
@@ -1065,7 +1065,7 @@
     if (session.isDone()) {
       finishRound();
     } else {
-      prepareTurn();
+      prepareTurn(true);
     }
   }
 

@@ -88,38 +88,167 @@ window.MatikkaUI = (() => {
     return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
   }
 
-  /* Double-rAF swap reveal so WebKit/Chromium never coalesce .is-swapping into a hard cut */
-  const swapRafs = new WeakMap();
-  function triggerSwap(target) {
-    const nodes = Array.isArray(target) ? target : [target];
-    for (const node of nodes) {
-      if (!node) continue;
-      const prev = swapRafs.get(node);
-      if (prev) {
-        cancelAnimationFrame(prev.r1);
-        cancelAnimationFrame(prev.r2);
-        swapRafs.delete(node);
-      }
-      if (prefersReducedMotion()) {
-        node.classList.remove('is-swapping');
-        continue;
-      }
-      node.classList.add('is-swapping');
-      const state = { r1: 0, r2: 0 };
-      state.r1 = requestAnimationFrame(() => {
-        state.r2 = requestAnimationFrame(() => {
-          swapRafs.delete(node);
-          node.classList.remove('is-swapping');
-        });
+  /* Motion tokens live in shared/palette.css; JS reads them so CSS and JS timing never drift */
+  function motionMs(name, el = document.documentElement) {
+    const raw = getComputedStyle(el).getPropertyValue(name).trim();
+    const n = parseFloat(raw);
+    if (!Number.isFinite(n)) return 0;
+    return /ms$/i.test(raw) ? n : n * 1000;
+  }
+
+  let tokenCache = null;
+  function motionTokens() {
+    if (tokenCache) return tokenCache;
+    const cs = getComputedStyle(document.documentElement);
+    const motion = parseFloat(cs.getPropertyValue('--motion'));
+    tokenCache = {
+      fast: motionMs('--dur-fast') || 100,
+      quick: motionMs('--dur-quick') || 150,
+      motion: Number.isFinite(motion) ? motion : 1,
+      easeOut: cs.getPropertyValue('--ease-out').trim() || 'ease-out',
+      easeIn: cs.getPropertyValue('--ease-in').trim() || 'ease-in'
+    };
+    return tokenCache;
+  }
+  if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+    reducedMotionQuery.addEventListener('change', () => { tokenCache = null; });
+  }
+
+  /* FADE-THROUGH CONTENT SWAP (turn changes)
+   * The outgoing content is snapshotted as an inert ghost that fades out (--dur-fast); the incoming
+   * content then fades/rises in (--dur-quick). Two quantities are never superimposed, and the DOM
+   * mutation itself stays synchronous, so game state and DOM never drift apart. */
+  const swapStates = new WeakMap();
+
+  function clearSwap(node) {
+    const prev = swapStates.get(node);
+    if (!prev) return;
+    swapStates.delete(node);
+    clearTimeout(prev.timer);
+    if (prev.ghost) prev.ghost.remove();
+    if (prev.reveal) prev.reveal.cancel();
+    node.style.removeProperty('opacity');
+    node.style.removeProperty('pointer-events');
+  }
+
+  function makeGhost(node) {
+    if (!node.isConnected || node.getClientRects().length === 0) return null;
+    // Bake state-driven looks (e.g. a dimmed, already-tried card) so the ghost fades from what was on screen
+    const cs = getComputedStyle(node);
+    const ghost = node.cloneNode(true);
+    ghost.removeAttribute('id');
+    ghost.querySelectorAll('[id]').forEach((n) => {
+      if (!n.closest('svg')) n.removeAttribute('id');
+    });
+    ghost.classList.add('swap-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    Object.assign(ghost.style, {
+      position: 'absolute',
+      left: '0px',
+      top: '0px',
+      width: `${node.offsetWidth}px`,
+      height: `${node.offsetHeight}px`,
+      margin: '0',
+      pointerEvents: 'none',
+      transform: 'none',
+      translate: 'none',
+      filter: cs.filter
+    });
+    ghost.dataset.fromOpacity = cs.opacity;
+    node.after(ghost);
+    // Measure against the ghost's real containing block, wherever it is
+    const nodeRect = node.getBoundingClientRect();
+    const ghostRect = ghost.getBoundingClientRect();
+    ghost.style.left = `${nodeRect.left - ghostRect.left}px`;
+    ghost.style.top = `${nodeRect.top - ghostRect.top}px`;
+    return ghost;
+  }
+
+  /* Two-phase swap for content that arrives later (e.g. an image still decoding):
+     const swap = beginSwap(node); ...mutate when ready...; swap.commit(); */
+  function beginSwap(target, { animate = true } = {}) {
+    const nodes = (Array.isArray(target) ? target : [target]).filter(Boolean);
+    const started = performance.now();
+    const t = motionTokens();
+    const entries = nodes.map((node) => {
+      clearSwap(node);
+      if (!animate) return { node, state: null };
+      const ghost = makeGhost(node);
+      if (!ghost) return { node, state: null };
+      ghost.animate([{ opacity: Number(ghost.dataset.fromOpacity) || 1 }, { opacity: 0 }], {
+        duration: t.fast,
+        easing: t.easeIn,
+        fill: 'forwards'
       });
-      swapRafs.set(node, state);
+      node.style.opacity = '0';
+      node.style.pointerEvents = 'none';
+      const state = { ghost, reveal: null, timer: 0, blocking: true };
+      swapStates.set(node, state);
+      return { node, state };
+    });
+
+    let committed = false;
+    return {
+      commit() {
+        if (committed) return;
+        committed = true;
+        const tk = motionTokens();
+        for (const { node, state } of entries) {
+          if (!state || swapStates.get(node) !== state) continue;
+          const delay = Math.max(0, tk.fast - (performance.now() - started));
+          node.style.removeProperty('opacity');
+          state.reveal = node.animate(
+            [
+              { opacity: 0, translate: `0 ${6 * tk.motion}px` },
+              { opacity: 1, translate: '0 0' }
+            ],
+            { duration: tk.quick, delay, easing: tk.easeOut, fill: 'backwards' }
+          );
+          state.timer = setTimeout(() => {
+            state.blocking = false;
+            node.style.removeProperty('pointer-events');
+            if (state.ghost) {
+              state.ghost.remove();
+              state.ghost = null;
+            }
+          }, delay);
+          state.reveal.finished.then(() => {
+            if (swapStates.get(node) === state) swapStates.delete(node);
+          }, () => {});
+        }
+      }
+    };
+  }
+
+  function swapContent(target, mutate, opts = {}) {
+    const swap = beginSwap(target, opts);
+    try {
+      if (typeof mutate === 'function') mutate();
+    } finally {
+      swap.commit();
     }
   }
 
-  /* 0ms iPad pointerdown tap with physical hold/release & keyboard click fallback */
+  /* True while a swapped node is still hidden behind its fading ghost (ignore taps on unseen content) */
+  function isSwapping(node) {
+    const state = node ? swapStates.get(node) : null;
+    return Boolean(state && state.blocking);
+  }
+
+  /* Keep the correct key visibly locked-in (sage) while the dock crossfades away */
+  function markChosen(btn) {
+    if (!btn) return;
+    btn.classList.add('is-chosen');
+    btn.disabled = true;
+  }
+
+  /* 0ms iPad pointerdown tap with physical hold/release & keyboard click fallback.
+     opts.on = 'up' fires on release inside the button instead (teacher-only destructive confirms). */
   function bindFastTap(node, handler, opts = {}) {
     if (!node) return;
     const guard = typeof opts.guard === 'function' ? opts.guard : null;
+    const fireOnUp = opts.on === 'up';
     let lastTouchTime = 0;
     let pressTimer = 0;
     let activePointerId = null;
@@ -136,7 +265,7 @@ window.MatikkaUI = (() => {
 
     const scheduleUnpress = (delay) => {
       clearTimeout(pressTimer);
-      if (delay <= 0 || prefersReducedMotion()) {
+      if (delay <= 0) {
         node.classList.remove('pressed');
       } else {
         pressTimer = setTimeout(() => {
@@ -144,6 +273,13 @@ window.MatikkaUI = (() => {
           node.classList.remove('pressed');
         }, delay);
       }
+    };
+
+    const releasedInside = (ev) => {
+      if (typeof ev.clientX !== 'number') return false;
+      const rect = node.getBoundingClientRect();
+      return ev.clientX >= rect.left - 4 && ev.clientX <= rect.right + 4
+        && ev.clientY >= rect.top - 4 && ev.clientY <= rect.bottom + 4;
     };
 
     node.addEventListener('pointerdown', (e) => {
@@ -164,6 +300,10 @@ window.MatikkaUI = (() => {
         lastTouchTime = releaseNow;
         clearRelease();
         scheduleUnpress(Math.max(0, 70 - (releaseNow - pressStart)));
+        if (fireOnUp && ev.type === 'pointerup' && releasedInside(ev)) {
+          if (node.disabled || (guard && !guard())) return;
+          handler(ev);
+        }
       };
       window.addEventListener('pointerup', onRelease, { passive: true });
       window.addEventListener('pointercancel', onRelease, { passive: true });
@@ -174,7 +314,7 @@ window.MatikkaUI = (() => {
         window.removeEventListener('blur', onRelease);
       };
 
-      handler(e);
+      if (!fireOnUp) handler(e);
     });
 
     node.addEventListener('click', (e) => {
@@ -290,14 +430,14 @@ window.MatikkaUI = (() => {
     }
 
     container.classList.remove('hidden');
-    if (container.children.length !== total) {
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i < total; i++) {
-        const span = document.createElement('span');
-        span.className = 'prog-dot';
-        frag.appendChild(span);
-      }
-      container.replaceChildren(frag);
+    // Grow/shrink by delta so already-done dots never replay their one-shot fill animation
+    while (container.children.length < total) {
+      const span = document.createElement('span');
+      span.className = 'prog-dot';
+      container.appendChild(span);
+    }
+    while (container.children.length > total) {
+      container.lastElementChild.remove();
     }
 
     for (let i = 0; i < total; i++) {
@@ -351,8 +491,8 @@ window.MatikkaUI = (() => {
 
     const close = (opts = {}) => {
       if (modal.classList.contains('hidden')) return;
-      if (opts.immediate || prefersReducedMotion()) {
-        if (opts.immediate) restoreFocusEl = null;
+      if (opts.immediate) {
+        restoreFocusEl = null;
         finishHide();
         return;
       }
@@ -365,16 +505,17 @@ window.MatikkaUI = (() => {
       };
       modal.addEventListener('animationend', onEnd);
       detachCloseEnd = () => modal.removeEventListener('animationend', onEnd);
-      closeTimer = setTimeout(finishHide, 160);
+      closeTimer = setTimeout(finishHide, motionMs('--dur-fast') + 60);
     };
 
     bindFastTap(triggerBtn, open);
-    bindFastTap(cancelBtn, () => close());
+    // Teacher-only confirms act on release inside the button: an accidental brush on a 65" board never quits
+    bindFastTap(cancelBtn, () => close(), { on: 'up' });
     bindFastTap(confirmBtn, () => {
       if (modal.classList.contains('is-closing')) return;
       close({ immediate: true });
       if (typeof onConfirm === 'function') onConfirm();
-    });
+    }, { on: 'up' });
     modal.addEventListener('pointerdown', (e) => {
       if (e.target !== modal || !e.isPrimary || e.button > 0) return;
       e.preventDefault();
@@ -401,7 +542,11 @@ window.MatikkaUI = (() => {
     FORMAT_ICONS,
     END_BADGE,
     prefersReducedMotion,
-    triggerSwap,
+    motionMs,
+    swapContent,
+    beginSwap,
+    isSwapping,
+    markChosen,
     registerSW,
     bindFastTap,
     bindFastLink,

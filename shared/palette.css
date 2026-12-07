@@ -52,15 +52,34 @@
   --focus-offset: 3px;
   --focus-width: 3px;
 
-  /* Subtle motion tokens (compositor-only, calm & responsive) */
+  /* Motion tokens (calm & responsive). The ONLY place raw durations live:
+   * shared/style.css and games/<id>/style.css must use these (scripts/check-ui.mjs). */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-press: cubic-bezier(0.2, 0, 0, 1);
-  --dur-press-in: 55ms;
-  --dur-press-out: 120ms;
-  --dur-dock: 150ms;
-  --dur-screen: 170ms;
-  --dur-exit: 115ms;
-  --dur-modal: 200ms;
+  --dur-press-in: 55ms;    /* keycap goes down */
+  --dur-press-out: 120ms;  /* keycap springs back */
+  --dur-fast: 100ms;       /* colour/state changes, exits, short holds */
+  --dur-quick: 150ms;      /* content swaps, dock, backdrops */
+  --dur-settle: 200ms;     /* screens, modal, pops */
+  --dur-emphasis: 250ms;   /* end card, chip morphs, element morphs */
+
+  /* Motion distance: 1 = full movement, 0 under prefers-reduced-motion.
+   * Fades and colour changes always stay; only travel and zoom are removed. */
+  --motion: 1;
+  --rise-sm: calc(var(--motion) * 4px);
+  --rise-md: calc(var(--motion) * 6px);
+  --rise-lg: calc(var(--motion) * 12px);
+  --zoom-xs: calc(1 - var(--motion) * 0.02);
+  --zoom-sm: calc(1 - var(--motion) * 0.04);
+  --zoom-md: calc(1 - var(--motion) * 0.1);
+  --zoom-lg: calc(1 - var(--motion) * 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+  }
 }
 
 /* ==========================================================================
