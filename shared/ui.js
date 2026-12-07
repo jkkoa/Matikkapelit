@@ -80,27 +80,110 @@ window.MatikkaUI = (() => {
     }
   }
 
-  /* 0ms iPad pointerdown tap with visual depression & keyboard click fallback */
-  function bindFastTap(node, handler) {
+  const reducedMotionQuery = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+
+  function prefersReducedMotion() {
+    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
+  /* Double-rAF swap reveal so WebKit/Chromium never coalesce .is-swapping into a hard cut */
+  const swapRafs = new WeakMap();
+  function triggerSwap(target) {
+    const nodes = Array.isArray(target) ? target : [target];
+    for (const node of nodes) {
+      if (!node) continue;
+      const prev = swapRafs.get(node);
+      if (prev) {
+        cancelAnimationFrame(prev.r1);
+        cancelAnimationFrame(prev.r2);
+        swapRafs.delete(node);
+      }
+      if (prefersReducedMotion()) {
+        node.classList.remove('is-swapping');
+        continue;
+      }
+      node.classList.add('is-swapping');
+      const state = { r1: 0, r2: 0 };
+      state.r1 = requestAnimationFrame(() => {
+        state.r2 = requestAnimationFrame(() => {
+          swapRafs.delete(node);
+          node.classList.remove('is-swapping');
+        });
+      });
+      swapRafs.set(node, state);
+    }
+  }
+
+  /* 0ms iPad pointerdown tap with physical hold/release & keyboard click fallback */
+  function bindFastTap(node, handler, opts = {}) {
     if (!node) return;
+    const guard = typeof opts.guard === 'function' ? opts.guard : null;
     let lastTouchTime = 0;
     let pressTimer = 0;
+    let activePointerId = null;
+    let pressStart = 0;
+    let detachRelease = null;
+
+    const clearRelease = () => {
+      if (detachRelease) {
+        detachRelease();
+        detachRelease = null;
+      }
+      activePointerId = null;
+    };
+
+    const scheduleUnpress = (delay) => {
+      clearTimeout(pressTimer);
+      if (delay <= 0 || prefersReducedMotion()) {
+        node.classList.remove('pressed');
+      } else {
+        pressTimer = setTimeout(() => {
+          pressTimer = 0;
+          node.classList.remove('pressed');
+        }, delay);
+      }
+    };
 
     node.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary || e.button > 0) return;
-      if (node.disabled) return;
-      lastTouchTime = performance.now();
+      if (node.disabled || (guard && !guard())) return;
+      const now = performance.now();
+      lastTouchTime = now;
+      pressStart = now;
       e.preventDefault();
       clearTimeout(pressTimer);
+      clearRelease();
+      activePointerId = e.pointerId;
       node.classList.add('pressed');
+
+      const onRelease = (ev) => {
+        if (ev.type !== 'blur' && ev.pointerId !== activePointerId) return;
+        const releaseNow = performance.now();
+        lastTouchTime = releaseNow;
+        clearRelease();
+        scheduleUnpress(Math.max(0, 70 - (releaseNow - pressStart)));
+      };
+      window.addEventListener('pointerup', onRelease, { passive: true });
+      window.addEventListener('pointercancel', onRelease, { passive: true });
+      window.addEventListener('blur', onRelease, { passive: true });
+      detachRelease = () => {
+        window.removeEventListener('pointerup', onRelease);
+        window.removeEventListener('pointercancel', onRelease);
+        window.removeEventListener('blur', onRelease);
+      };
+
       handler(e);
-      pressTimer = setTimeout(() => node.classList.remove('pressed'), 90);
     });
 
     node.addEventListener('click', (e) => {
-      if (performance.now() - lastTouchTime < 450) return;
-      if (node.disabled) return;
+      if (activePointerId !== null || performance.now() - lastTouchTime < 450) return;
+      if (node.disabled || (guard && !guard())) return;
+      clearTimeout(pressTimer);
+      node.classList.add('pressed');
       handler(e);
+      scheduleUnpress(95);
     });
   }
 
@@ -118,50 +201,79 @@ window.MatikkaUI = (() => {
     if (!anchor) return;
     const href = anchor.getAttribute('href');
     if (!href) return;
+    anchor.draggable = false;
 
     let activeId = null;
     let startX = 0;
     let startY = 0;
     let dragged = false;
     let handledPointerNav = 0;
+    let detachWindow = null;
+
+    const clearPress = () => {
+      if (detachWindow) {
+        detachWindow();
+        detachWindow = null;
+      }
+      activeId = null;
+      anchor.classList.remove('pressed');
+    };
+
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) clearPress();
+    });
 
     anchor.addEventListener('pointerenter', () => warmUrl(href), { passive: true });
 
     anchor.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary || e.button > 0) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      clearPress();
       activeId = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
       dragged = false;
       anchor.classList.add('pressed');
       warmUrl(href);
+
+      const onMove = (ev) => {
+        if (activeId !== ev.pointerId || dragged) return;
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) {
+          dragged = true;
+          clearPress();
+        }
+      };
+
+      const onCancel = (ev) => {
+        if (ev.type !== 'blur' && activeId !== ev.pointerId) return;
+        clearPress();
+      };
+
+      const onUp = (ev) => {
+        if (activeId !== ev.pointerId) return;
+        const wasDragged = dragged;
+        clearPress();
+        if (wasDragged) return;
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        const rect = anchor.getBoundingClientRect();
+        const inside = ev.clientX >= rect.left - 4 && ev.clientX <= rect.right + 4
+          && ev.clientY >= rect.top - 4 && ev.clientY <= rect.bottom + 4;
+        if (!inside) return;
+        handledPointerNav = performance.now();
+        window.location.assign(anchor.href);
+      };
+
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', onUp, { passive: true });
+      window.addEventListener('pointercancel', onCancel, { passive: true });
+      window.addEventListener('blur', onCancel, { passive: true });
+      detachWindow = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        window.removeEventListener('blur', onCancel);
+      };
     }, { passive: true });
-
-    anchor.addEventListener('pointermove', (e) => {
-      if (activeId !== e.pointerId || dragged) return;
-      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
-        dragged = true;
-        anchor.classList.remove('pressed');
-      }
-    }, { passive: true });
-
-    const cancelPress = (e) => {
-      if (activeId !== e.pointerId) return;
-      activeId = null;
-      anchor.classList.remove('pressed');
-    };
-    anchor.addEventListener('pointercancel', cancelPress, { passive: true });
-
-    anchor.addEventListener('pointerup', (e) => {
-      if (activeId !== e.pointerId) return;
-      activeId = null;
-      anchor.classList.remove('pressed');
-      if (dragged) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      handledPointerNav = performance.now();
-      window.location.assign(anchor.href);
-    });
 
     anchor.addEventListener('click', (e) => {
       if (performance.now() - handledPointerNav < 450) {
@@ -198,18 +310,75 @@ window.MatikkaUI = (() => {
   function wireExitModal({ triggerBtn, modal, cancelBtn, confirmBtn, onConfirm }) {
     if (!triggerBtn || !modal) return null;
     triggerBtn.innerHTML = ICON_CLOSE;
+    const modalCard = modal.querySelector('.modal-card');
+    if (modalCard && !modalCard.hasAttribute('tabindex')) {
+      modalCard.setAttribute('tabindex', '-1');
+    }
 
-    const open = () => modal.classList.remove('hidden');
-    const close = () => modal.classList.add('hidden');
+    let closeTimer = 0;
+    let detachCloseEnd = null;
+    let restoreFocusEl = null;
+
+    const cleanupClose = () => {
+      clearTimeout(closeTimer);
+      closeTimer = 0;
+      if (detachCloseEnd) {
+        detachCloseEnd();
+        detachCloseEnd = null;
+      }
+    };
+
+    const finishHide = () => {
+      cleanupClose();
+      modal.classList.remove('is-closing');
+      modal.classList.add('hidden');
+      if (restoreFocusEl && typeof restoreFocusEl.focus === 'function' && restoreFocusEl.isConnected) {
+        restoreFocusEl.focus({ preventScroll: true });
+      }
+      restoreFocusEl = null;
+    };
+
+    const open = () => {
+      if (!modal.classList.contains('hidden') && !modal.classList.contains('is-closing')) return;
+      cleanupClose();
+      const active = document.activeElement;
+      restoreFocusEl = active && active !== document.body ? active : null;
+      modal.classList.remove('is-closing', 'hidden');
+      if (restoreFocusEl && modalCard) {
+        modalCard.focus({ preventScroll: true });
+      }
+    };
+
+    const close = (opts = {}) => {
+      if (modal.classList.contains('hidden')) return;
+      if (opts.immediate || prefersReducedMotion()) {
+        if (opts.immediate) restoreFocusEl = null;
+        finishHide();
+        return;
+      }
+      if (modal.classList.contains('is-closing')) return;
+      modal.classList.add('is-closing');
+
+      const onEnd = (e) => {
+        if (e.target !== modal) return;
+        finishHide();
+      };
+      modal.addEventListener('animationend', onEnd);
+      detachCloseEnd = () => modal.removeEventListener('animationend', onEnd);
+      closeTimer = setTimeout(finishHide, 160);
+    };
 
     bindFastTap(triggerBtn, open);
-    bindFastTap(cancelBtn, close);
+    bindFastTap(cancelBtn, () => close());
     bindFastTap(confirmBtn, () => {
-      close();
+      if (modal.classList.contains('is-closing')) return;
+      close({ immediate: true });
       if (typeof onConfirm === 'function') onConfirm();
     });
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) close();
+    modal.addEventListener('pointerdown', (e) => {
+      if (e.target !== modal || !e.isPrimary || e.button > 0) return;
+      e.preventDefault();
+      close();
     });
 
     return { open, close };
@@ -231,6 +400,8 @@ window.MatikkaUI = (() => {
     ICON_CHECK,
     FORMAT_ICONS,
     END_BADGE,
+    prefersReducedMotion,
+    triggerSwap,
     registerSW,
     bindFastTap,
     bindFastLink,

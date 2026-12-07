@@ -105,7 +105,7 @@
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
 
-  MatikkaUI.wireExitModal({
+  const exitModalCtrl = MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,
     modal: el.exitModal,
     cancelBtn: el.btnModalCancel,
@@ -404,6 +404,7 @@
     canAdvance = false;
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
+    el.setupScreen.classList.add('is-returning');
     el.setupScreen.classList.remove('hidden');
   }
 
@@ -502,14 +503,9 @@
     renderProgress();
     resetTurnUI();
 
-    el.stimLeft.classList.add('is-swapping');
-    el.stimRight.classList.add('is-swapping');
     el.stimLeft.innerHTML = MatikkaQuantities.render(leftVal, leftFmt);
     el.stimRight.innerHTML = MatikkaQuantities.render(rightVal, rightFmt);
-    requestAnimationFrame(() => {
-      el.stimLeft.classList.remove('is-swapping');
-      el.stimRight.classList.remove('is-swapping');
-    });
+    MatikkaUI.triggerSwap([el.stimLeft, el.stimRight]);
   }
 
   function enableAdvanceNextFrame() {
@@ -673,8 +669,12 @@
     });
   }
 
-  MatikkaUI.bindFastTap(el.cardLeft, () => handleCardTap('left', el.cardLeft));
-  MatikkaUI.bindFastTap(el.cardRight, () => handleCardTap('right', el.cardRight));
+  MatikkaUI.bindFastTap(el.cardLeft, () => handleCardTap('left', el.cardLeft), {
+    guard: () => el.cardLeft.classList.contains('tappable')
+  });
+  MatikkaUI.bindFastTap(el.cardRight, () => handleCardTap('right', el.cardRight), {
+    guard: () => el.cardRight.classList.contains('tappable')
+  });
 
   MatikkaUI.bindFastTap(el.btnNext, nextTurn);
   MatikkaUI.bindFastTap(el.btnGmReveal, revealForTeacher);
@@ -685,7 +685,7 @@
 
   window.addEventListener('keydown', (e) => {
     if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+      if (e.key === 'Escape') exitModalCtrl.close();
       return;
     }
     if (phase === 'answering' || phase === 'retry') {

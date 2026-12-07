@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 140ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 140ms ease, transform 150ms var(--ease-out);
 }
 
 .stimulus-layer.is-swapping {
@@ -24,7 +24,7 @@
 
 /* REVEAL NUMERAL BADGE POP ANIMATION */
 .subit-screen .reveal-badge {
-  animation: badgePop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: badgePop 220ms var(--ease-out) backwards;
 }
 
 @keyframes badgePop {
@@ -77,11 +77,12 @@
   padding: 16px;
   transform: translate3d(0, 0, 0);
   will-change: transform;
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 170ms var(--ease-out);
   z-index: 10;
 }
 
 .curtain.open {
+  transition-duration: 130ms;
   transform: translate3d(0, -103%, 0);
   pointer-events: none;
 }
@@ -108,7 +109,7 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 var(--lip-lg) 0 0 var(--brand-deep), var(--shadow-card);
-  transition: transform 75ms ease, background-color 100ms ease;
+  transition: transform var(--dur-press-out) var(--ease-out), background-color 100ms ease;
 }
 
 .curtain-cta svg {
@@ -121,8 +122,10 @@
   stroke-linejoin: round;
 }
 
-.curtain-cta:active,
-.curtain-cta.pressed {
+.curtain-cta:active:not(:disabled),
+.curtain-cta.pressed:not(:disabled) {
+  transition-duration: var(--dur-press-in), 80ms;
+  transition-timing-function: var(--ease-press), ease;
   transform: translate3d(0, var(--lip-lg), 0);
   box-shadow: 0 0 0 0 var(--brand-deep);
   background: var(--brand-deep);
@@ -172,5 +175,11 @@
 @media (max-height: 680px) {
   .subit-screen .answer-dock {
     --dock-h: 122px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-bar {
+    display: none;
   }
 }
