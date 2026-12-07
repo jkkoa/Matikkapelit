@@ -716,7 +716,7 @@
     `;
   }
 
-  function renderActivePin(range) {
+  function renderActivePin(range, animatePin = false) {
     if (config.taskId === 'arvioi') {
       activePinGroup = null;
       if (phase === 'verified') {
@@ -727,7 +727,8 @@
       el.layerPin.innerHTML = renderPinSvg(tx, {
         fill: COLORS.brand,
         stroke: COLORS.brandDeep,
-        label: '?'
+        label: '?',
+        extraClass: animatePin ? 'pin-appear' : ''
       });
       return;
     }
@@ -743,7 +744,8 @@
         fill: COLORS.brand,
         stroke: COLORS.brandDeep,
         isDot: true,
-        isDraggingPin: isDragging
+        isDraggingPin: isDragging,
+        extraClass: 'pin-appear'
       });
       activePinGroup = el.layerPin.firstElementChild;
     } else {
@@ -871,7 +873,11 @@
     prepareTurn();
   }
 
+  let swapReadyAt = 0;
+
   function returnToSetup() {
+    MatikkaUI.clearSwap(el.promptRow);
+    swapReadyAt = 0;
     phase = 'idle';
     canAdvance = false;
     isDragging = false;
@@ -893,6 +899,7 @@
     const range = getRange();
     phase = 'answering';
     canAdvance = false;
+    swapReadyAt = animate ? performance.now() + MatikkaUI.motionMs('--dur-fast') : 0;
     isDragging = false;
     activePointerId = null;
     placedVal = null;
@@ -914,6 +921,7 @@
     renderProgress();
 
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+    el.btnCheck.classList.remove('is-chosen', 'pressed');
     el.lineSvg.classList.toggle('interactive', isLineInteractive());
     el.lineSvg.classList.remove('dragging');
 
@@ -926,7 +934,10 @@
     renderTrackLayer(range);
     renderRulerLayer(range, 'initial');
     renderAnchorLayer(range);
-    renderActivePin(range);
+    if (animate && el.layerAnchor.firstElementChild) {
+      el.layerAnchor.firstElementChild.classList.add('reveal-fade');
+    }
+    renderActivePin(range, animate);
 
     MatikkaUI.swapContent(el.promptRow, () => renderPrompt(false, false), { animate });
 
@@ -980,7 +991,7 @@
     renderVerifiedTarget(range, false);
 
     setKeypadDisabled(true);
-    MatikkaUI.markChosen(chosenBtn);
+    MatikkaUI.markChosen(chosenBtn || el.btnCheck);
     el.confirmBar.classList.add('hidden');
     el.keypad.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
@@ -1016,6 +1027,7 @@
   function handleKeypadTap(val, btn) {
     if (phase !== 'answering' && phase !== 'retry') return;
     if (config.modeId !== 'player' || config.taskId !== 'arvioi') return;
+    if (performance.now() < swapReadyAt) return;
 
     if (val === targetVal) {
       completeCorrectPlayerTurn(btn);
@@ -1211,8 +1223,22 @@
   MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
 
   window.addEventListener('keydown', (e) => {
-    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') exitModalCtrl.close();
+    if (el.gameScreen.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      if (!el.endScreen.classList.contains('hidden')) return;
+      if (el.exitModal.classList.contains('hidden')) {
+        exitModalCtrl.open();
+      } else {
+        exitModalCtrl.close();
+      }
+      return;
+    }
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) return;
+    if (!el.endScreen.classList.contains('hidden')) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        startRound();
+      }
       return;
     }
 

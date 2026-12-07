@@ -55,7 +55,7 @@
 
       grid.innerHTML = readyGames.map(game => `
         <a class="game-tile" href="${game.href}" data-game="${game.id}">
-          <div class="game-tile-art" style="--vt-icon: icon-${game.id}">
+          <div class="game-tile-art">
             ${window.MatikkaHubIcons.render(game.id)}
           </div>
           <h2 class="game-tile-title">${game.title}</h2>
@@ -64,19 +64,53 @@
 
       grid.querySelectorAll('.game-tile').forEach(window.MatikkaUI.bindFastLink);
 
-      // Icon morph: when leaving the hub, only the tapped tile keeps its view-transition name
-      // (every tile is named on arrival so the returning game's icon can land in its tile)
-      const keepOnlyTileName = (e) => {
-        const tile = e.target.closest('.game-tile');
-        if (!tile) return;
-        grid.querySelectorAll('.game-tile').forEach((t) => {
+      // Icon morph: assign --vt-icon ONLY to the leaving/returning game tile so sibling icons stay
+      // inside the root crossfade instead of spawning orphan 250ms view-transition layers
+      const tiles = Array.from(grid.querySelectorAll('.game-tile'));
+      const setOnlyTileName = (gameId) => {
+        for (const t of tiles) {
           const art = t.querySelector('.game-tile-art');
-          if (t === tile) art.style.setProperty('--vt-icon', `icon-${t.dataset.game}`);
-          else art.style.removeProperty('--vt-icon');
-        });
+          if (gameId && t.dataset.game === gameId) {
+            art.style.setProperty('--vt-icon', `icon-${gameId}`);
+          } else {
+            art.style.removeProperty('--vt-icon');
+          }
+        }
       };
-      grid.addEventListener('pointerdown', keepOnlyTileName, { capture: true, passive: true });
-      grid.addEventListener('click', keepOnlyTileName, { capture: true });
+      const gameIdFromUrl = (url) => {
+        if (!url) return null;
+        const m = String(url).match(/\/games\/([^/?#]+)\//);
+        return m ? m[1] : null;
+      };
+
+      const onTileIntent = (e) => {
+        const tile = e.target.closest('.game-tile');
+        if (tile) setOnlyTileName(tile.dataset.game);
+      };
+      grid.addEventListener('pointerdown', onTileIntent, { capture: true, passive: true });
+      grid.addEventListener('click', onTileIntent, { capture: true });
+
+      window.addEventListener('pageswap', (e) => {
+        if (!e.viewTransition) return;
+        const targetId = gameIdFromUrl(e.activation && e.activation.entry && e.activation.entry.url);
+        if (targetId) setOnlyTileName(targetId);
+      });
+      window.addEventListener('pagereveal', (e) => {
+        if (!e.viewTransition) {
+          setOnlyTileName(null);
+          return;
+        }
+        const fromUrl = window.navigation && window.navigation.activation && window.navigation.activation.from
+          ? window.navigation.activation.from.url
+          : document.referrer;
+        const fromId = gameIdFromUrl(fromUrl);
+        setOnlyTileName(fromId);
+        const clearVt = () => setOnlyTileName(null);
+        e.viewTransition.finished.then(clearVt, clearVt);
+      });
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted && !('onpagereveal' in window)) setOnlyTileName(null);
+      });
     })();
   </script>
 </body>

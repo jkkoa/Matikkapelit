@@ -385,6 +385,7 @@
     el.setupScreen.classList.add('hidden');
     el.gameScreen.classList.remove('hidden');
     el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
+    el.gameScreen.classList.toggle('is-card-tap', config.modeId === 'player' && config.taskId !== 'symbol');
 
     if (config.taskId === 'more') {
       el.taskPill.textContent = 'Enemmän';
@@ -400,6 +401,12 @@
   }
 
   function returnToSetup() {
+    MatikkaUI.clearSwap([
+      el.stimLeft, el.stimRight,
+      el.badgeLeft, el.badgeRight,
+      el.alignLeft, el.alignRight,
+      el.slotStick
+    ]);
     phase = 'idle';
     canAdvance = false;
     el.endScreen.classList.add('hidden');
@@ -500,8 +507,13 @@
     const activeFormats = getActiveFormats();
     [leftFmt, rightFmt] = pickFormatsForPair(activeFormats);
 
-    // Fade-through: snapshot the old quantities (as shown, incl. dimmed tried card) before resetting
-    const swap = MatikkaUI.beginSwap([el.stimLeft, el.stimRight], { animate });
+    // Fade-through: snapshot old quantities alongside solved badges/align strips/relation sign
+    const swap = MatikkaUI.beginSwap([
+      el.stimLeft, el.stimRight,
+      el.badgeLeft, el.badgeRight,
+      el.alignLeft, el.alignRight,
+      el.slotStick
+    ], { animate });
     renderProgress();
     resetTurnUI();
 
@@ -607,6 +619,7 @@
   function handleSymbolTap(rel, btn) {
     if (phase !== 'answering' && phase !== 'retry') return;
     if (config.modeId !== 'player' || config.taskId !== 'symbol') return;
+    if (MatikkaUI.isSwapping(el.stimLeft) || MatikkaUI.isSwapping(el.stimRight)) return;
 
     if (rel === correctRel) {
       completeCorrectPlayerTurn(btn);
@@ -618,6 +631,7 @@
   function handleCardTap(side, cardEl) {
     if (phase !== 'answering' && phase !== 'retry') return;
     if (config.modeId !== 'player' || config.taskId === 'symbol') return;
+    if (MatikkaUI.isSwapping(el.stimLeft) || MatikkaUI.isSwapping(el.stimRight)) return;
     if (cardEl.classList.contains('state-wrong')) return;
 
     const isCorrect = config.taskId === 'more'
@@ -633,6 +647,7 @@
 
   function revealForTeacher() {
     if (phase !== 'answering') return;
+    if (MatikkaUI.isSwapping(el.stimLeft) || MatikkaUI.isSwapping(el.stimRight)) return;
     phase = 'verified';
 
     session.record({ correct: true, assisted: false });
@@ -688,8 +703,22 @@
   MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
 
   window.addEventListener('keydown', (e) => {
-    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') exitModalCtrl.close();
+    if (el.gameScreen.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      if (!el.endScreen.classList.contains('hidden')) return;
+      if (el.exitModal.classList.contains('hidden')) {
+        exitModalCtrl.open();
+      } else {
+        exitModalCtrl.close();
+      }
+      return;
+    }
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) return;
+    if (!el.endScreen.classList.contains('hidden')) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        startRound();
+      }
       return;
     }
     if (phase === 'answering' || phase === 'retry') {

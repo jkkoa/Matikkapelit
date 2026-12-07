@@ -814,8 +814,23 @@
     }
   }
 
+  function disableChoicePad() {
+    el.choicePad.querySelectorAll('.choice-btn').forEach(b => {
+      b.disabled = true;
+    });
+  }
+
+  let canAdvance = false;
+  function enableAdvanceNextFrame() {
+    canAdvance = false;
+    requestAnimationFrame(() => {
+      if (turnState.solved) canAdvance = true;
+    });
+  }
+
   function handleStripChoice(btn, choiceId) {
     if (!currentItem || currentItem.kind !== 'strip' || turnState.solved || isTeacherMode()) return;
+    if (MatikkaUI.isSwapping(el.stripWorkspace)) return;
     if (btn.disabled) return;
 
     const slotPos = turnState.activeSlotPos;
@@ -859,9 +874,11 @@
         session.record({ correct: !turnState.hadMistake });
         updateProgress();
 
+        disableChoicePad();
         MatikkaUI.markChosen(btn);
         el.choicePad.classList.add('hidden');
         el.nextBar.classList.remove('hidden');
+        enableAdvanceNextFrame();
       }
     } else {
       turnState.hadMistake = true;
@@ -950,6 +967,7 @@
 
   function handleParitChoice(btn, opt) {
     if (!currentItem || currentItem.kind !== 'parit' || turnState.solved || isTeacherMode()) return;
+    if (MatikkaUI.isSwapping(el.sameWorkspace)) return;
     if (btn.disabled) return;
 
     if (opt.isCorrect) {
@@ -972,6 +990,7 @@
       session.record({ correct: !turnState.hadMistake });
       updateProgress();
       el.nextBar.classList.remove('hidden');
+      enableAdvanceNextFrame();
     } else {
       turnState.hadMistake = true;
       btn.disabled = true;
@@ -1034,6 +1053,7 @@
 
   function handleMatrixChoice(btn, choiceId) {
     if (!currentItem || currentItem.kind !== 'matrix' || turnState.solved || isTeacherMode()) return;
+    if (MatikkaUI.isSwapping(el.matrixWorkspace)) return;
     if (btn.disabled) return;
 
     const targetIdx = currentItem.dim * currentItem.dim - 1;
@@ -1054,9 +1074,11 @@
       session.record({ correct: !turnState.hadMistake });
       updateProgress();
 
+      disableChoicePad();
       MatikkaUI.markChosen(btn);
       el.choicePad.classList.add('hidden');
       el.nextBar.classList.remove('hidden');
+      enableAdvanceNextFrame();
     } else {
       turnState.hadMistake = true;
       btn.disabled = true;
@@ -1070,6 +1092,7 @@
      ======================================================================== */
   function revealTeacherAnswer() {
     if (!currentItem || turnState.solved || !isTeacherMode()) return;
+    if (MatikkaUI.isSwapping(getActiveWorkspace())) return;
     turnState.solved = true;
     el.stageCard.classList.add('state-teacher-focus');
 
@@ -1111,6 +1134,7 @@
 
     el.btnGmReveal.classList.add('hidden');
     el.btnGmNext.classList.remove('hidden');
+    enableAdvanceNextFrame();
   }
 
   /* ========================================================================
@@ -1124,8 +1148,9 @@
 
   function loadNextTurn(animate = false) {
     const activeWorkspace = getActiveWorkspace();
-    // A turn change is already fading through: ignore repeat taps/keys so no item is ever skipped
-    if (animate && MatikkaUI.isSwapping(activeWorkspace)) return;
+    // Ignore instant double-taps or taps while a turn change is already fading through
+    if (animate && (!canAdvance || MatikkaUI.isSwapping(activeWorkspace))) return;
+    canAdvance = false;
 
     if (!isTeacherMode() && session.isDone()) {
       showEndScreen();
@@ -1156,6 +1181,7 @@
   }
 
   function startSession() {
+    canAdvance = false;
     el.endScreen.classList.add('hidden');
     if (exitModalCtrl) exitModalCtrl.close({ immediate: true });
     el.setupScreen.classList.add('hidden');
@@ -1186,6 +1212,8 @@
   }
 
   function returnToSetup() {
+    MatikkaUI.clearSwap([el.stripWorkspace, el.sameWorkspace, el.matrixWorkspace]);
+    canAdvance = false;
     el.endScreen.classList.add('hidden');
     if (exitModalCtrl) exitModalCtrl.close({ immediate: true });
     el.gameScreen.classList.add('hidden');
