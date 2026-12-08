@@ -101,10 +101,12 @@ window.MatikkaUI = (() => {
     if (tokenCache) return tokenCache;
     const cs = getComputedStyle(document.documentElement);
     const motion = parseFloat(cs.getPropertyValue('--motion'));
+    const motionVal = Number.isFinite(motion) ? motion : 1;
     tokenCache = {
       fast: motionMs('--dur-fast') || 100,
       quick: motionMs('--dur-quick') || 150,
-      motion: Number.isFinite(motion) ? motion : 1,
+      motion: motionVal,
+      riseMd: 6 * motionVal,
       easeOut: cs.getPropertyValue('--ease-out').trim() || 'ease-out',
       easeIn: cs.getPropertyValue('--ease-in').trim() || 'ease-in'
     };
@@ -120,33 +122,53 @@ window.MatikkaUI = (() => {
    * mutation itself stays synchronous, so game state and DOM never drift apart. */
   const swapStates = new WeakMap();
 
-  function clearSwap(node) {
+  function clearSwapNode(node) {
+    if (!node) return;
     const prev = swapStates.get(node);
     if (!prev) return;
     swapStates.delete(node);
     clearTimeout(prev.timer);
+    if (prev.ghostAnim) prev.ghostAnim.cancel();
     if (prev.ghost) prev.ghost.remove();
     if (prev.reveal) prev.reveal.cancel();
     node.style.removeProperty('opacity');
     node.style.removeProperty('pointer-events');
   }
 
+  function clearSwap(target) {
+    const nodes = (Array.isArray(target) ? target : [target]).filter(Boolean);
+    for (const node of nodes) clearSwapNode(node);
+  }
+
   function makeGhost(node) {
     if (!node.isConnected || node.getClientRects().length === 0) return null;
     // Bake state-driven looks (e.g. a dimmed, already-tried card) so the ghost fades from what was on screen
     const cs = getComputedStyle(node);
+    const parsedOpacity = parseFloat(cs.opacity);
+    const fromOpacity = Number.isFinite(parsedOpacity) ? parsedOpacity : 1;
+    if (fromOpacity <= 0.01) return null;
+
     const ghost = node.cloneNode(true);
     ghost.removeAttribute('id');
     ghost.querySelectorAll('[id]').forEach((n) => {
       if (!n.closest('svg')) n.removeAttribute('id');
     });
     ghost.classList.add('swap-ghost');
+    // Tag ancestor stage-card state in O(1) so ghosts keep their solved/retry palette while fading out
+    const stageCard = node.closest('.stage-card');
+    if (stageCard) {
+      if (stageCard.classList.contains('state-correct')) ghost.classList.add('from-correct');
+      if (stageCard.classList.contains('state-retry')) ghost.classList.add('from-retry');
+      if (stageCard.classList.contains('state-teacher-focus')) ghost.classList.add('from-teacher-focus');
+    }
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
     Object.assign(ghost.style, {
       position: 'absolute',
       left: '0px',
       top: '0px',
+      right: 'auto',
+      bottom: 'auto',
       width: `${node.offsetWidth}px`,
       height: `${node.offsetHeight}px`,
       margin: '0',
@@ -155,7 +177,7 @@ window.MatikkaUI = (() => {
       translate: 'none',
       filter: cs.filter
     });
-    ghost.dataset.fromOpacity = cs.opacity;
+    ghost.dataset.fromOpacity = String(fromOpacity);
     node.after(ghost);
     // Measure against the ghost's real containing block, wherever it is
     const nodeRect = node.getBoundingClientRect();
@@ -172,19 +194,31 @@ window.MatikkaUI = (() => {
     const started = performance.now();
     const t = motionTokens();
     const entries = nodes.map((node) => {
-      clearSwap(node);
+      clearSwapNode(node);
       if (!animate) return { node, state: null };
       const ghost = makeGhost(node);
       if (!ghost) return { node, state: null };
-      ghost.animate([{ opacity: Number(ghost.dataset.fromOpacity) || 1 }, { opacity: 0 }], {
-        duration: t.fast,
-        easing: t.easeIn,
-        fill: 'forwards'
-      });
+      const parsedFrom = parseFloat(ghost.dataset.fromOpacity);
+      const fromOpacity = Number.isFinite(parsedFrom) ? parsedFrom : 1;
+      const ghostAnim = typeof ghost.animate === 'function'
+        ? ghost.animate([{ opacity: fromOpacity }, { opacity: 0 }], {
+            duration: t.fast,
+            easing: t.easeIn,
+            fill: 'forwards'
+          })
+        : null;
       node.style.opacity = '0';
       node.style.pointerEvents = 'none';
-      const state = { ghost, reveal: null, timer: 0, blocking: true };
+      const state = { ghost, ghostAnim, reveal: null, timer: 0, blocking: true };
       swapStates.set(node, state);
+      if (ghostAnim) {
+        ghostAnim.finished.then(() => {
+          if (state.ghost) {
+            state.ghost.remove();
+            state.ghost = null;
+          }
+        }, () => {});
+      }
       return { node, state };
     });
 
@@ -197,14 +231,20 @@ window.MatikkaUI = (() => {
         for (const { node, state } of entries) {
           if (!state || swapStates.get(node) !== state) continue;
           const delay = Math.max(0, tk.fast - (performance.now() - started));
+          const isHiddenNow = node.classList.contains('hidden') || node.getClientRects().length === 0;
           node.style.removeProperty('opacity');
-          state.reveal = node.animate(
-            [
-              { opacity: 0, translate: `0 ${6 * tk.motion}px` },
-              { opacity: 1, translate: '0 0' }
-            ],
-            { duration: tk.quick, delay, easing: tk.easeOut, fill: 'backwards' }
-          );
+          if (!isHiddenNow && typeof node.animate === 'function') {
+            state.reveal = node.animate(
+              [
+                { opacity: 0, translate: `0 ${tk.riseMd}px` },
+                { opacity: 1, translate: '0 0' }
+              ],
+              { duration: tk.quick, delay, easing: tk.easeOut, fill: 'backwards' }
+            );
+            state.reveal.finished.then(() => {
+              if (swapStates.get(node) === state) swapStates.delete(node);
+            }, () => {});
+          }
           state.timer = setTimeout(() => {
             state.blocking = false;
             node.style.removeProperty('pointer-events');
@@ -212,10 +252,16 @@ window.MatikkaUI = (() => {
               state.ghost.remove();
               state.ghost = null;
             }
+            if (!state.reveal && swapStates.get(node) === state) {
+              swapStates.delete(node);
+            }
           }, delay);
-          state.reveal.finished.then(() => {
-            if (swapStates.get(node) === state) swapStates.delete(node);
-          }, () => {});
+        }
+      },
+      cancel() {
+        committed = true;
+        for (const { node, state } of entries) {
+          if (state && swapStates.get(node) === state) clearSwapNode(node);
         }
       }
     };
@@ -294,21 +340,30 @@ window.MatikkaUI = (() => {
       activePointerId = e.pointerId;
       node.classList.add('pressed');
 
+      const onMove = fireOnUp
+        ? (ev) => {
+            if (ev.pointerId !== activePointerId) return;
+            node.classList.toggle('pressed', releasedInside(ev));
+          }
+        : null;
       const onRelease = (ev) => {
         if (ev.type !== 'blur' && ev.pointerId !== activePointerId) return;
         const releaseNow = performance.now();
         lastTouchTime = releaseNow;
         clearRelease();
-        scheduleUnpress(Math.max(0, 70 - (releaseNow - pressStart)));
-        if (fireOnUp && ev.type === 'pointerup' && releasedInside(ev)) {
+        const inside = fireOnUp && ev.type === 'pointerup' && releasedInside(ev);
+        scheduleUnpress(fireOnUp && !inside ? 0 : Math.max(0, 70 - (releaseNow - pressStart)));
+        if (inside) {
           if (node.disabled || (guard && !guard())) return;
           handler(ev);
         }
       };
+      if (onMove) window.addEventListener('pointermove', onMove, { passive: true });
       window.addEventListener('pointerup', onRelease, { passive: true });
       window.addEventListener('pointercancel', onRelease, { passive: true });
       window.addEventListener('blur', onRelease, { passive: true });
       detachRelease = () => {
+        if (onMove) window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onRelease);
         window.removeEventListener('pointercancel', onRelease);
         window.removeEventListener('blur', onRelease);
@@ -468,8 +523,27 @@ window.MatikkaUI = (() => {
       }
     };
 
+    const focusables = [cancelBtn, confirmBtn].filter(Boolean);
+    const onModalKeydown = (e) => {
+      if (e.key !== 'Tab' || focusables.length === 0) return;
+      if (modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !modal.contains(active)) {
+          e.preventDefault();
+          last.focus({ preventScroll: true });
+        }
+      } else if (active === last || !modal.contains(active)) {
+        e.preventDefault();
+        first.focus({ preventScroll: true });
+      }
+    };
+
     const finishHide = () => {
       cleanupClose();
+      window.removeEventListener('keydown', onModalKeydown);
       modal.classList.remove('is-closing');
       modal.classList.add('hidden');
       if (restoreFocusEl && typeof restoreFocusEl.focus === 'function' && restoreFocusEl.isConnected) {
@@ -484,7 +558,10 @@ window.MatikkaUI = (() => {
       const active = document.activeElement;
       restoreFocusEl = active && active !== document.body ? active : null;
       modal.classList.remove('is-closing', 'hidden');
-      if (restoreFocusEl && modalCard) {
+      window.addEventListener('keydown', onModalKeydown);
+      if (restoreFocusEl && cancelBtn && typeof cancelBtn.focus === 'function') {
+        cancelBtn.focus({ preventScroll: true });
+      } else if (restoreFocusEl && modalCard) {
         modalCard.focus({ preventScroll: true });
       }
     };
@@ -545,6 +622,7 @@ window.MatikkaUI = (() => {
     motionMs,
     swapContent,
     beginSwap,
+    clearSwap,
     isSwapping,
     markChosen,
     registerSW,

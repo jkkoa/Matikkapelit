@@ -562,8 +562,22 @@
   MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
 
   window.addEventListener('keydown', (e) => {
-    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') exitModalCtrl.close();
+    if (el.gameScreen.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      if (!el.endScreen.classList.contains('hidden')) return;
+      if (el.exitModal.classList.contains('hidden')) {
+        exitModalCtrl.open();
+      } else {
+        exitModalCtrl.close();
+      }
+      return;
+    }
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) return;
+    if (!el.endScreen.classList.contains('hidden')) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        startRound();
+      }
       return;
     }
     if (phase === 'ready') {

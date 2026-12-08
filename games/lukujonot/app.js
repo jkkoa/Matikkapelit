@@ -878,9 +878,18 @@
     }
   }
 
+  function triggerSlotLand(slotIdx) {
+    const btn = slotBtns[slotIdx];
+    if (!btn || MatikkaUI.prefersReducedMotion()) return;
+    btn.classList.remove('is-landing');
+    void btn.offsetWidth;
+    btn.classList.add('is-landing');
+  }
+
   function isSortInteractive() {
     if (config.taskId !== 'jarjesta') return false;
     if (phase !== 'answering' && phase !== 'retry') return false;
+    if (MatikkaUI.isSwapping(el.sortWorkspace)) return false;
     if (misplacedMask.some(Boolean)) return false;
     return true;
   }
@@ -893,6 +902,7 @@
     const tile = sortBank[bankId];
     sortSlots[emptyIdx] = { bankId: tile.id, val: tile.val, locked: false };
     renderJarjestaState(null);
+    triggerSlotLand(emptyIdx);
   }
 
   function returnSlotToBank(slotIdx) {
@@ -934,7 +944,8 @@
 
     const tx = dragPendingX - dragState.offsetX;
     const ty = dragPendingY - dragState.offsetY;
-    el.dragGhost.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(1.06)`;
+    const scale = MatikkaUI.prefersReducedMotion() ? 1 : 1.06;
+    el.dragGhost.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale})`;
 
     const hoverIdx = findHoveredSlot(dragPendingX, dragPendingY, dragState.slotRects);
     const validHover = hoverIdx >= 0 && (!sortSlots[hoverIdx] || !sortSlots[hoverIdx].locked)
@@ -1068,6 +1079,7 @@
         if (targetIdx >= 0) {
           sortSlots[targetIdx] = { bankId: st.bankId, val: st.val, locked: false };
           renderJarjestaState(null);
+          triggerSlotLand(targetIdx);
         }
       } else {
         if (targetIdx >= 0) {
@@ -1076,6 +1088,7 @@
             sortSlots[targetIdx] = sortSlots[st.sourceSlotIdx];
             sortSlots[st.sourceSlotIdx] = displaced;
             renderJarjestaState(null);
+            triggerSlotLand(targetIdx);
           }
         } else {
           sortSlots[st.sourceSlotIdx] = null;
@@ -1218,6 +1231,7 @@
   function returnToSetup() {
     clearRetryTimer();
     cancelDrag(false);
+    MatikkaUI.clearSwap([el.sortWorkspace, el.seqWorkspace]);
     phase = 'idle';
     canAdvance = false;
     el.endScreen.classList.add('hidden');
@@ -1247,6 +1261,7 @@
     const swap = MatikkaUI.beginSwap([el.sortWorkspace, el.seqWorkspace], { animate });
     renderProgress();
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+    el.btnCheck.classList.remove('is-chosen', 'pressed');
 
     if (currentTurn.kind === 'sort') {
       el.seqWorkspace.classList.add('hidden');
@@ -1312,6 +1327,7 @@
 
     if (currentTurn.kind === 'sort') {
       renderJarjestaState('correct');
+      MatikkaUI.markChosen(el.btnCheck);
     } else {
       renderStepCard(true);
       renderSeqTiles('correct');
@@ -1385,6 +1401,7 @@
   function handleKeypadTap(val, btn) {
     if (phase !== 'answering' && phase !== 'retry') return;
     if (config.modeId !== 'player' || currentTurn.kind === 'sort') return;
+    if (MatikkaUI.isSwapping(el.seqWorkspace)) return;
 
     if (val === currentTurn.target) {
       completeCorrectPlayerTurn(btn);
@@ -1406,6 +1423,7 @@
 
   function revealForTeacher() {
     if (phase !== 'answering' && phase !== 'retry') return;
+    if (MatikkaUI.isSwapping(el.sortWorkspace) || MatikkaUI.isSwapping(el.seqWorkspace)) return;
     clearRetryTimer();
     cancelDrag(false);
     phase = 'verified';
@@ -1458,8 +1476,22 @@
   MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
 
   window.addEventListener('keydown', (e) => {
-    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') exitModalCtrl.close();
+    if (el.gameScreen.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      if (!el.endScreen.classList.contains('hidden')) return;
+      if (el.exitModal.classList.contains('hidden')) {
+        exitModalCtrl.open();
+      } else {
+        exitModalCtrl.close();
+      }
+      return;
+    }
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) return;
+    if (!el.endScreen.classList.contains('hidden')) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        startRound();
+      }
       return;
     }
 

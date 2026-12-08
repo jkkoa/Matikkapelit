@@ -6,13 +6,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity var(--dur-quick) ease, transform var(--dur-quick) var(--ease-out);
 }
 
-/* Previous quantity fades while the curtain descends (next one mounts only behind the closed curtain) */
+/* Previous quantity fades while the curtain descends; removing .is-swapping behind the closed
+   curtain snaps to full opacity so exposure starts crisp on frame 0 */
 .stimulus-layer.is-swapping {
   opacity: 0;
   transform: scale(var(--zoom-xs));
+  transition: opacity var(--dur-quick) ease, transform var(--dur-quick) var(--ease-out);
 }
 
 .qty-svg {

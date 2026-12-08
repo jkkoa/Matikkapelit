@@ -131,8 +131,23 @@
   transition: transform var(--dur-fast) ease;
 }
 
+.pin-group.pin-appear .pin-head-wrap {
+  animation: pinAppear var(--dur-quick) var(--ease-out) backwards;
+}
+
 .pin-group.dragging .pin-head-wrap {
   transform: scale(calc(1 + var(--motion) * 0.09));
+}
+
+@keyframes pinAppear {
+  from {
+    opacity: 0;
+    transform: scale(var(--zoom-md));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .reveal-fade {
