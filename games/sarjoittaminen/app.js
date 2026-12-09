@@ -1,7 +1,6 @@
 /* Sarjoittaminen — Evidence-Based Patterning & 2D Visual Matrix Engine
  * Modes: Jatka (extend repeating & dual-rule patterns by 2 slots),
  *        Puuttuva (internal missing-item interpolation, 1 or 2 non-adjacent gaps),
- *        Parit (pattern & cross-attribute abstraction across disjoint sets),
  *        Matriisi (2x2, 3x3 & Haaste Raven's-style visual pattern matrices).
  * Silent, 0ms tactile tap, concealed structural scaffolds, no-shame ochre retry, zero PII.
  */
@@ -18,7 +17,6 @@
   const TASKS = [
     { id: 'jatka',    label: 'Jatka' },
     { id: 'puuttuva', label: 'Puuttuva' },
-    { id: 'parit',    label: 'Parit' },
     { id: 'matriisi', label: 'Matriisi' }
   ];
 
@@ -222,126 +220,20 @@
   }
 
   /* ========================================================================
-     REPEATING PATTERN RULES & NON-ISOMORPHIC DISTRACTORS
+     REPEATING PATTERN RULES
      ======================================================================== */
   const REPEATING_RULES = {
-    AAB: {
-      id: 'AAB',
-      core: [0, 0, 1],
-      symCount: 2,
-      extendShown: [6, 5],       // 8 tiles (A,A) or 7 tiles (B,A)
-      missingLen: 6,
-      sameLen: 6,
-      sameDistractors: [
-        [0, 1, 1, 0, 1, 1],      // ABB (2 symbols)
-        [0, 1, 0, 1, 0, 1]       // AB  (2 symbols)
-      ]
-    },
-    ABB: {
-      id: 'ABB',
-      core: [0, 1, 1],
-      symCount: 2,
-      extendShown: [6, 5],       // 8 tiles (A,B) or 7 tiles (B,A)
-      missingLen: 6,
-      sameLen: 6,
-      sameDistractors: [
-        [0, 0, 1, 0, 0, 1],      // AAB (2 symbols)
-        [0, 1, 0, 1, 0, 1]       // AB  (2 symbols)
-      ]
-    },
-    ABC: {
-      id: 'ABC',
-      core: [0, 1, 2],
-      symCount: 3,
-      extendShown: [6, 5],       // 8 tiles (A,B) or 7 tiles (C,A)
-      missingLen: 6,
-      sameLen: 6,
-      sameDistractors: [
-        [0, 0, 1, 1, 2, 2],      // AABBCC (3 symbols, 2 each)
-        [0, 1, 2, 2, 1, 0]       // ABCCBA (3 symbols, mirror)
-      ]
-    },
-    AABB: {
-      id: 'AABB',
-      core: [0, 0, 1, 1],
-      symCount: 2,
-      extendShown: [6],          // A A B B A A [?] [?] -> B, B (8 tiles)
-      missingLen: 8,
-      sameLen: 8,
-      sameDistractors: [
-        [0, 1, 0, 1, 0, 1, 0, 1],// ABAB (2 symbols)
-        [0, 0, 0, 1, 0, 0, 0, 1] // AAAB (2 symbols)
-      ]
-    },
-    ABBC: {
-      id: 'ABBC',
-      core: [0, 1, 1, 2],
-      symCount: 3,
-      extendShown: [6],          // A B B C A B [?] [?] -> B, C (8 tiles)
-      missingLen: 8,
-      sameLen: 8,
-      sameDistractors: [
-        [0, 1, 2, 1, 0, 1, 2, 1],// ABCB (3 symbols)
-        [0, 0, 1, 2, 0, 0, 1, 2] // AABC (3 symbols)
-      ]
-    },
-    ABAC: {
-      id: 'ABAC',
-      core: [0, 1, 0, 2],
-      symCount: 3,
-      extendShown: [6],          // A B A C A B [?] [?] -> A, C (8 tiles)
-      missingLen: 8,
-      sameLen: 8,
-      sameDistractors: [
-        [0, 1, 1, 2, 0, 1, 1, 2],// ABBC (3 symbols)
-        [0, 0, 1, 2, 0, 0, 1, 2] // AABC (3 symbols)
-      ]
-    },
-    AABC: {
-      id: 'AABC',
-      core: [0, 0, 1, 2],
-      symCount: 3,
-      extendShown: [6],          // A A B C A A [?] [?] -> B, C (8 tiles)
-      missingLen: 8,
-      sameLen: 8,
-      sameDistractors: [
-        [0, 1, 1, 2, 0, 1, 1, 2],// ABBC (3 symbols)
-        [0, 1, 2, 2, 0, 1, 2, 2] // ABCC (3 symbols)
-      ]
-    },
-    ABCD: {
-      id: 'ABCD',
-      core: [0, 1, 2, 3],
-      symCount: 4,
-      extendShown: [6],          // A B C D A B [?] [?] -> C, D (8 tiles)
-      missingLen: 8,
-      sameLen: 8,
-      sameDistractors: [
-        [0, 0, 1, 1, 2, 2, 3, 3],// AABBCCDD (4 symbols, 2 each)
-        [0, 1, 2, 3, 3, 2, 1, 0] // ABCDDCBA (4 symbols, mirror)
-      ]
-    },
-    AABBC: {
-      id: 'AABBC',
-      core: [0, 0, 1, 1, 2],
-      symCount: 3,
-      extendShown: [7],          // A A B B C A A [?] [?] -> B, B (9 tiles)
-      missingLen: 10
-    },
-    ABCCB: {
-      id: 'ABCCB',
-      core: [0, 1, 2, 2, 1],
-      symCount: 3,
-      extendShown: [7],          // A B C C B A B [?] [?] -> C, C (9 tiles)
-      missingLen: 10
-    },
-    ABABC: {
-      id: 'ABABC',
-      core: [0, 1, 0, 1, 2],
-      symCount: 3,
-      extendShown: [7],          // A B A B C A B [?] [?] -> A, B (9 tiles)
-      missingLen: 10
-    }
+    AAB:   { id: 'AAB',   core: [0, 0, 1],       symCount: 2, extendShown: [6, 5], missingLen: 6 },
+    ABB:   { id: 'ABB',   core: [0, 1, 1],       symCount: 2, extendShown: [6, 5], missingLen: 6 },
+    ABC:   { id: 'ABC',   core: [0, 1, 2],       symCount: 3, extendShown: [6, 5], missingLen: 6 },
+    AABB:  { id: 'AABB',  core: [0, 0, 1, 1],    symCount: 2, extendShown: [6],    missingLen: 8 },
+    ABBC:  { id: 'ABBC',  core: [0, 1, 1, 2],    symCount: 3, extendShown: [6],    missingLen: 8 },
+    ABAC:  { id: 'ABAC',  core: [0, 1, 0, 2],    symCount: 3, extendShown: [6],    missingLen: 8 },
+    AABC:  { id: 'AABC',  core: [0, 0, 1, 2],    symCount: 3, extendShown: [6],    missingLen: 8 },
+    ABCD:  { id: 'ABCD',  core: [0, 1, 2, 3],    symCount: 4, extendShown: [6],    missingLen: 8 },
+    AABBC: { id: 'AABBC', core: [0, 0, 1, 1, 2], symCount: 3, extendShown: [7],    missingLen: 10 },
+    ABCCB: { id: 'ABCCB', core: [0, 1, 2, 2, 1], symCount: 3, extendShown: [7],    missingLen: 10 },
+    ABABC: { id: 'ABABC', core: [0, 1, 0, 1, 2], symCount: 3, extendShown: [7],    missingLen: 10 }
   };
 
   /* ========================================================================
@@ -367,12 +259,6 @@
     stripWorkspace: document.getElementById('strip-workspace'),
     patternRow: document.getElementById('pattern-row'),
     unitBar: document.getElementById('unit-bar'),
-
-    sameWorkspace: document.getElementById('same-workspace'),
-    sameModelWrap: document.getElementById('same-model-wrap'),
-    sameModelRow: document.getElementById('same-model-row'),
-    sameModelUnits: document.getElementById('same-model-units'),
-    sameChoices: document.getElementById('same-choices'),
 
     matrixWorkspace: document.getElementById('matrix-workspace'),
     matrixGrid: document.getElementById('matrix-grid'),
@@ -491,15 +377,6 @@
 
   function pick(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
-  }
-
-  function canonicalPattern(seq) {
-    const map = new Map();
-    let next = 0;
-    return seq.map(v => {
-      if (!map.has(v)) map.set(v, next++);
-      return map.get(v);
-    }).join(',');
   }
 
   function expandCore(core, length) {
@@ -638,24 +515,6 @@
         return ['m3-color', 'm3-latin', 'm3-count', 'm3-rotate', 'm3-pos'];
       }
       return ['mh-dual-latin', 'mh-rot-latin', 'mh-count-latin', 'mh-corner', 'mh-pos-latin'];
-    }
-
-    if (config.taskId === 'parit') {
-      if (config.tierId === 'tri') {
-        return ['AAB', 'ABB', 'ABC'];
-      }
-      if (config.tierId === 'quad') {
-        return ['AABB', 'ABBC', 'ABAC', 'AABC', 'ABCD'];
-      }
-      return [
-        'XPARIT:AAB:size',
-        'XPARIT:ABB:rot',
-        'XPARIT:ABC:shape',
-        'XPARIT:AABB:size',
-        'XPARIT:ABBC:shape',
-        'XPARIT:ABAC:rot',
-        'XPARIT:ABCD:rot'
-      ];
     }
 
     // Jatka & Puuttuva
@@ -890,63 +749,6 @@
       blankIndices,
       answers: blankIndices.map(idx => tiles[idx].id),
       choices
-    };
-  }
-
-  /* ========================================================================
-     PARIT GENERATOR (Standard + Cross-Attribute Abstraction)
-     ======================================================================== */
-  function generateParitItem(ruleKey) {
-    let ruleId = ruleKey;
-    let modelAttr = 'dual';
-    let choiceAttr = 'dual';
-
-    if (ruleKey.startsWith('XPARIT:')) {
-      const parts = ruleKey.split(':');
-      ruleId = parts[1];
-      modelAttr = parts[2];
-      // Choice strips use a completely different attribute channel!
-      choiceAttr = modelAttr === 'shape' ? 'dual' : (modelAttr === 'size' ? 'dual' : 'shape');
-    } else if (ruleKey === 'ABCD') {
-      // 4-symbol ABCD: Model = 4 same-color shapes, Choices = 4 directional rotations in another color (0 overlap!)
-      modelAttr = 'shape';
-      choiceAttr = 'rot';
-    }
-
-    const rule = REPEATING_RULES[ruleId] || REPEATING_RULES.AAB;
-
-    const modelPalette = buildAttributePalette(modelAttr, rule.symCount);
-    const exShapes = modelPalette.map(t => t.shape.id);
-    const exColors = modelPalette.map(t => t.colorObj.id);
-    const choicePalette = buildAttributePalette(choiceAttr, rule.symCount, exShapes, exColors);
-
-    const modelIdx = expandCore(rule.core, rule.sameLen);
-    const modelCanon = canonicalPattern(modelIdx);
-    const modelTiles = modelIdx.map(i => modelPalette[i]);
-
-    const rawOptions = [
-      { seq: modelIdx, isCorrect: true },
-      ...rule.sameDistractors
-        .filter(d => canonicalPattern(d) !== modelCanon)
-        .slice(0, 2)
-        .map(d => ({ seq: d, isCorrect: false }))
-    ];
-
-    const options = shuffle(rawOptions).map((opt, idx) => {
-      const symMap = shuffle(choicePalette);
-      return {
-        id: `opt-${idx}`,
-        isCorrect: opt.isCorrect,
-        tiles: opt.seq.map(i => symMap[i])
-      };
-    });
-
-    return {
-      kind: 'parit',
-      ruleId: ruleKey,
-      unitLen: rule.core.length,
-      modelTiles,
-      options
     };
   }
 
@@ -1314,7 +1116,6 @@
   }
 
   function generateItem(key) {
-    if (config.taskId === 'parit') return generateParitItem(key);
     if (config.taskId === 'matriisi') return generateMatrixItem(key);
 
     const isExtend = config.taskId === 'jatka';
@@ -1434,7 +1235,6 @@
      RENDERING — STRIP WORKSPACE (Jatka & Puuttuva)
      ======================================================================== */
   function renderStripWorkspace(item) {
-    el.sameWorkspace.classList.add('hidden');
     el.matrixWorkspace.classList.add('hidden');
     el.stripWorkspace.classList.remove('hidden');
 
@@ -1565,122 +1365,10 @@
   }
 
   /* ========================================================================
-     RENDERING — PARIT WORKSPACE (De-boxed Pattern Abstraction)
-     ======================================================================== */
-  function renderParitWorkspace(item) {
-    el.stripWorkspace.classList.add('hidden');
-    el.matrixWorkspace.classList.add('hidden');
-    el.sameWorkspace.classList.remove('hidden');
-
-    const total = item.modelTiles.length;
-    const isTeacher = isTeacherMode();
-    const sameMax = isTeacher
-      ? (total <= 6 ? '960px' : '1100px')
-      : (total <= 6 ? '700px' : '800px');
-
-    el.sameModelWrap.style.setProperty('--cols', String(total));
-    el.sameModelWrap.style.setProperty('--same-max', sameMax);
-    el.sameChoices.style.setProperty('--cols', String(total));
-    el.sameChoices.style.setProperty('--same-max', sameMax);
-
-    const modelFrag = document.createDocumentFragment();
-    item.modelTiles.forEach(sym => {
-      const cell = document.createElement('div');
-      cell.className = 'same-cell';
-      cell.innerHTML = sym.svg;
-      modelFrag.appendChild(cell);
-    });
-    el.sameModelRow.replaceChildren(modelFrag);
-
-    renderUnitBar(el.sameModelUnits, total, item.unitLen);
-    el.sameModelUnits.classList.add('is-concealed');
-
-    const choicesFrag = document.createDocumentFragment();
-    item.options.forEach((opt, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = isTeacher ? 'same-choice-btn is-teacher-card' : 'same-choice-btn';
-      btn.dataset.optIdx = String(idx);
-      btn.dataset.correct = String(opt.isCorrect);
-      btn.setAttribute('aria-label', `Vaihtoehto ${idx + 1}`);
-      if (isTeacher) btn.disabled = true;
-
-      const row = document.createElement('div');
-      row.className = 'same-choice-row';
-      opt.tiles.forEach(sym => {
-        const cell = document.createElement('div');
-        cell.className = 'same-cell';
-        cell.innerHTML = sym.svg;
-        row.appendChild(cell);
-      });
-
-      const unitEl = document.createElement('div');
-      unitEl.className = 'unit-bar unit-bar--compact is-concealed';
-      unitEl.setAttribute('aria-hidden', 'true');
-      renderUnitBar(unitEl, total, item.unitLen);
-
-      btn.appendChild(row);
-      btn.appendChild(unitEl);
-
-      if (!isTeacher) {
-        MatikkaUI.bindFastTap(btn, () => handleParitChoice(btn, opt));
-      }
-      choicesFrag.appendChild(btn);
-    });
-    el.sameChoices.replaceChildren(choicesFrag);
-
-    el.choicePad.classList.add('hidden');
-    el.nextBar.classList.add('hidden');
-    if (isTeacher) {
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else {
-      el.teacherBar.classList.add('hidden');
-    }
-  }
-
-  function handleParitChoice(btn, opt) {
-    if (!currentItem || currentItem.kind !== 'parit' || turnState.solved || isTeacherMode()) return;
-    if (MatikkaUI.isSwapping(el.sameWorkspace)) return;
-    if (btn.disabled) return;
-
-    if (opt.isCorrect) {
-      turnState.solved = true;
-      el.stageCard.classList.remove('state-retry');
-      el.stageCard.classList.add('state-correct');
-      el.sameModelUnits.classList.remove('is-concealed');
-
-      el.sameChoices.querySelectorAll('.same-choice-btn').forEach(b => {
-        b.disabled = true;
-        if (b === btn) {
-          b.classList.add('is-correct');
-          const ub = b.querySelector('.unit-bar');
-          if (ub) ub.classList.remove('is-concealed');
-        } else {
-          b.classList.add('is-dimmed');
-        }
-      });
-
-      session.record({ correct: !turnState.hadMistake });
-      updateProgress();
-      el.nextBar.classList.remove('hidden');
-      enableAdvanceNextFrame();
-    } else {
-      turnState.hadMistake = true;
-      btn.disabled = true;
-      btn.classList.add('wrong');
-      el.stageCard.classList.add('state-retry');
-      el.sameModelUnits.classList.remove('is-concealed');
-    }
-  }
-
-  /* ========================================================================
      RENDERING — MATRIISI WORKSPACE (2x2, 3x3 & Haaste Visual Pattern Matrix)
      ======================================================================== */
   function renderMatrixWorkspace(item) {
     el.stripWorkspace.classList.add('hidden');
-    el.sameWorkspace.classList.add('hidden');
     el.matrixWorkspace.classList.remove('hidden');
 
     const dim = item.dim;
@@ -1783,17 +1471,6 @@
         if (svgEl) svgEl.classList.add('reveal-pop');
       });
       el.unitBar.classList.remove('is-concealed');
-    } else if (currentItem.kind === 'parit') {
-      el.sameModelUnits.classList.remove('is-concealed');
-      el.sameChoices.querySelectorAll('.same-choice-btn').forEach(b => {
-        if (b.dataset.correct === 'true') {
-          b.classList.add('is-teacher-correct');
-          const ub = b.querySelector('.unit-bar');
-          if (ub) ub.classList.remove('is-concealed');
-        } else {
-          b.classList.add('is-dimmed');
-        }
-      });
     } else {
       const targetTile = el.matrixGrid.children[currentItem.targetIdx];
       if (targetTile) {
@@ -1815,9 +1492,7 @@
      TURN LIFECYCLE
      ======================================================================== */
   function getActiveWorkspace() {
-    if (config.taskId === 'parit') return el.sameWorkspace;
-    if (config.taskId === 'matriisi') return el.matrixWorkspace;
-    return el.stripWorkspace;
+    return config.taskId === 'matriisi' ? el.matrixWorkspace : el.stripWorkspace;
   }
 
   function loadNextTurn(animate = false) {
@@ -1844,9 +1519,7 @@
       el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
       updateProgress();
 
-      if (currentItem.kind === 'parit') {
-        renderParitWorkspace(currentItem);
-      } else if (currentItem.kind === 'matrix') {
+      if (currentItem.kind === 'matrix') {
         renderMatrixWorkspace(currentItem);
       } else {
         renderStripWorkspace(currentItem);
@@ -1861,7 +1534,6 @@
     el.setupScreen.classList.add('hidden');
     el.gameScreen.classList.remove('hidden');
     el.gameScreen.classList.toggle('mode-teacher', isTeacherMode());
-    el.gameScreen.classList.toggle('is-parit-mode', config.taskId === 'parit');
 
     lastFirstSymId = null;
 
@@ -1886,7 +1558,7 @@
   }
 
   function returnToSetup() {
-    MatikkaUI.clearSwap([el.stripWorkspace, el.sameWorkspace, el.matrixWorkspace]);
+    MatikkaUI.clearSwap([el.stripWorkspace, el.matrixWorkspace]);
     canAdvance = false;
     el.endScreen.classList.add('hidden');
     if (exitModalCtrl) exitModalCtrl.close({ immediate: true });
@@ -1954,12 +1626,6 @@
         const btn = el.choicePad.children[idx];
         if (btn && !btn.disabled) {
           handleMatrixChoice(btn, btn.dataset.choiceId);
-        }
-      } else if (currentItem && currentItem.kind === 'parit') {
-        const btn = el.sameChoices.children[idx];
-        const opt = currentItem.options[idx];
-        if (btn && opt && !btn.disabled) {
-          handleParitChoice(btn, opt);
         }
       }
     }

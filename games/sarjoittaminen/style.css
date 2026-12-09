@@ -1,37 +1,9 @@
 /* Sarjoittaminen — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
 
-/* DE-BOXED PARIT STAGE — Cards breathe directly on --bg-game tabletop (like Vertailu) */
-.pattern-screen.is-parit-mode .stage-zone {
-  max-height: none;
-}
-
-.pattern-screen.is-parit-mode .stage-card {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-  overflow: visible;
-  contain: layout style;
-}
-
-.pattern-screen.is-parit-mode .stage-card.state-correct,
-.pattern-screen.is-parit-mode .stage-card.state-retry,
-.pattern-screen.is-parit-mode .stage-card.state-teacher-focus {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.pattern-screen.is-parit-mode .answer-dock {
-  --dock-h: clamp(78px, 10.6vh, 94px);
-  --dock-next-delay: var(--dur-fast);
-}
-
 /* ==========================================================================
    JATKA & PUUTTUVA WORKSPACE (Single Strip + Concealed Unit-of-Repeat Bar)
    ========================================================================== */
 .strip-workspace,
-.same-workspace,
 .matrix-workspace {
   width: 100%;
   height: 100%;
@@ -94,7 +66,7 @@
   box-shadow: inset 0 0 0 0.5px var(--brand), 0 var(--lip-lg) 0 0 var(--brand-border);
 }
 
-/* Second ? slot queued in Jatka */
+/* Second ? slot queued in Jatka / 2-gap Puuttuva */
 .pat-tile.is-queued-slot {
   background: var(--bg-page);
   border-style: dashed;
@@ -103,7 +75,7 @@
   box-shadow: none;
 }
 
-/* Slot 1 filled while waiting for slot 2 in Jatka */
+/* Slot 1 filled while waiting for slot 2 */
 .pat-tile.is-filled-slot {
   background: var(--surface);
   border-color: var(--sage);
@@ -190,157 +162,6 @@
 .swap-ghost.from-teacher-focus .unit-seg {
   background: var(--accent);
   opacity: 0.88;
-}
-
-/* ==========================================================================
-   PARIT WORKSPACE (De-boxed Model Card + 3 Airy Vertically Aligned Strips)
-   ========================================================================== */
-.same-workspace {
-  gap: clamp(18px, 3vh, 30px);
-}
-
-.same-model-wrap {
-  --cols: 6;
-  --same-max: 720px;
-  width: min(100%, var(--same-max));
-  background: var(--brand-soft);
-  border: 2.5px solid var(--brand-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2vw, 22px) clamp(7px, 1vh, 11px);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease;
-}
-
-.stage-card.state-retry .same-model-wrap,
-.swap-ghost.from-retry .same-model-wrap {
-  background: var(--ochre-soft);
-  border-color: var(--ochre-deep);
-}
-
-.stage-card.state-correct .same-model-wrap,
-.swap-ghost.from-correct .same-model-wrap {
-  background: var(--sage-soft);
-  border-color: var(--sage);
-}
-
-.stage-card.state-teacher-focus .same-model-wrap,
-.swap-ghost.from-teacher-focus .same-model-wrap {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-
-.same-model-row,
-.same-choice-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
-  gap: clamp(8px, 1.2vw, 14px);
-  align-items: center;
-  justify-items: center;
-}
-
-.same-cell {
-  width: 100%;
-  height: clamp(50px, 8.6vh, 74px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.same-model-row .same-cell {
-  height: clamp(54px, 9.2vh, 78px);
-}
-
-.same-cell svg {
-  height: 92%;
-  width: auto;
-  max-width: 92%;
-  display: block;
-  pointer-events: none;
-}
-
-.unit-bar--compact {
-  width: 100%;
-  height: 6px;
-  gap: clamp(8px, 1.2vw, 14px);
-}
-
-.unit-bar--compact .unit-seg {
-  height: 5px;
-}
-
-.same-choices {
-  --cols: 6;
-  --same-max: 720px;
-  width: min(100%, var(--same-max));
-  display: flex;
-  flex-direction: column;
-  gap: clamp(10px, 1.6vh, 16px);
-}
-
-.same-choice-btn {
-  width: 100%;
-  padding: clamp(9px, 1.3vh, 14px) clamp(14px, 2vw, 22px) clamp(6px, 0.9vh, 10px);
-  border-radius: var(--radius-tile);
-  border: 2px solid var(--border-strong);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 0 transparent, 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  cursor: pointer;
-  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, opacity var(--dur-quick) ease;
-}
-
-.same-choice-btn:active:not(:disabled),
-.same-choice-btn.pressed:not(:disabled) {
-  --press-t: var(--dur-press-in);
-  --press-e: var(--ease-press);
-  transform: translate3d(0, var(--lip-md), 0);
-  box-shadow: inset 0 0 0 0 transparent, 0 1px 0 0 var(--brand);
-  border-color: var(--brand);
-  background: var(--brand-soft);
-}
-
-.same-choice-btn:disabled {
-  cursor: default;
-}
-
-/* Teacher mode: clean display cards, not tactile buttons */
-.same-choice-btn.is-teacher-card {
-  box-shadow: inset 0 0 0 0 transparent, var(--shadow-card);
-}
-
-/* No red on wrong kid answer — sink calmly to muted neutral */
-.same-choice-btn.wrong {
-  background: var(--bg-page);
-  border-color: var(--border);
-  transform: translate3d(0, var(--lip-lg), 0);
-  box-shadow: inset 0 0 0 0 transparent, 0 0 0 0 transparent;
-  opacity: 0.4;
-}
-
-.same-choice-btn.is-dimmed {
-  opacity: 0.3;
-  box-shadow: inset 0 0 0 0 transparent, 0 0 0 0 transparent;
-}
-
-/* Extra 1px border drawn via inset box-shadow (zero vertical layout shift) */
-.same-choice-btn.is-correct {
-  background: var(--surface);
-  border-color: var(--sage);
-  box-shadow: inset 0 0 0 1px var(--sage), 0 var(--lip-lg) 0 0 var(--sage);
-  opacity: 1;
-}
-
-.same-choice-btn.is-teacher-correct {
-  background: var(--surface);
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent), 0 var(--lip-lg) 0 0 var(--accent);
-  opacity: 1;
 }
 
 /* ==========================================================================
@@ -442,11 +263,6 @@
   justify-content: center;
 }
 
-.choice-pad.choices-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 310px;
-}
-
 .choice-pad.choices-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 450px;
@@ -505,8 +321,7 @@
 }
 
 @media (hover: hover) {
-  .choice-btn:not(:disabled):not(.wrong):not(.is-chosen):hover,
-  .same-choice-btn:not(:disabled):not(.wrong):hover {
+  .choice-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
     border-color: var(--brand-border);
     background: var(--bg-page);
   }
@@ -522,19 +337,6 @@
 .pattern-screen.mode-teacher .pattern-row,
 .pattern-screen.mode-teacher .unit-bar {
   --row-max: 1240px;
-}
-
-.pattern-screen.mode-teacher .same-model-wrap,
-.pattern-screen.mode-teacher .same-choices {
-  --same-max: 1100px;
-}
-
-.pattern-screen.mode-teacher .same-cell {
-  height: clamp(64px, 10vh, 92px);
-}
-
-.pattern-screen.mode-teacher .same-model-row .same-cell {
-  height: clamp(68px, 10.6vh, 98px);
 }
 
 .pattern-screen.mode-teacher .matrix-grid {
@@ -557,15 +359,6 @@
   .pat-q {
     font-size: 1.45rem;
   }
-  .same-cell,
-  .same-model-row .same-cell {
-    height: 44px;
-  }
-  .same-model-wrap,
-  .same-choice-btn {
-    padding: 8px 10px 6px;
-    border-radius: var(--radius-btn);
-  }
   .matrix-grid {
     --cell-size: clamp(96px, 34vw, 136px);
     gap: 10px;
@@ -584,24 +377,11 @@
 }
 
 @media (max-height: 660px) {
-  .same-workspace {
-    gap: 12px;
-  }
-  .same-cell,
-  .same-model-row .same-cell {
-    height: 42px;
-  }
-  .same-choices {
-    gap: 8px;
-  }
   .matrix-grid {
     --cell-size: clamp(92px, 19vh, 134px);
   }
   .matrix-grid.dim-3 {
     --cell-size: clamp(72px, 14vh, 96px);
-  }
-  .pattern-screen.is-parit-mode .answer-dock {
-    --dock-h: 70px;
   }
   .choice-btn {
     height: 62px;
