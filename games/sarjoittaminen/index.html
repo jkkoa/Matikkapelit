@@ -33,7 +33,7 @@
           <a id="btn-setup-home" class="icon-btn" href="../../index.html" aria-label="Päävalikko"></a>
           <h1>Sarjoittaminen</h1>
         </div>
-        <div id="setup-aside-art" class="setup-aside-art" aria-hidden="true"></div>
+        <div id="setup-aside-art" class="setup-aside-art" style="--vt-icon: icon-sarjoittaminen" aria-hidden="true"></div>
         <svg class="setup-aside-wave" viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0,74 Q180,18 360,74 L360,120 L0,120 Z" fill="var(--horizon-front)" />
         </svg>
@@ -52,8 +52,8 @@
           </div>
 
           <div id="setup-matrix-group" class="setup-group hidden">
-            <span class="setup-label">Koko</span>
-            <div id="setup-matrix" class="seg-row" role="group" aria-label="Koko"></div>
+            <span class="setup-label">Taso</span>
+            <div id="setup-matrix" class="seg-row" role="group" aria-label="Taso"></div>
           </div>
 
           <div class="setup-group">
@@ -85,15 +85,6 @@
           <div id="strip-workspace" class="strip-workspace hidden">
             <div id="pattern-row" class="pattern-row" aria-live="polite"></div>
             <div id="unit-bar" class="unit-bar is-concealed" aria-hidden="true"></div>
-          </div>
-
-          <!-- PARIT WORKSPACE (De-boxed: elevated Model strip + 3 airy vertically aligned choice strips) -->
-          <div id="same-workspace" class="same-workspace hidden">
-            <div id="same-model-wrap" class="same-model-wrap">
-              <div id="same-model-row" class="same-model-row" aria-label="Malli"></div>
-              <div id="same-model-units" class="unit-bar unit-bar--compact is-concealed" aria-hidden="true"></div>
-            </div>
-            <div id="same-choices" class="same-choices" role="group" aria-label="Valitse pari"></div>
           </div>
 
           <!-- MATRIISI WORKSPACE (2x2 & 3x3 Raven's-style visual pattern matrix) -->

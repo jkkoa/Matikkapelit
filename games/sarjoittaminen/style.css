@@ -1,36 +1,9 @@
 /* Sarjoittaminen — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
 
-/* DE-BOXED PARIT STAGE — Cards breathe directly on --bg-game tabletop (like Vertailu) */
-.pattern-screen.is-parit-mode .stage-zone {
-  max-height: none;
-}
-
-.pattern-screen.is-parit-mode .stage-card {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-  overflow: visible;
-  contain: layout style;
-}
-
-.pattern-screen.is-parit-mode .stage-card.state-correct,
-.pattern-screen.is-parit-mode .stage-card.state-retry,
-.pattern-screen.is-parit-mode .stage-card.state-teacher-focus {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.pattern-screen.is-parit-mode .answer-dock {
-  --dock-h: clamp(78px, 10.6vh, 94px);
-}
-
 /* ==========================================================================
    JATKA & PUUTTUVA WORKSPACE (Single Strip + Concealed Unit-of-Repeat Bar)
    ========================================================================== */
 .strip-workspace,
-.same-workspace,
 .matrix-workspace {
   width: 100%;
   height: 100%;
@@ -38,18 +11,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: opacity 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .strip-workspace {
   gap: clamp(14px, 2.2vh, 22px);
-}
-
-.strip-workspace.is-swapping,
-.same-workspace.is-swapping,
-.matrix-workspace.is-swapping {
-  opacity: 0;
-  transform: scale(0.985);
 }
 
 .pattern-row {
@@ -75,8 +40,8 @@
   align-items: center;
   justify-content: center;
   padding: clamp(6px, 1vw, 10px);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
-  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  box-shadow: inset 0 0 0 0 transparent, 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
+  transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 
 .pat-tile svg {
@@ -96,48 +61,49 @@
 /* Active ? slot waiting for tap */
 .pat-tile.is-active-slot {
   background: var(--brand-soft);
-  border: 3px solid var(--brand);
+  border-color: var(--brand);
   color: var(--brand-ink);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--brand-border);
+  box-shadow: inset 0 0 0 0.5px var(--brand), 0 var(--lip-lg) 0 0 var(--brand-border);
 }
 
-/* Second ? slot queued in Jatka */
+/* Second ? slot queued in Jatka / 2-gap Puuttuva */
 .pat-tile.is-queued-slot {
   background: var(--bg-page);
-  border: 2.5px dashed var(--border-strong);
+  border-style: dashed;
+  border-color: var(--border-strong);
   color: var(--ink-faded);
   box-shadow: none;
 }
 
-/* Slot 1 filled while waiting for slot 2 in Jatka */
+/* Slot 1 filled while waiting for slot 2 */
 .pat-tile.is-filled-slot {
   background: var(--surface);
-  border: 3px solid var(--sage);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--sage);
+  border-color: var(--sage);
+  box-shadow: inset 0 0 0 0.5px var(--sage), 0 var(--lip-lg) 0 0 var(--sage);
 }
 
 /* Verified target slot(s) — crisp white fill keeps colored shapes at 100% contrast */
 .pat-tile.is-verified {
   background: var(--surface);
-  border: 3px solid var(--sage);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--sage);
+  border-color: var(--sage);
+  box-shadow: inset 0 0 0 0.5px var(--sage), 0 var(--lip-lg) 0 0 var(--sage);
 }
 
 /* Taulu revealed target slot(s) */
 .pat-tile.is-teacher-verified {
   background: var(--surface);
-  border: 3px solid var(--accent);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 0.5px var(--accent), 0 var(--lip-lg) 0 0 var(--accent);
 }
 
 .reveal-pop {
-  animation: patPop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: patPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 @keyframes patPop {
   from {
     opacity: 0;
-    transform: scale(0.84);
+    transform: scale(var(--zoom-lg));
   }
   to {
     opacity: 1;
@@ -156,7 +122,7 @@
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: var(--tile-gap);
   align-items: center;
-  transition: opacity 180ms ease;
+  transition: opacity var(--dur-settle) ease;
 }
 
 .unit-bar.is-concealed {
@@ -173,170 +139,29 @@
   border-radius: var(--radius-pill);
   background: var(--brand);
   opacity: 0.72;
-  transition: background-color 140ms ease;
+  transition: background-color var(--dur-quick) ease;
 }
 
 .unit-seg.is-partial {
   opacity: 0.42;
 }
 
-.stage-card.state-retry .unit-seg {
+.stage-card.state-retry .unit-seg,
+.swap-ghost.from-retry .unit-seg {
   background: var(--ochre-deep);
   opacity: 0.85;
 }
 
-.stage-card.state-correct .unit-seg {
+.stage-card.state-correct .unit-seg,
+.swap-ghost.from-correct .unit-seg {
   background: var(--sage);
   opacity: 0.85;
 }
 
-.stage-card.state-teacher-focus .unit-seg {
+.stage-card.state-teacher-focus .unit-seg,
+.swap-ghost.from-teacher-focus .unit-seg {
   background: var(--accent);
   opacity: 0.88;
-}
-
-/* ==========================================================================
-   PARIT WORKSPACE (De-boxed Model Card + 3 Airy Vertically Aligned Strips)
-   ========================================================================== */
-.same-workspace {
-  gap: clamp(18px, 3vh, 30px);
-}
-
-.same-model-wrap {
-  --cols: 6;
-  --same-max: 720px;
-  width: min(100%, var(--same-max));
-  background: var(--brand-soft);
-  border: 2.5px solid var(--brand-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2vw, 22px) clamp(7px, 1vh, 11px);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.stage-card.state-retry .same-model-wrap {
-  background: var(--ochre-soft);
-  border-color: var(--ochre-deep);
-}
-
-.stage-card.state-correct .same-model-wrap {
-  background: var(--sage-soft);
-  border-color: var(--sage);
-}
-
-.stage-card.state-teacher-focus .same-model-wrap {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-
-.same-model-row,
-.same-choice-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
-  gap: clamp(8px, 1.2vw, 14px);
-  align-items: center;
-  justify-items: center;
-}
-
-.same-cell {
-  width: 100%;
-  height: clamp(50px, 8.6vh, 74px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.same-model-row .same-cell {
-  height: clamp(54px, 9.2vh, 78px);
-}
-
-.same-cell svg {
-  height: 92%;
-  width: auto;
-  max-width: 92%;
-  display: block;
-  pointer-events: none;
-}
-
-.unit-bar--compact {
-  width: 100%;
-  height: 6px;
-  gap: clamp(8px, 1.2vw, 14px);
-}
-
-.unit-bar--compact .unit-seg {
-  height: 5px;
-}
-
-.same-choices {
-  --cols: 6;
-  --same-max: 720px;
-  width: min(100%, var(--same-max));
-  display: flex;
-  flex-direction: column;
-  gap: clamp(10px, 1.6vh, 16px);
-}
-
-.same-choice-btn {
-  width: 100%;
-  padding: clamp(9px, 1.3vh, 14px) clamp(14px, 2vw, 22px) clamp(6px, 0.9vh, 10px);
-  border-radius: var(--radius-tile);
-  border: 2px solid var(--border-strong);
-  background: var(--surface);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  cursor: pointer;
-  transition: transform 75ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, opacity 140ms ease;
-}
-
-.same-choice-btn:active:not(:disabled),
-.same-choice-btn.pressed:not(:disabled) {
-  transform: translate3d(0, var(--lip-md), 0);
-  box-shadow: 0 1px 0 0 var(--brand);
-  border-color: var(--brand);
-  background: var(--brand-soft);
-}
-
-.same-choice-btn:disabled {
-  cursor: default;
-}
-
-/* Teacher mode: clean display cards, not tactile buttons */
-.same-choice-btn.is-teacher-card {
-  box-shadow: var(--shadow-card);
-}
-
-/* No red on wrong kid answer — fade calmly to muted neutral */
-.same-choice-btn.wrong {
-  background: var(--bg-page);
-  border-color: var(--border);
-  box-shadow: none;
-  opacity: 0.4;
-}
-
-.same-choice-btn.is-dimmed {
-  opacity: 0.3;
-  box-shadow: none;
-}
-
-.same-choice-btn.is-correct {
-  background: var(--surface);
-  border: 3px solid var(--sage);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--sage);
-  opacity: 1;
-}
-
-.same-choice-btn.is-teacher-correct {
-  background: var(--surface);
-  border: 3px solid var(--accent);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--accent);
-  opacity: 1;
 }
 
 /* ==========================================================================
@@ -370,8 +195,8 @@
   align-items: center;
   justify-content: center;
   padding: clamp(8px, 1.2vh, 12px);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
-  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  box-shadow: inset 0 0 0 0 transparent, 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
+  transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 
 .matrix-grid.dim-3 .mat-tile {
@@ -388,40 +213,43 @@
 
 .mat-tile.is-active-slot {
   background: var(--brand-soft);
-  border: 3px solid var(--brand);
+  border-color: var(--brand);
   color: var(--brand-ink);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--brand-border);
+  box-shadow: inset 0 0 0 0.5px var(--brand), 0 var(--lip-lg) 0 0 var(--brand-border);
 }
 
 /* Concealed row/column intersection scaffold (appears on retry, verify, or Taulu reveal) */
-.stage-card.state-retry .mat-tile.is-axis-hint {
+.stage-card.state-retry .mat-tile.is-axis-hint,
+.swap-ghost.from-retry .mat-tile.is-axis-hint {
   background: var(--surface);
   border-color: var(--ochre-deep);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--ochre-deep);
+  box-shadow: inset 0 0 0 0 transparent, 0 var(--lip-lg) 0 0 var(--ochre-deep);
 }
 
-.stage-card.state-correct .mat-tile.is-axis-hint {
+.stage-card.state-correct .mat-tile.is-axis-hint,
+.swap-ghost.from-correct .mat-tile.is-axis-hint {
   background: var(--surface);
   border-color: var(--sage);
-  box-shadow: 0 var(--lip-md) 0 0 var(--sage);
+  box-shadow: inset 0 0 0 0 transparent, 0 var(--lip-md) 0 0 var(--sage);
 }
 
-.stage-card.state-teacher-focus .mat-tile.is-axis-hint {
+.stage-card.state-teacher-focus .mat-tile.is-axis-hint,
+.swap-ghost.from-teacher-focus .mat-tile.is-axis-hint {
   background: var(--surface);
   border-color: var(--accent);
-  box-shadow: 0 var(--lip-md) 0 0 var(--accent);
+  box-shadow: inset 0 0 0 0 transparent, 0 var(--lip-md) 0 0 var(--accent);
 }
 
 .mat-tile.is-verified {
   background: var(--surface);
-  border: 3.5px solid var(--sage);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--sage);
+  border-color: var(--sage);
+  box-shadow: inset 0 0 0 1px var(--sage), 0 var(--lip-lg) 0 0 var(--sage);
 }
 
 .mat-tile.is-teacher-verified {
   background: var(--surface);
-  border: 3.5px solid var(--accent);
-  box-shadow: 0 var(--lip-lg) 0 0 var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 var(--lip-lg) 0 0 var(--accent);
 }
 
 /* ==========================================================================
@@ -435,11 +263,6 @@
   justify-content: center;
 }
 
-.choice-pad.choices-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 310px;
-}
-
 .choice-pad.choices-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 450px;
@@ -451,6 +274,7 @@
 }
 
 .choice-btn {
+  --lip: var(--lip-lg);
   height: clamp(76px, 11.4vh, 98px);
   padding: clamp(6px, 1vh, 10px);
   border-radius: var(--radius-tile);
@@ -461,7 +285,7 @@
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
-  transition: transform 75ms ease, background-color 110ms ease, border-color 110ms ease, opacity 120ms ease, box-shadow 90ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
 
 .choice-btn svg {
@@ -473,6 +297,8 @@
 
 .choice-btn:active:not(:disabled),
 .choice-btn.pressed:not(:disabled) {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
   transform: translate3d(0, var(--lip-md), 0);
   box-shadow: 0 1px 0 0 var(--brand);
   background: var(--brand-soft);
@@ -480,15 +306,25 @@
 }
 
 .choice-btn:disabled {
+  opacity: 0.42;
+  box-shadow: none;
   cursor: default;
 }
 
-/* No red on kid answers: fade tried choice cleanly to muted neutral */
+/* No red on kid answers: sink tried choice cleanly to muted neutral */
 .choice-btn.wrong {
   background: var(--bg-game);
   border-color: var(--border);
   opacity: 0.34;
-  box-shadow: none;
+  transform: translate3d(0, var(--lip-lg), 0);
+  box-shadow: 0 0 0 0 transparent;
+}
+
+@media (hover: hover) {
+  .choice-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
+    border-color: var(--brand-border);
+    background: var(--bg-page);
+  }
 }
 
 /* ==========================================================================
@@ -501,19 +337,6 @@
 .pattern-screen.mode-teacher .pattern-row,
 .pattern-screen.mode-teacher .unit-bar {
   --row-max: 1240px;
-}
-
-.pattern-screen.mode-teacher .same-model-wrap,
-.pattern-screen.mode-teacher .same-choices {
-  --same-max: 1100px;
-}
-
-.pattern-screen.mode-teacher .same-cell {
-  height: clamp(64px, 10vh, 92px);
-}
-
-.pattern-screen.mode-teacher .same-model-row .same-cell {
-  height: clamp(68px, 10.6vh, 98px);
 }
 
 .pattern-screen.mode-teacher .matrix-grid {
@@ -536,15 +359,6 @@
   .pat-q {
     font-size: 1.45rem;
   }
-  .same-cell,
-  .same-model-row .same-cell {
-    height: 44px;
-  }
-  .same-model-wrap,
-  .same-choice-btn {
-    padding: 8px 10px 6px;
-    border-radius: var(--radius-btn);
-  }
   .matrix-grid {
     --cell-size: clamp(96px, 34vw, 136px);
     gap: 10px;
@@ -563,44 +377,13 @@
 }
 
 @media (max-height: 660px) {
-  .same-workspace {
-    gap: 12px;
-  }
-  .same-cell,
-  .same-model-row .same-cell {
-    height: 42px;
-  }
-  .same-choices {
-    gap: 8px;
-  }
   .matrix-grid {
     --cell-size: clamp(92px, 19vh, 134px);
   }
   .matrix-grid.dim-3 {
     --cell-size: clamp(72px, 14vh, 96px);
   }
-  .pattern-screen.is-parit-mode .answer-dock {
-    --dock-h: 70px;
-  }
   .choice-btn {
     height: 62px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-pop {
-    animation: none;
-  }
-  .strip-workspace,
-  .same-workspace,
-  .matrix-workspace,
-  .pat-tile,
-  .mat-tile,
-  .unit-bar,
-  .unit-seg,
-  .same-model-wrap,
-  .same-choice-btn,
-  .choice-btn {
-    transition: none;
   }
 }

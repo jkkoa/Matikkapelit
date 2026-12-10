@@ -134,7 +134,7 @@
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
 
-  MatikkaUI.wireExitModal({
+  const exitModalCtrl = MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,
     modal: el.exitModal,
     cancelBtn: el.btnModalCancel,
@@ -716,7 +716,7 @@
     `;
   }
 
-  function renderActivePin(range) {
+  function renderActivePin(range, animatePin = false) {
     if (config.taskId === 'arvioi') {
       activePinGroup = null;
       if (phase === 'verified') {
@@ -727,7 +727,8 @@
       el.layerPin.innerHTML = renderPinSvg(tx, {
         fill: COLORS.brand,
         stroke: COLORS.brandDeep,
-        label: '?'
+        label: '?',
+        extraClass: animatePin ? 'pin-appear' : ''
       });
       return;
     }
@@ -743,7 +744,8 @@
         fill: COLORS.brand,
         stroke: COLORS.brandDeep,
         isDot: true,
-        isDraggingPin: isDragging
+        isDraggingPin: isDragging,
+        extraClass: 'pin-appear'
       });
       activePinGroup = el.layerPin.firstElementChild;
     } else {
@@ -871,7 +873,11 @@
     prepareTurn();
   }
 
+  let swapReadyAt = 0;
+
   function returnToSetup() {
+    MatikkaUI.clearSwap(el.promptRow);
+    swapReadyAt = 0;
     phase = 'idle';
     canAdvance = false;
     isDragging = false;
@@ -879,10 +885,11 @@
     cancelPendingDragFrame();
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
+    el.setupScreen.classList.add('is-returning');
     el.setupScreen.classList.remove('hidden');
   }
 
-  function prepareTurn() {
+  function prepareTurn(animate = false) {
     const item = session.current();
     if (!item) {
       finishRound();
@@ -892,6 +899,7 @@
     const range = getRange();
     phase = 'answering';
     canAdvance = false;
+    swapReadyAt = animate ? performance.now() + MatikkaUI.motionMs('--dur-fast') : 0;
     isDragging = false;
     activePointerId = null;
     placedVal = null;
@@ -913,6 +921,7 @@
     renderProgress();
 
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+    el.btnCheck.classList.remove('is-chosen', 'pressed');
     el.lineSvg.classList.toggle('interactive', isLineInteractive());
     el.lineSvg.classList.remove('dragging');
 
@@ -925,13 +934,12 @@
     renderTrackLayer(range);
     renderRulerLayer(range, 'initial');
     renderAnchorLayer(range);
-    renderActivePin(range);
+    if (animate && el.layerAnchor.firstElementChild) {
+      el.layerAnchor.firstElementChild.classList.add('reveal-fade');
+    }
+    renderActivePin(range, animate);
 
-    el.promptRow.classList.add('is-swapping');
-    renderPrompt(false, false);
-    requestAnimationFrame(() => {
-      el.promptRow.classList.remove('is-swapping');
-    });
+    MatikkaUI.swapContent(el.promptRow, () => renderPrompt(false, false), { animate });
 
     // Configure bottom dock
     el.nextBar.classList.add('hidden');
@@ -964,7 +972,7 @@
     });
   }
 
-  function completeCorrectPlayerTurn() {
+  function completeCorrectPlayerTurn(chosenBtn = null) {
     const range = getRange();
     phase = 'verified';
     isDragging = false;
@@ -983,6 +991,7 @@
     renderVerifiedTarget(range, false);
 
     setKeypadDisabled(true);
+    MatikkaUI.markChosen(chosenBtn || el.btnCheck);
     el.confirmBar.classList.add('hidden');
     el.keypad.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
@@ -1018,9 +1027,10 @@
   function handleKeypadTap(val, btn) {
     if (phase !== 'answering' && phase !== 'retry') return;
     if (config.modeId !== 'player' || config.taskId !== 'arvioi') return;
+    if (performance.now() < swapReadyAt) return;
 
     if (val === targetVal) {
-      completeCorrectPlayerTurn();
+      completeCorrectPlayerTurn(btn);
       return;
     }
 
@@ -1067,7 +1077,7 @@
     if (session.isDone()) {
       finishRound();
     } else {
-      prepareTurn();
+      prepareTurn(true);
     }
   }
 
@@ -1196,6 +1206,10 @@
 
   el.lineSvg.addEventListener('pointerup', endDrag);
   el.lineSvg.addEventListener('pointercancel', endDrag);
+  el.lineSvg.addEventListener('lostpointercapture', endDrag);
+  window.addEventListener('blur', () => {
+    if (isDragging) endDrag();
+  });
 
   /* ========================================================================
      EVENT LISTENERS & KEYBOARD SHORTCUTS (iPad + Clevertouch + Clicker)
@@ -1209,8 +1223,22 @@
   MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
 
   window.addEventListener('keydown', (e) => {
-    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+    if (el.gameScreen.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      if (!el.endScreen.classList.contains('hidden')) return;
+      if (el.exitModal.classList.contains('hidden')) {
+        exitModalCtrl.open();
+      } else {
+        exitModalCtrl.close();
+      }
+      return;
+    }
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) return;
+    if (!el.endScreen.classList.contains('hidden')) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        startRound();
+      }
       return;
     }
 

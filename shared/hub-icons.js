@@ -107,26 +107,6 @@ window.MatikkaHubIcons = (() => {
         </svg>`;
     },
 
-    /* Kymppiparit (planned) — Solid 10-frame block (7 white + 3 muted, gentle -4° tilt) */
-    kymppiparit() {
-      return `
-        <svg class="hub-svg hub-svg--kymppiparit" viewBox="0 0 120 120" aria-hidden="true">
-          <g transform="rotate(-4 60 60)">
-            <rect x="12" y="35" width="96" height="50" rx="12" fill="var(--brand)" />
-            <rect x="18" y="41" width="15" height="17" rx="4" fill="#FFFFFF" />
-            <rect x="35.5" y="41" width="15" height="17" rx="4" fill="#FFFFFF" />
-            <rect x="53" y="41" width="15" height="17" rx="4" fill="#FFFFFF" />
-            <rect x="70.5" y="41" width="15" height="17" rx="4" fill="#FFFFFF" />
-            <rect x="88" y="41" width="15" height="17" rx="4" fill="#FFFFFF" />
-            <rect x="18" y="62" width="15" height="17" rx="4" fill="#FFFFFF" />
-            <rect x="35.5" y="62" width="15" height="17" rx="4" fill="#FFFFFF" />
-            <rect x="53" y="62" width="15" height="17" rx="4" fill="#FFFFFF" opacity="0.34" />
-            <rect x="70.5" y="62" width="15" height="17" rx="4" fill="#FFFFFF" opacity="0.34" />
-            <rect x="88" y="62" width="15" height="17" rx="4" fill="#FFFFFF" opacity="0.34" />
-          </g>
-        </svg>`;
-    },
-
     /* Laskut (planned) — Offset diagonal + and − solid blocks */
     'yhteen-ja-vahennyslasku'() {
       return `

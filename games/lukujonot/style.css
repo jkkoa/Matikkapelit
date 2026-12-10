@@ -14,12 +14,6 @@
   align-items: center;
   justify-content: center;
   gap: clamp(18px, 3vh, 30px);
-  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sort-workspace.is-swapping {
-  opacity: 0;
-  transform: scale(0.98);
 }
 
 /* Range endpoint bookends flanking the 4 drop slots */
@@ -41,7 +35,7 @@
   white-space: nowrap;
   user-select: none;
   pointer-events: none;
-  transition: color 140ms ease;
+  transition: color var(--dur-quick) ease;
 }
 
 .sort-bookend-left {
@@ -54,15 +48,18 @@
   text-align: left;
 }
 
-.stage-card.state-retry .sort-bookend {
+.stage-card.state-retry .sort-bookend,
+.swap-ghost.from-retry .sort-bookend {
   color: var(--ochre-ink);
 }
 
-.stage-card.state-correct .sort-bookend {
+.stage-card.state-correct .sort-bookend,
+.swap-ghost.from-correct .sort-bookend {
   color: var(--sage-deep);
 }
 
-.stage-card.state-teacher-focus .sort-bookend {
+.stage-card.state-teacher-focus .sort-bookend,
+.swap-ghost.from-teacher-focus .sort-bookend {
   color: var(--accent-deep);
 }
 
@@ -81,7 +78,7 @@
 .sort-bank {
   max-width: calc(var(--sort-row-max) + 2 * (var(--bookend-w) + var(--bookend-gap)));
   padding: 4px calc(var(--bookend-w) + var(--bookend-gap) + 4px);
-  transition: opacity 180ms ease;
+  transition: opacity var(--dur-settle) ease;
 }
 
 .sort-bank.is-faded {
@@ -115,7 +112,7 @@
   padding: 0;
   cursor: default;
   touch-action: none;
-  transition: transform 90ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .sort-slot.is-next-target {
@@ -127,7 +124,7 @@
   border-style: solid;
   border-color: var(--brand);
   background: var(--brand-soft);
-  transform: scale(1.05);
+  transform: scale(calc(1 + var(--motion) * 0.05));
 }
 
 .sort-slot.is-filled {
@@ -141,6 +138,8 @@
 
 .sort-slot.is-filled:active,
 .sort-slot.is-filled.pressed {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
   transform: translate3d(0, var(--lip-md), 0);
   box-shadow: 0 1px 0 0 var(--brand-deep);
 }
@@ -204,11 +203,13 @@
   cursor: grab;
   touch-action: none;
   box-shadow: 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
-  transition: transform 80ms ease, background-color 110ms ease, border-color 110ms ease, opacity 120ms ease;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
 
 .bank-tile:active:not(:disabled),
 .bank-tile.pressed:not(:disabled) {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
   transform: translate3d(0, var(--lip-md), 0);
   box-shadow: 0 1px 0 0 var(--brand);
   border-color: var(--brand);
@@ -223,6 +224,27 @@
 
 .bank-tile.is-dragging-source {
   opacity: 0.25;
+}
+
+.sort-slot.is-landing {
+  animation: slotLand var(--dur-quick) var(--ease-out) backwards;
+}
+
+@keyframes slotLand {
+  from {
+    transform: translate3d(0, var(--rise-sm), 0) scale(var(--zoom-sm));
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (hover: hover) {
+  .bank-tile:not(:disabled):not(.is-placed):hover,
+  .sort-slot.is-filled:not(:disabled):hover {
+    border-color: var(--brand);
+    background: var(--bg-page);
+  }
 }
 
 /* FLOATING DRAG GHOST */
@@ -258,12 +280,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.seq-workspace.is-swapping {
-  opacity: 0;
-  transform: scale(0.98);
 }
 
 .seq-row {
@@ -290,7 +306,7 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 var(--lip-lg) 0 0 var(--border-strong), var(--shadow-btn);
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+  transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 
 .seq-tile.is-missing {
@@ -322,7 +338,7 @@
 }
 
 .reveal-fade {
-  animation: seqFadeIn 160ms ease-out both;
+  animation: seqFadeIn var(--dur-quick) var(--ease-out) backwards;
 }
 
 @keyframes seqFadeIn {
@@ -387,19 +403,5 @@
   .sort-slot,
   .bank-tile {
     height: 68px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-fade {
-    animation: none;
-  }
-  .sort-workspace,
-  .sort-bookend,
-  .seq-workspace,
-  .sort-slot,
-  .bank-tile,
-  .seq-tile {
-    transition: none;
   }
 }

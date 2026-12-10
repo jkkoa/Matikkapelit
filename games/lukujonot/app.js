@@ -118,7 +118,7 @@
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
 
-  MatikkaUI.wireExitModal({
+  const exitModalCtrl = MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,
     modal: el.exitModal,
     cancelBtn: el.btnModalCancel,
@@ -850,9 +850,18 @@
     }
   }
 
+  function triggerSlotLand(slotIdx) {
+    const btn = slotBtns[slotIdx];
+    if (!btn || MatikkaUI.prefersReducedMotion()) return;
+    btn.classList.remove('is-landing');
+    void btn.offsetWidth;
+    btn.classList.add('is-landing');
+  }
+
   function isSortInteractive() {
     if (config.taskId !== 'jarjesta') return false;
     if (phase !== 'answering' && phase !== 'retry') return false;
+    if (MatikkaUI.isSwapping(el.sortWorkspace)) return false;
     if (misplacedMask.some(Boolean)) return false;
     return true;
   }
@@ -865,6 +874,7 @@
     const tile = sortBank[bankId];
     sortSlots[emptyIdx] = { bankId: tile.id, val: tile.val, locked: false };
     renderJarjestaState(null);
+    triggerSlotLand(emptyIdx);
   }
 
   function returnSlotToBank(slotIdx) {
@@ -906,7 +916,8 @@
 
     const tx = dragPendingX - dragState.offsetX;
     const ty = dragPendingY - dragState.offsetY;
-    el.dragGhost.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(1.06)`;
+    const scale = MatikkaUI.prefersReducedMotion() ? 1 : 1.06;
+    el.dragGhost.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale})`;
 
     const hoverIdx = findHoveredSlot(dragPendingX, dragPendingY, dragState.slotRects);
     const validHover = hoverIdx >= 0 && (!sortSlots[hoverIdx] || !sortSlots[hoverIdx].locked)
@@ -1040,6 +1051,7 @@
         if (targetIdx >= 0) {
           sortSlots[targetIdx] = { bankId: st.bankId, val: st.val, locked: false };
           renderJarjestaState(null);
+          triggerSlotLand(targetIdx);
         }
       } else {
         if (targetIdx >= 0) {
@@ -1048,6 +1060,7 @@
             sortSlots[targetIdx] = sortSlots[st.sourceSlotIdx];
             sortSlots[st.sourceSlotIdx] = displaced;
             renderJarjestaState(null);
+            triggerSlotLand(targetIdx);
           }
         } else {
           sortSlots[st.sourceSlotIdx] = null;
@@ -1058,6 +1071,7 @@
 
     node.addEventListener('pointerup', (e) => finishPointer(e, false));
     node.addEventListener('pointercancel', (e) => finishPointer(e, true));
+    node.addEventListener('lostpointercapture', (e) => finishPointer(e, true));
 
     node.addEventListener('click', () => {
       if (performance.now() - lastPointerAction < 450) return;
@@ -1083,10 +1097,11 @@
     // mode: 'initial' | 'retry' | 'correct' | 'teacher'
     const { nums, missingIdx } = currentTurn;
     const retryHints = mode === 'retry' ? getRetryHintIndices(missingIdx) : null;
-    const frag = document.createDocumentFragment();
+    const reuse = mode !== 'initial' && el.seqRow.children.length === SEQ_COUNT;
+    const frag = reuse ? null : document.createDocumentFragment();
 
     for (let i = 0; i < SEQ_COUNT; i++) {
-      const tile = document.createElement('div');
+      const tile = reuse ? el.seqRow.children[i] : document.createElement('div');
       tile.className = 'seq-tile';
 
       if (i === missingIdx) {
@@ -1107,10 +1122,10 @@
         }
       }
 
-      frag.appendChild(tile);
+      if (frag) frag.appendChild(tile);
     }
 
-    el.seqRow.replaceChildren(frag);
+    if (frag) el.seqRow.replaceChildren(frag);
   }
 
   function buildKeypad(range) {
@@ -1182,14 +1197,16 @@
   function returnToSetup() {
     clearRetryTimer();
     cancelDrag(false);
+    MatikkaUI.clearSwap([el.sortWorkspace, el.seqWorkspace]);
     phase = 'idle';
     canAdvance = false;
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
+    el.setupScreen.classList.add('is-returning');
     el.setupScreen.classList.remove('hidden');
   }
 
-  function prepareTurn() {
+  function prepareTurn(animate = false) {
     clearRetryTimer();
     cancelDrag(false);
 
@@ -1206,8 +1223,11 @@
     missCountThisTurn = 0;
     currentTurn = parseTurnKey(item.key);
 
+    // Fade-through: snapshot whichever workspace is showing before the new turn is rendered
+    const swap = MatikkaUI.beginSwap([el.sortWorkspace, el.seqWorkspace], { animate });
     renderProgress();
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+    el.btnCheck.classList.remove('is-chosen', 'pressed');
 
     if (currentTurn.kind === 'sort') {
       el.seqWorkspace.classList.add('hidden');
@@ -1218,22 +1238,15 @@
       sortSlots = Array(SORT_COUNT).fill(null);
       misplacedMask = Array(SORT_COUNT).fill(false);
 
-      el.sortWorkspace.classList.add('is-swapping');
       buildJarjestaDOM();
       renderJarjestaState(null);
-      requestAnimationFrame(() => {
-        el.sortWorkspace.classList.remove('is-swapping');
-      });
     } else {
       el.sortWorkspace.classList.add('hidden');
       el.seqWorkspace.classList.remove('hidden');
 
-      el.seqWorkspace.classList.add('is-swapping');
       renderSeqTiles('initial');
-      requestAnimationFrame(() => {
-        el.seqWorkspace.classList.remove('is-swapping');
-      });
     }
+    swap.commit();
 
     // Configure bottom dock
     el.nextBar.classList.add('hidden');
@@ -1266,7 +1279,7 @@
     });
   }
 
-  function completeCorrectPlayerTurn() {
+  function completeCorrectPlayerTurn(chosenBtn = null) {
     clearRetryTimer();
     cancelDrag(false);
     phase = 'verified';
@@ -1279,9 +1292,11 @@
 
     if (currentTurn.kind === 'sort') {
       renderJarjestaState('correct');
+      MatikkaUI.markChosen(el.btnCheck);
     } else {
       renderSeqTiles('correct');
       setKeypadDisabled(true);
+      MatikkaUI.markChosen(chosenBtn);
     }
 
     el.confirmBar.classList.add('hidden');
@@ -1350,9 +1365,10 @@
   function handleKeypadTap(val, btn) {
     if (phase !== 'answering' && phase !== 'retry') return;
     if (config.modeId !== 'player' || currentTurn.kind === 'sort') return;
+    if (MatikkaUI.isSwapping(el.seqWorkspace)) return;
 
     if (val === currentTurn.target) {
-      completeCorrectPlayerTurn();
+      completeCorrectPlayerTurn(btn);
       return;
     }
 
@@ -1370,6 +1386,7 @@
 
   function revealForTeacher() {
     if (phase !== 'answering' && phase !== 'retry') return;
+    if (MatikkaUI.isSwapping(el.sortWorkspace) || MatikkaUI.isSwapping(el.seqWorkspace)) return;
     clearRetryTimer();
     cancelDrag(false);
     phase = 'verified';
@@ -1397,7 +1414,7 @@
     if (session.isDone()) {
       finishRound();
     } else {
-      prepareTurn();
+      prepareTurn(true);
     }
   }
 
@@ -1421,8 +1438,22 @@
   MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
 
   window.addEventListener('keydown', (e) => {
-    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+    if (el.gameScreen.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      if (!el.endScreen.classList.contains('hidden')) return;
+      if (el.exitModal.classList.contains('hidden')) {
+        exitModalCtrl.open();
+      } else {
+        exitModalCtrl.close();
+      }
+      return;
+    }
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) return;
+    if (!el.endScreen.classList.contains('hidden')) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        startRound();
+      }
       return;
     }
 

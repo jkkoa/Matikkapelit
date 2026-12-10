@@ -105,7 +105,7 @@
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
 
-  MatikkaUI.wireExitModal({
+  const exitModalCtrl = MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,
     modal: el.exitModal,
     cancelBtn: el.btnModalCancel,
@@ -385,6 +385,7 @@
     el.setupScreen.classList.add('hidden');
     el.gameScreen.classList.remove('hidden');
     el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
+    el.gameScreen.classList.toggle('is-card-tap', config.modeId === 'player' && config.taskId !== 'symbol');
 
     if (config.taskId === 'more') {
       el.taskPill.textContent = 'Enemmän';
@@ -400,10 +401,17 @@
   }
 
   function returnToSetup() {
+    MatikkaUI.clearSwap([
+      el.stimLeft, el.stimRight,
+      el.badgeLeft, el.badgeRight,
+      el.alignLeft, el.alignRight,
+      el.slotStick
+    ]);
     phase = 'idle';
     canAdvance = false;
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
+    el.setupScreen.classList.add('is-returning');
     el.setupScreen.classList.remove('hidden');
   }
 
@@ -446,7 +454,7 @@
     resetSlotVisuals();
 
     for (const btn of el.symbolBtns) {
-      btn.classList.remove('wrong', 'pressed');
+      btn.classList.remove('wrong', 'pressed', 'is-chosen');
       btn.disabled = false;
     }
 
@@ -467,7 +475,7 @@
     }
   }
 
-  function prepareTurn() {
+  function prepareTurn(animate = false) {
     const item = session.current();
     if (!item) {
       finishRound();
@@ -499,17 +507,19 @@
     const activeFormats = getActiveFormats();
     [leftFmt, rightFmt] = pickFormatsForPair(activeFormats);
 
+    // Fade-through: snapshot old quantities alongside solved badges/align strips/relation sign
+    const swap = MatikkaUI.beginSwap([
+      el.stimLeft, el.stimRight,
+      el.badgeLeft, el.badgeRight,
+      el.alignLeft, el.alignRight,
+      el.slotStick
+    ], { animate });
     renderProgress();
     resetTurnUI();
 
-    el.stimLeft.classList.add('is-swapping');
-    el.stimRight.classList.add('is-swapping');
     el.stimLeft.innerHTML = MatikkaQuantities.render(leftVal, leftFmt);
     el.stimRight.innerHTML = MatikkaQuantities.render(rightVal, rightFmt);
-    requestAnimationFrame(() => {
-      el.stimLeft.classList.remove('is-swapping');
-      el.stimRight.classList.remove('is-swapping');
-    });
+    swap.commit();
   }
 
   function enableAdvanceNextFrame() {
@@ -564,12 +574,13 @@
     }
   }
 
-  function completeCorrectPlayerTurn() {
+  function completeCorrectPlayerTurn(chosenBtn = null) {
     phase = 'verified';
     session.record({ correct: !hadMissThisTurn, assisted: false });
     renderProgress();
 
     for (const btn of el.symbolBtns) btn.disabled = true;
+    MatikkaUI.markChosen(chosenBtn);
 
     revealComparison(false);
 
@@ -608,9 +619,10 @@
   function handleSymbolTap(rel, btn) {
     if (phase !== 'answering' && phase !== 'retry') return;
     if (config.modeId !== 'player' || config.taskId !== 'symbol') return;
+    if (MatikkaUI.isSwapping(el.stimLeft) || MatikkaUI.isSwapping(el.stimRight)) return;
 
     if (rel === correctRel) {
-      completeCorrectPlayerTurn();
+      completeCorrectPlayerTurn(btn);
     } else {
       handleMiss(btn);
     }
@@ -619,6 +631,7 @@
   function handleCardTap(side, cardEl) {
     if (phase !== 'answering' && phase !== 'retry') return;
     if (config.modeId !== 'player' || config.taskId === 'symbol') return;
+    if (MatikkaUI.isSwapping(el.stimLeft) || MatikkaUI.isSwapping(el.stimRight)) return;
     if (cardEl.classList.contains('state-wrong')) return;
 
     const isCorrect = config.taskId === 'more'
@@ -634,6 +647,7 @@
 
   function revealForTeacher() {
     if (phase !== 'answering') return;
+    if (MatikkaUI.isSwapping(el.stimLeft) || MatikkaUI.isSwapping(el.stimRight)) return;
     phase = 'verified';
 
     session.record({ correct: true, assisted: false });
@@ -651,7 +665,7 @@
     if (session.isDone()) {
       finishRound();
     } else {
-      prepareTurn();
+      prepareTurn(true);
     }
   }
 
@@ -673,8 +687,13 @@
     });
   }
 
-  MatikkaUI.bindFastTap(el.cardLeft, () => handleCardTap('left', el.cardLeft));
-  MatikkaUI.bindFastTap(el.cardRight, () => handleCardTap('right', el.cardRight));
+  // Ignore taps while a card's new quantity is still behind its fading ghost (never answer unseen)
+  MatikkaUI.bindFastTap(el.cardLeft, () => handleCardTap('left', el.cardLeft), {
+    guard: () => el.cardLeft.classList.contains('tappable') && !MatikkaUI.isSwapping(el.stimLeft)
+  });
+  MatikkaUI.bindFastTap(el.cardRight, () => handleCardTap('right', el.cardRight), {
+    guard: () => el.cardRight.classList.contains('tappable') && !MatikkaUI.isSwapping(el.stimRight)
+  });
 
   MatikkaUI.bindFastTap(el.btnNext, nextTurn);
   MatikkaUI.bindFastTap(el.btnGmReveal, revealForTeacher);
@@ -684,8 +703,22 @@
   MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
 
   window.addEventListener('keydown', (e) => {
-    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+    if (el.gameScreen.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      if (!el.endScreen.classList.contains('hidden')) return;
+      if (el.exitModal.classList.contains('hidden')) {
+        exitModalCtrl.open();
+      } else {
+        exitModalCtrl.close();
+      }
+      return;
+    }
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) return;
+    if (!el.endScreen.classList.contains('hidden')) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        startRound();
+      }
       return;
     }
     if (phase === 'answering' || phase === 'retry') {

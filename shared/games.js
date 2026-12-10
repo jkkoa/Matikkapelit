@@ -35,12 +35,6 @@ window.MATIKKA_GAMES = [
   }
   /* Planned next games (built one by one):
   {
-    id: 'kymppiparit',
-    title: 'Kymppiparit',
-    href: './games/kymppiparit/',
-    ready: true
-  },
-  {
     id: 'yhteen-ja-vahennyslasku',
     title: 'Laskut',
     href: './games/yhteen-ja-vahennyslasku/',

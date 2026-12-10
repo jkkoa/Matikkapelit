@@ -102,7 +102,7 @@
   el.btnGmNext.innerHTML = MatikkaUI.ICON_ARROW_RIGHT;
   if (el.endArtBadge) el.endArtBadge.innerHTML = MatikkaUI.END_BADGE;
 
-  MatikkaUI.wireExitModal({
+  const exitModalCtrl = MatikkaUI.wireExitModal({
     triggerBtn: el.btnExit,
     modal: el.exitModal,
     cancelBtn: el.btnModalCancel,
@@ -282,7 +282,7 @@
   function resetKeypadVisuals() {
     for (let i = 0; i < keypadBtns.length; i++) {
       const btn = keypadBtns[i];
-      btn.classList.remove('wrong', 'pressed');
+      btn.classList.remove('wrong', 'pressed', 'is-chosen');
       btn.disabled = true;
     }
   }
@@ -333,7 +333,16 @@
     canAdvance = false;
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
+    el.setupScreen.classList.add('is-returning');
     el.setupScreen.classList.remove('hidden');
+  }
+
+  let stimulusMounted = false;
+  function ensureStimulusMounted() {
+    if (stimulusMounted) return;
+    el.stimulusLayer.innerHTML = MatikkaQuantities.render(currentValue, currentFormat);
+    el.stimulusLayer.classList.remove('is-swapping');
+    stimulusMounted = true;
   }
 
   function prepareTurn() {
@@ -350,14 +359,12 @@
     currentFormat = chooseFormatForTurn();
     hadMissThisTurn = false;
     usedPeekThisTurn = false;
+    stimulusMounted = false;
 
     renderProgress();
 
+    // Fade out previous stimulus while curtain descends; never mount the next card until runFlash()
     el.stimulusLayer.classList.add('is-swapping');
-    el.stimulusLayer.innerHTML = MatikkaQuantities.render(currentValue, currentFormat);
-    requestAnimationFrame(() => {
-      el.stimulusLayer.classList.remove('is-swapping');
-    });
 
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
     el.revealBadge.classList.add('hidden');
@@ -391,6 +398,11 @@
 
     phase = 'flashing';
     const duration = getFlashMs();
+    // Exposure starts once the curtain is fully out of the way (slide, or fade under reduced motion)
+    const openMs = MatikkaUI.motionMs('--curtain-open', el.gameScreen);
+
+    // Mount the target quantity while still concealed behind the closed curtain
+    ensureStimulusMounted();
 
     el.btnCurtainLook.classList.add('hidden');
     el.curtainQuestion.classList.add('hidden');
@@ -404,19 +416,21 @@
 
     el.curtain.classList.add('open');
 
-    // Start flash-bar sweep cleanly without synchronous layout reflow
-    el.flashBar.classList.add('active');
-    el.flashBarFill.style.transition = 'none';
-    el.flashBarFill.style.transform = 'scaleX(1)';
-    flashRaf1 = requestAnimationFrame(() => {
-      flashRaf1 = null;
-      flashRaf2 = requestAnimationFrame(() => {
-        flashRaf2 = null;
-        if (phase !== 'flashing') return;
-        el.flashBarFill.style.transition = `transform ${duration}ms linear`;
-        el.flashBarFill.style.transform = 'scaleX(0)';
+    // Start flash-bar sweep cleanly synced to the unobstructed exposure window
+    if (!MatikkaUI.prefersReducedMotion()) {
+      el.flashBar.classList.add('active');
+      el.flashBarFill.style.transition = 'none';
+      el.flashBarFill.style.transform = 'scaleX(1)';
+      flashRaf1 = requestAnimationFrame(() => {
+        flashRaf1 = null;
+        flashRaf2 = requestAnimationFrame(() => {
+          flashRaf2 = null;
+          if (phase !== 'flashing') return;
+          el.flashBarFill.style.transition = `transform ${duration + openMs}ms linear`;
+          el.flashBarFill.style.transform = 'scaleX(0)';
+        });
       });
-    });
+    }
 
     flashTimer = setTimeout(() => {
       flashTimer = null;
@@ -432,7 +446,7 @@
         el.btnGmPeek.disabled = false;
         el.btnGmReveal.disabled = false;
       }
-    }, duration);
+    }, duration + openMs);
   }
 
   function enableAdvanceNextFrame() {
@@ -454,6 +468,7 @@
       renderProgress();
 
       setKeypadEnabled(false);
+      MatikkaUI.markChosen(btn);
       el.btnPeek.disabled = true;
 
       el.curtain.classList.add('open');
@@ -547,8 +562,22 @@
   MatikkaUI.bindFastTap(el.btnEndAgain, startRound);
 
   window.addEventListener('keydown', (e) => {
-    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+    if (el.gameScreen.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      if (!el.endScreen.classList.contains('hidden')) return;
+      if (el.exitModal.classList.contains('hidden')) {
+        exitModalCtrl.open();
+      } else {
+        exitModalCtrl.close();
+      }
+      return;
+    }
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) return;
+    if (!el.endScreen.classList.contains('hidden')) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        startRound();
+      }
       return;
     }
     if (phase === 'ready') {
