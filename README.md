@@ -12,7 +12,6 @@ Esikoulun matematiikkapelejä iPadeille ja kosketustauluille. Staattinen, ääne
 
 ## Suunnitellut lisäykset
 
-- **Kymppiparit** (`games/kymppiparit/`) — Lukujen hajotelmat ja kymppiparit.
 - **Laskut** (`games/yhteen-ja-vahennyslasku/`) — Yhteen- ja vähennyslaskut.
 - **Laskumato** (`games/laskumato/`) — Kosketusvedolla koottavat tavoitesummat.
 

@@ -1,6 +1,6 @@
 # Matikkapelit — Architecture & Style Guide
 
-Sister app to **Kirjainpelit**. Reference document for adding future mini-games (**Kymppiparit**, **Laskut**, **Laskumato**, and a planned 10-minute mixed **Kertaus** review wrapper) while keeping both apps **cohesive, theme-neutral siblings** so games can be built fast and themed later if desired.
+Sister app to **Kirjainpelit**. Reference document for adding future mini-games (**Laskut**, **Laskumato**, and a planned 10-minute mixed **Kertaus** review wrapper) while keeping both apps **cohesive, theme-neutral siblings** so games can be built fast and themed later if desired.
 
 **Sibling Light Worlds (Calm & Minimal):**
 - Both apps share **one identical palette file** (`shared/palette.css`) containing shared state colors plus explicit `[data-theme="warm"]` (Kirjainpelit) and `[data-theme="cool"]` (Matikkapelit) token sets.
@@ -57,7 +57,6 @@ Sister app to **Kirjainpelit**. Reference document for adding future mini-games 
   - `lukusuora` — Level (`0°`) number line `1 — 2 — 3`
   - `lukujonot` — Three solid ascending number tiles (`1`, `2`, `?`)
   - `sarjoittaminen` — Playful 2×2 solid geometric pattern (heart, diamond, star, triangle)
-  - `kymppiparit` (planned) — Solid violet 10-frame (`-4°`)
   - `yhteen-ja-vahennyslasku` (`Laskut`, planned) — Offset diagonal `+` and `−` solid blocks
 - **End-of-round emblem (`MatikkaUI.END_BADGE`):** Clean warm golden-ochre (`var(--ochre)`) rounded star inside a soft tinted circle (`var(--brand-soft)`), zero praise text, zero dashed rings or floating dots.
 
