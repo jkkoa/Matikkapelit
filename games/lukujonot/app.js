@@ -1,6 +1,6 @@
 /* Lukujonot — Evidence-Based Number Sequence Engine
- * Modes: Järjestä (tap + drag ordering), Puuttuva (missing neighbors & decade crossings),
- *        Askeleet (configurable skip counting ±2, ±5, ±10 with single step rule card).
+ * Modes: Järjestä (tap + drag ordering between range bookends), Puuttuva (missing neighbors & decade crossings),
+ *        Askeleet (configurable skip counting ±2, ±5, ±10).
  * Silent, 0ms tactile tap/120fps drag, no-shame ochre scaffolding, zero PII.
  */
 (() => {
@@ -55,29 +55,6 @@
   };
 
   /* ========================================================================
-     PALETTE & SVG CONSTANTS (Synced with shared/palette.css)
-     ======================================================================== */
-  const COLORS = {
-    brand: 'var(--brand)',
-    sage: 'var(--sage)',
-    ochreDeep: 'var(--ochre-deep)',
-    accent: 'var(--accent)'
-  };
-
-  /* Pure-visual magnitude unit-block cue aligned above the 4 sort slots (1-2-3-4 vs 4-3-2-1; zero text, zero arrows) */
-  function renderDirCueSvg(isAsc, color) {
-    const counts = isAsc ? [1, 2, 3, 4] : [4, 3, 2, 1];
-    return counts.map(n => {
-      let blocks = '';
-      for (let k = 0; k < n; k++) {
-        const y = 36 - (k + 1) * 7 - k * 2.5;
-        blocks += `<rect x="3" y="${y.toFixed(1)}" width="26" height="7" rx="3" fill="${color}" />`;
-      }
-      return `<div class="sort-cue-col"><svg viewBox="0 0 32 36" aria-hidden="true">${blocks}</svg></div>`;
-    }).join('');
-  }
-
-  /* ========================================================================
      DOM ELEMENTS
      ======================================================================== */
   const el = {
@@ -98,12 +75,12 @@
 
     stageCard: document.getElementById('stage-card'),
     sortWorkspace: document.getElementById('sort-workspace'),
-    sortDirCue: document.getElementById('sort-dir-cue'),
+    sortBookendLeft: document.getElementById('sort-bookend-left'),
+    sortBookendRight: document.getElementById('sort-bookend-right'),
     sortSlotsRow: document.getElementById('sort-slots-row'),
     sortBank: document.getElementById('sort-bank'),
 
     seqWorkspace: document.getElementById('seq-workspace'),
-    stepChip: document.getElementById('step-chip'),
     seqRow: document.getElementById('seq-row'),
 
     dragGhost: document.getElementById('drag-ghost'),
@@ -260,11 +237,6 @@
     return shuffle([...Array(half).fill(1), ...Array(count - half).fill(-1)]);
   }
 
-  /* Matches Lukusuora Hypyt card typography: "+ 2" / "− 10" */
-  function formatStepCard(step) {
-    return step > 0 ? `+ ${step}` : `− ${Math.abs(step)}`;
-  }
-
   function reverseTwoDigit(n) {
     if (n < 10 || n > 99) return null;
     const tens = Math.floor(n / 10);
@@ -288,46 +260,51 @@
 
   /* ========================================================================
      POOL GENERATORS (Balanced, Decade-Crossing & Expanding-Retrieval Ready)
+     Järjestä cards stay strictly between range bookends (min + 1 .. max - 1)
      ======================================================================== */
   function buildConsecutiveSortNums(range) {
-    const maxStart = range.max - (SORT_COUNT - 1);
+    const innerMin = range.min + 1;
+    const innerMax = range.max - 1;
+    const maxStart = innerMax - (SORT_COUNT - 1);
     if (range.id === '0-10' || range.id === '10-20') {
-      const s = randInt(range.min, maxStart);
+      const s = randInt(innerMin, maxStart);
       return [s, s + 1, s + 2, s + 3];
     }
     if (range.id === '0-20') {
       const useCross = Math.random() < 0.6;
-      const s = useCross ? randInt(7, 10) : randInt(0, maxStart);
+      const s = useCross ? randInt(7, 10) : randInt(innerMin, maxStart);
       return [s, s + 1, s + 2, s + 3];
     }
     if (Math.random() < 0.72) {
       const decade = randInt(1, 9) * 10;
       const offset = randInt(1, 3);
-      const s = Math.max(0, Math.min(maxStart, decade - offset));
+      const s = Math.max(innerMin, Math.min(maxStart, decade - offset));
       return [s, s + 1, s + 2, s + 3];
     }
-    const s = randInt(0, maxStart);
+    const s = randInt(innerMin, maxStart);
     return [s, s + 1, s + 2, s + 3];
   }
 
   function buildSparseSortNums(range) {
+    const innerMin = range.min + 1;
+    const innerMax = range.max - 1;
     const isConsecutive = arr => arr[3] - arr[0] === 3;
 
     if (range.id === '0-10' || range.id === '10-20') {
       const domain = [];
-      for (let v = range.min; v <= range.max; v++) domain.push(v);
+      for (let v = innerMin; v <= innerMax; v++) domain.push(v);
       for (let attempt = 0; attempt < 40; attempt++) {
         const pick = shuffle(domain).slice(0, SORT_COUNT).sort((a, b) => a - b);
         if (!isConsecutive(pick)) return pick;
       }
-      return [range.min + 1, range.min + 4, range.min + 7, range.min + 9];
+      return [innerMin, innerMin + 2, innerMin + 5, innerMax];
     }
 
     if (range.id === '0-20') {
       for (let attempt = 0; attempt < 40; attempt++) {
         const lowCount = Math.random() < 0.5 ? 2 : 1;
-        const lows = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, lowCount);
-        const highs = shuffle([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]).slice(0, SORT_COUNT - lowCount);
+        const lows = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, lowCount);
+        const highs = shuffle([10, 11, 12, 13, 14, 15, 16, 17, 18, 19]).slice(0, SORT_COUNT - lowCount);
         const pick = [...lows, ...highs].sort((a, b) => a - b);
         if (!isConsecutive(pick)) return pick;
       }
@@ -351,7 +328,7 @@
       const base = randInt(5, 68);
       const set = new Set();
       while (set.size < SORT_COUNT) {
-        set.add(randInt(base, Math.min(100, base + 30)));
+        set.add(randInt(base, Math.min(innerMax, base + 30)));
       }
       const pick = Array.from(set).sort((x, y) => x - y);
       if (!isConsecutive(pick)) return pick;
@@ -388,7 +365,7 @@
       }
 
       if (!chosenKey) {
-        const fallbackAsc = [range.min, range.min + 2, range.min + 5, range.min + 8];
+        const fallbackAsc = [range.min + 1, range.min + 3, range.min + 6, range.max - 1];
         const ordered = dir === 1 ? fallbackAsc : fallbackAsc.slice().reverse();
         chosenKey = `sort|${dir === 1 ? 'asc' : 'desc'}|${ordered.join(',')}`;
       }
@@ -766,10 +743,15 @@
   }
 
   function buildJarjestaDOM() {
+    const range = getRange();
     const isAsc = currentTurn.dir === 1;
-    el.sortDirCue.innerHTML = renderDirCueSvg(isAsc, COLORS.brand);
+    const leftVal = isAsc ? range.min : range.max;
+    const rightVal = isAsc ? range.max : range.min;
+    el.sortBookendLeft.textContent = String(leftVal);
+    el.sortBookendRight.textContent = String(rightVal);
+    el.sortSlotsRow.setAttribute('aria-label', `Lukujono ${leftVal}–${rightVal}`);
 
-    // 4 clean aligned target slots (zero confusing < / > chevrons)
+    // 4 clean aligned target slots between the range bookends
     slotBtns = [];
     const slotFrag = document.createDocumentFragment();
     for (let i = 0; i < SORT_COUNT; i++) {
@@ -807,16 +789,6 @@
 
   function renderJarjestaState(verifiedMode = null) {
     // verifiedMode: null | 'correct' | 'teacher'
-    const isAsc = currentTurn.dir === 1;
-    const cueColor = verifiedMode === 'correct'
-      ? COLORS.sage
-      : verifiedMode === 'teacher'
-        ? COLORS.accent
-        : phase === 'retry'
-          ? COLORS.ochreDeep
-          : COLORS.brand;
-    el.sortDirCue.innerHTML = renderDirCueSvg(isAsc, cueColor);
-
     const placedIds = new Set();
     let firstEmpty = -1;
     for (let i = 0; i < SORT_COUNT; i++) {
@@ -1099,24 +1071,18 @@
   }
 
   /* ========================================================================
-     PUUTTUVA & ASKELEET RENDERING (Clean 5-Tile Row + Single Step Card)
+     PUUTTUVA & ASKELEET RENDERING (Clean Centered 5-Tile Row)
      ======================================================================== */
-  function renderStepCard(revealed) {
-    if (currentTurn.kind === 'step') {
-      el.stepChip.textContent = formatStepCard(currentTurn.step);
-      el.stepChip.classList.remove('hidden');
-      el.stepChip.classList.toggle('is-concealed', !revealed);
-      el.stepChip.setAttribute('aria-hidden', String(!revealed));
-    } else {
-      el.stepChip.classList.add('hidden');
-      el.stepChip.classList.remove('is-concealed');
-      el.stepChip.textContent = '';
-    }
+  function getRetryHintIndices(missingIdx) {
+    if (missingIdx === 0) return new Set([1, 2]);
+    if (missingIdx === SEQ_COUNT - 1) return new Set([SEQ_COUNT - 3, SEQ_COUNT - 2]);
+    return new Set([missingIdx - 1, missingIdx + 1]);
   }
 
   function renderSeqTiles(mode) {
     // mode: 'initial' | 'retry' | 'correct' | 'teacher'
     const { nums, missingIdx } = currentTurn;
+    const retryHints = mode === 'retry' ? getRetryHintIndices(missingIdx) : null;
     const frag = document.createDocumentFragment();
 
     for (let i = 0; i < SEQ_COUNT; i++) {
@@ -1136,7 +1102,7 @@
         }
       } else {
         tile.textContent = String(nums[i]);
-        if (mode === 'retry' && Math.abs(i - missingIdx) === 1) {
+        if (retryHints && retryHints.has(i)) {
           tile.classList.add('is-neighbor-hint');
         }
       }
@@ -1263,7 +1229,6 @@
       el.seqWorkspace.classList.remove('hidden');
 
       el.seqWorkspace.classList.add('is-swapping');
-      renderStepCard(false);
       renderSeqTiles('initial');
       requestAnimationFrame(() => {
         el.seqWorkspace.classList.remove('is-swapping');
@@ -1315,7 +1280,6 @@
     if (currentTurn.kind === 'sort') {
       renderJarjestaState('correct');
     } else {
-      renderStepCard(true);
       renderSeqTiles('correct');
       setKeypadDisabled(true);
     }
@@ -1392,7 +1356,7 @@
       return;
     }
 
-    // Wrong choice: fade to muted neutral (never red) + calm ochre step & neighbor scaffold
+    // Wrong choice: fade to muted neutral (never red) + calm ochre pair-aware neighbor scaffold
     hadMissThisTurn = true;
     missCountThisTurn += 1;
     phase = 'retry';
@@ -1401,7 +1365,6 @@
     btn.disabled = true;
     el.stageCard.classList.add('state-retry');
 
-    renderStepCard(true);
     renderSeqTiles('retry');
   }
 
@@ -1420,7 +1383,6 @@
     if (currentTurn.kind === 'sort') {
       renderJarjestaState('teacher');
     } else {
-      renderStepCard(true);
       renderSeqTiles('teacher');
     }
 
