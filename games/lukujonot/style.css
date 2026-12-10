@@ -1,48 +1,72 @@
 /* Lukujonot — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
 
 /* ==========================================================================
-   JÄRJESTÄ WORKSPACE (Aligned Unit-Block Cue + 4-Slot & 4-Tile Grids)
+   JÄRJESTÄ WORKSPACE (Range Bookends + 4-Slot & 4-Tile Grids)
    ========================================================================== */
 .sort-workspace {
+  --sort-row-max: 660px;
+  --bookend-w: clamp(50px, 7.2vw, 86px);
+  --bookend-gap: clamp(8px, 1.5vw, 18px);
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(12px, 2vh, 22px);
+  gap: clamp(18px, 3vh, 30px);
 }
 
-/* Aligned 4-column stacked unit-block magnitude cue directly above sort slots */
-.sort-dir-cue {
+/* Range endpoint bookends flanking the 4 drop slots */
+.sort-slots-band {
   width: 100%;
-  max-width: 660px;
+  max-width: calc(var(--sort-row-max) + 2 * (var(--bookend-w) + var(--bookend-gap)));
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 22px);
-  align-items: end;
-  justify-items: center;
-  padding: 0 4px;
+  grid-template-columns: var(--bookend-w) minmax(0, 1fr) var(--bookend-w);
+  gap: var(--bookend-gap);
+  align-items: center;
 }
 
-.sort-cue-col {
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+.sort-bookend {
+  font-size: clamp(1.65rem, 3.1vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--brand);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  transition: color var(--dur-quick) ease;
 }
 
-.sort-cue-col svg {
-  height: clamp(32px, 4.6vh, 44px);
-  width: auto;
-  display: block;
+.sort-bookend-left {
+  justify-self: end;
+  text-align: right;
+}
+
+.sort-bookend-right {
+  justify-self: start;
+  text-align: left;
+}
+
+.stage-card.state-retry .sort-bookend,
+.swap-ghost.from-retry .sort-bookend {
+  color: var(--ochre-ink);
+}
+
+.stage-card.state-correct .sort-bookend,
+.swap-ghost.from-correct .sort-bookend {
+  color: var(--sage-deep);
+}
+
+.stage-card.state-teacher-focus .sort-bookend,
+.swap-ghost.from-teacher-focus .sort-bookend {
+  color: var(--accent-deep);
 }
 
 /* ALIGNED 4-COLUMN TARGET SLOTS & SCRAMBLED TILE BANK */
 .sort-slots-row,
 .sort-bank {
   width: 100%;
-  max-width: 660px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(12px, 2vw, 22px);
@@ -52,6 +76,8 @@
 }
 
 .sort-bank {
+  max-width: calc(var(--sort-row-max) + 2 * (var(--bookend-w) + var(--bookend-gap)));
+  padding: 4px calc(var(--bookend-w) + var(--bookend-gap) + 4px);
   transition: opacity var(--dur-settle) ease;
 }
 
@@ -245,7 +271,7 @@
 }
 
 /* ==========================================================================
-   PUUTTUVA & ASKELEET WORKSPACE (Clean 5-Tile Row + Single Step Card)
+   PUUTTUVA & ASKELEET WORKSPACE (Clean Centered 5-Tile Row)
    ========================================================================== */
 .seq-workspace {
   width: 100%;
@@ -254,54 +280,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(22px, 3.8vh, 38px);
-}
-
-/* Single step card in Askeleet — mirrors Lukusuora .target-chip */
-.step-chip {
-  min-width: clamp(94px, 11vw, 126px);
-  height: clamp(64px, 9.2vh, 84px);
-  padding: 0 clamp(20px, 2.4vw, 30px);
-  border-radius: var(--radius-tile);
-  border: 2.5px solid var(--brand-border);
-  background: var(--brand-soft);
-  color: var(--brand-ink);
-  font-size: clamp(2.15rem, 4.2vw, 3.05rem);
-  font-weight: 700;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  transition: opacity var(--dur-quick) ease, transform var(--dur-quick) var(--ease-out), background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, color var(--dur-quick) ease;
-}
-
-.step-chip.is-concealed {
-  opacity: 0;
-  transform: translate3d(0, var(--rise-md), 0);
-  pointer-events: none;
-}
-
-.stage-card.state-retry .step-chip,
-.swap-ghost.from-retry .step-chip {
-  background: var(--surface);
-  border-color: var(--ochre-deep);
-  color: var(--ochre-ink);
-}
-
-.stage-card.state-correct .step-chip,
-.swap-ghost.from-correct .step-chip {
-  background: var(--surface);
-  border-color: var(--sage);
-  color: var(--sage-deep);
-}
-
-.stage-card.state-teacher-focus .step-chip,
-.swap-ghost.from-teacher-focus .step-chip {
-  background: var(--surface);
-  border-color: var(--accent);
-  color: var(--accent-deep);
 }
 
 .seq-row {
@@ -375,14 +353,14 @@
 /* ==========================================================================
    GAME MASTER (TAULU) MODE — INNER CONTENT SCALING FOR 65" CLEVERTOUCH
    ========================================================================== */
-.seq-screen.mode-teacher .sort-dir-cue,
-.seq-screen.mode-teacher .sort-slots-row,
-.seq-screen.mode-teacher .sort-bank {
-  max-width: 960px;
+.seq-screen.mode-teacher .sort-workspace {
+  --sort-row-max: 960px;
+  --bookend-w: clamp(72px, 7.6vw, 114px);
+  --bookend-gap: clamp(14px, 1.8vw, 26px);
 }
 
-.seq-screen.mode-teacher .sort-cue-col svg {
-  height: clamp(40px, 5.6vh, 56px);
+.seq-screen.mode-teacher .sort-bookend {
+  font-size: clamp(2.15rem, 3.6vw, 3.05rem);
 }
 
 .seq-screen.mode-teacher .sort-slot,
@@ -401,12 +379,14 @@
   font-size: clamp(2.4rem, 4.6vw, 3.8rem);
 }
 
-.seq-screen.mode-teacher .step-chip {
-  height: clamp(78px, 10.5vh, 102px);
-  font-size: clamp(2.6rem, 4.6vw, 3.6rem);
-}
-
 @media (max-width: 720px) {
+  .sort-workspace {
+    --bookend-w: 44px;
+    --bookend-gap: 6px;
+  }
+  .sort-bookend {
+    font-size: 1.35rem;
+  }
   .sort-slot,
   .bank-tile {
     height: 70px;
@@ -416,11 +396,6 @@
   .seq-tile {
     border-radius: var(--radius-btn);
     font-size: 1.55rem;
-  }
-  .step-chip {
-    height: 54px;
-    border-radius: var(--radius-btn);
-    font-size: 1.85rem;
   }
 }
 

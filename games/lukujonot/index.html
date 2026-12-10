@@ -86,16 +86,18 @@
     <div class="play-cluster stage-lg">
       <section class="stage-zone">
         <div id="stage-card" class="stage-card">
-          <!-- JÄRJESTÄ WORKSPACE (Aligned unit-block magnitude cue + 4 slots + 4 scrambled tiles) -->
+          <!-- JÄRJESTÄ WORKSPACE (Range bookends + 4 slots + 4 scrambled tiles) -->
           <div id="sort-workspace" class="sort-workspace hidden">
-            <div id="sort-dir-cue" class="sort-dir-cue" aria-hidden="true"></div>
-            <div id="sort-slots-row" class="sort-slots-row" role="group" aria-label="Lukujono"></div>
+            <div class="sort-slots-band">
+              <span id="sort-bookend-left" class="sort-bookend sort-bookend-left" aria-hidden="true"></span>
+              <div id="sort-slots-row" class="sort-slots-row" role="group" aria-label="Lukujono"></div>
+              <span id="sort-bookend-right" class="sort-bookend sort-bookend-right" aria-hidden="true"></span>
+            </div>
             <div id="sort-bank" class="sort-bank" role="group" aria-label="Valitse luku"></div>
           </div>
 
-          <!-- PUUTTUVA & ASKELEET WORKSPACE (Clean 5-tile row; single step card in Askeleet) -->
+          <!-- PUUTTUVA & ASKELEET WORKSPACE (Clean centered 5-tile row) -->
           <div id="seq-workspace" class="seq-workspace hidden">
-            <div id="step-chip" class="step-chip hidden" aria-live="polite"></div>
             <div id="seq-row" class="seq-row" aria-live="polite"></div>
           </div>
         </div>
