@@ -162,7 +162,7 @@
     const inner = shape.render(colorObj.hex, strokeAttr);
     const wells = [0, 1, 2].map(i => {
       const x = 4 + i * 25;
-      return `<rect x="${x}" y="27" width="22" height="26" rx="7" fill="#E8EFF6" stroke="#C5D3E3" stroke-width="1.6" />`;
+      return `<rect x="${x}" y="27" width="22" height="26" rx="7" fill="var(--bg-game)" stroke="var(--border-strong)" stroke-width="1.6" />`;
     }).join('');
     const cx = 15 + pos * 25;
     return `<svg viewBox="0 0 80 80" aria-hidden="true">
@@ -182,7 +182,7 @@
       { wx: 8,  wy: 44, cx: 22, cy: 58 }
     ];
     const wells = coords.map(pt =>
-      `<rect x="${pt.wx}" y="${pt.wy}" width="28" height="28" rx="8" fill="#E8EFF6" stroke="#C5D3E3" stroke-width="1.6" />`
+      `<rect x="${pt.wx}" y="${pt.wy}" width="28" height="28" rx="8" fill="var(--bg-game)" stroke="var(--border-strong)" stroke-width="1.6" />`
     ).join('');
     const act = coords[corner % 4];
     return `<svg viewBox="0 0 80 80" aria-hidden="true">

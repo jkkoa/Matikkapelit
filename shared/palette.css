@@ -1,39 +1,105 @@
-/* Shared Sibling Palette — Identical file across Kirjainpelit (warm) and Matikkapelit (cool)
- * Activate a sibling theme via <html data-theme="warm"> or <html data-theme="cool">.
+/* Unified Oil-Pastel Picture-Book Palette — Identical file across Kirjainpelit and Matikkapelit
+ * Both apps share one warm paper, charcoal-ink, and muted oil-pastel crayon box.
+ * Activate an app theme via <html data-theme="kirjain"> or <html data-theme="matikka">
+ * (legacy aliases "warm" / "cool" are also supported).
  *
  * Semantic rules:
- * - State colors (sage, ochre, accent blue, danger red) are identical in both apps.
+ * - State colors (sage, ochre, accent cerulean, danger berry-red) are identical in both apps.
  * - Danger red is teacher-only (e.g. exit confirmation) and NEVER shown on kid answers.
- * - Accent blue is teacher-only (Taulu mode controls & reveals).
+ * - Accent cerulean is teacher-only (Taulu mode controls & reveals).
  * - Wrong kid answers fade to muted neutral (--ink-faded on --bg-game); ochre alone signals "try again".
- * - Each app has one non-state signature color (--brand) for icon, hub, active controls, and identity.
+ * - Each app has one non-state lead signature pastel (--brand) for app icon, active controls, and identity,
+ *   while Hub tiles draw freely from the shared oil-pastel crayon box (--pastel-*-soft).
  */
 
 /* ==========================================================================
-   SHARED STATE COLORS & LAYOUT TOKENS (BOTH APPS)
+   UNIFIED PAPER, INK, OIL-PASTEL CRAYON BOX & LAYOUT TOKENS (BOTH APPS)
    ========================================================================== */
 :root {
-  --sage: #2F744B;
-  --sage-deep: #225938;
-  --sage-soft: #E8F4ED;
+  /* Warm picture-book paper & oat tabletop (matches warm charcoal .webp art outlines) */
+  --bg-page: #F6F0E3;
+  --bg-page-veil: rgba(246, 240, 227, 0.94);
+  --bg-game: #ECE3D1;
+  --surface: #FDFBF4;
 
-  --ochre: #DF9E3E;
-  --ochre-deep: #B8791E;
-  --ochre-soft: #FBF3E4;
-  --ochre-ink: #7A4E0F;
+  /* Warm charcoal ink & hand-inked borders */
+  --ink: #2F2924;
+  --ink-deep: #1E1915;
+  --ink-soft: #645B52;
+  --ink-faded: #978D82;
 
-  --accent: #2E6FB8;
-  --accent-deep: #235894;
-  --accent-soft: #E9F1FA;
+  --border: #D6CBB8;
+  --border-strong: #B5A792;
+  --outline: #4B4239;
+  --outline-soft: #7A6E61;
+
+  --btn-disabled-bg: #CFC4B2;
+  --btn-disabled-ink: #F6F0E3;
+
+  /* Shared semantic state colors (identical across both apps) */
+  --sage: #3B7B54;
+  --sage-deep: #295C3D;
+  --sage-soft: #E3F0E7;
+
+  --ochre: #DDA14B;
+  --ochre-deep: #B57B27;
+  --ochre-soft: #FAF0DC;
+  --ochre-ink: #764C10;
+
+  /* Teacher Taulu controls & reveals */
+  --accent: #2F6FA8;
+  --accent-deep: #215482;
+  --accent-soft: #E3EEF7;
 
   /* Teacher-only destructive actions (e.g. exit modal); never on kid answers */
-  --danger: #C94842;
-  --danger-deep: #A63631;
-  --danger-soft: #FAEBEA;
-  --danger-border: rgba(201, 72, 66, 0.34);
+  --danger: #BF4D45;
+  --danger-deep: #983932;
+  --danger-soft: #F8E7E5;
+  --danger-border: rgba(191, 77, 69, 0.36);
 
-  /* Shared pill radius */
+  /* Shared oil-pastel crayon box (hub tile tints & multi-color storybook icons) */
+  --pastel-terracotta: #B85837;
+  --pastel-terracotta-deep: #924126;
+  --pastel-terracotta-soft: #F5E4DC;
+  --pastel-terracotta-ink: #72341E;
+
+  --pastel-blueberry: #645F9E;
+  --pastel-blueberry-deep: #4C4880;
+  --pastel-blueberry-soft: #EAE9F5;
+  --pastel-blueberry-ink: #3B3768;
+
+  --pastel-sky: #4D82A6;
+  --pastel-sky-deep: #386584;
+  --pastel-sky-soft: #E1EDF4;
+  --pastel-sky-ink: #274A63;
+
+  --pastel-berry: #B36073;
+  --pastel-berry-deep: #8D4556;
+  --pastel-berry-soft: #F4E3E7;
+  --pastel-berry-ink: #6B3140;
+
+  --pastel-apricot-soft: #F7E8D8;
+  --pastel-butter-soft: #F8F0D6;
+  --pastel-sage-soft: var(--sage-soft);
+
+  /* Organic hand-cut cardstock & smooth pebble radii (subtle asymmetry, crisp on 65" Taulu) */
+  --radius-card: 29px 25px 31px 24px / 25px 30px 24px 28px;
+  --radius-art: 21px 18px 23px 19px / 19px 22px 18px 21px;
+  --radius-tile: 19px 16px 20px 17px / 17px 20px 16px 19px;
+  --radius-btn: 18px 15px 19px 16px / 16px 18px 15px 19px;
+  --radius-control: 15px 13px 16px 13px / 13px 16px 13px 15px;
+  --radius-dot: 54% 46% 52% 48% / 47% 53% 48% 52%;
   --radius-pill: 999px;
+
+  /* Warm charcoal-tinted elevation shadows */
+  --shadow-tile: 0 5px 14px rgba(47, 41, 36, 0.065);
+  --shadow-btn: 0 3px 8px rgba(47, 41, 36, 0.065);
+  --shadow-badge: 0 4px 12px rgba(47, 41, 36, 0.1);
+  --shadow-card: 0 8px 22px rgba(47, 41, 36, 0.085), 0 2px 5px rgba(47, 41, 36, 0.05);
+  --shadow-shell: 0 10px 28px rgba(47, 41, 36, 0.07);
+  --shadow-modal: 0 16px 40px rgba(47, 41, 36, 0.18);
+  --shadow-end: 0 18px 46px rgba(47, 41, 36, 0.2);
+  --backdrop: rgba(47, 41, 36, 0.42);
 
   /* Keycap 3D lip depths */
   --lip-sm: 2px;
@@ -83,91 +149,35 @@
 }
 
 /* ==========================================================================
-   KIRJAINPELIT — WARM SIBLING (TERRACOTTA SIGNATURE)
+   KIRJAINPELIT THEME — TERRACOTTA LEAD + WARM MEADOW HILLS
    ========================================================================== */
+:root[data-theme="kirjain"],
 :root[data-theme="warm"] {
-  --bg-page: #FAF7F0;
-  --bg-game: #EFE9DC;
-  --surface: #FFFFFF;
+  --brand: var(--pastel-terracotta);
+  --brand-soft: var(--pastel-terracotta-soft);
+  --brand-deep: var(--pastel-terracotta-deep);
+  --brand-ink: var(--pastel-terracotta-ink);
+  --brand-border: rgba(184, 88, 55, 0.42);
+  --brand-dot: rgba(184, 88, 55, 0.15);
 
-  --horizon-back: #F3E4DB;
-  --horizon-front: #E9D5C9;
-  --horizon-game: #E6DECE;
-
-  --ink: #2B2622;
-  --ink-deep: #1A1613;
-  --ink-soft: #635B53;
-  --ink-faded: #948B80;
-
-  --border: #D9D1C3;
-  --border-strong: #BEB4A3;
-
-  --brand: #B95A35;
-  --brand-soft: #F7ECE7;
-  --brand-deep: #944425;
-  --brand-ink: #72341C;
-  --brand-border: rgba(185, 90, 53, 0.36);
-
-  --btn-disabled-bg: #CFC7B9;
-  --btn-disabled-ink: #FAF7F0;
-
-  --radius-card: 26px;
-  --radius-art: 20px;
-  --radius-tile: 18px;
-  --radius-btn: 16px;
-  --radius-control: 13px;
-
-  --shadow-tile: 0 5px 14px rgba(43, 38, 34, 0.06);
-  --shadow-btn: 0 3px 8px rgba(43, 38, 34, 0.06);
-  --shadow-badge: 0 4px 12px rgba(43, 38, 34, 0.09);
-  --shadow-card: 0 8px 22px rgba(43, 38, 34, 0.08), 0 2px 5px rgba(43, 38, 34, 0.045);
-  --shadow-shell: 0 10px 30px rgba(43, 38, 34, 0.065);
-  --shadow-modal: 0 16px 40px rgba(43, 38, 34, 0.18);
-  --shadow-end: 0 18px 46px rgba(43, 38, 34, 0.2);
-  --backdrop: rgba(43, 38, 34, 0.44);
+  --horizon-back: #EFE1CF;
+  --horizon-front: #E6D2BA;
+  --horizon-game: #E3D6C1;
 }
 
 /* ==========================================================================
-   MATIKKAPELIT — COOL SIBLING (DUSTY VIOLET SIGNATURE)
+   MATIKKAPELIT THEME — OIL-PASTEL BLUEBERRY LEAD + MISTY HILLS
    ========================================================================== */
+:root[data-theme="matikka"],
 :root[data-theme="cool"] {
-  --bg-page: #F4F7FA;
-  --bg-game: #E4ECF4;
-  --surface: #FFFFFF;
+  --brand: var(--pastel-blueberry);
+  --brand-soft: var(--pastel-blueberry-soft);
+  --brand-deep: var(--pastel-blueberry-deep);
+  --brand-ink: var(--pastel-blueberry-ink);
+  --brand-border: rgba(100, 95, 158, 0.42);
+  --brand-dot: rgba(100, 95, 158, 0.15);
 
-  --horizon-back: #E9E6F6;
-  --horizon-front: #DFDBF0;
-  --horizon-game: #DBE3F0;
-
-  --ink: #1E293B;
-  --ink-deep: #0F172A;
-  --ink-soft: #55657A;
-  --ink-faded: #7C8593;
-
-  --border: #CFDCE8;
-  --border-strong: #B0C1D3;
-
-  --brand: #6B5CA5;
-  --brand-soft: #EFEDF6;
-  --brand-deep: #534585;
-  --brand-ink: #3E3466;
-  --brand-border: rgba(107, 92, 165, 0.36);
-
-  --btn-disabled-bg: #BCC7D4;
-  --btn-disabled-ink: #F4F7FA;
-
-  --radius-card: 20px;
-  --radius-art: 14px;
-  --radius-tile: 16px;
-  --radius-btn: 14px;
-  --radius-control: 12px;
-
-  --shadow-tile: 0 5px 14px rgba(30, 41, 59, 0.06);
-  --shadow-btn: 0 3px 8px rgba(30, 41, 59, 0.06);
-  --shadow-badge: 0 4px 12px rgba(30, 41, 59, 0.09);
-  --shadow-card: 0 8px 22px rgba(30, 41, 59, 0.08), 0 2px 5px rgba(30, 41, 59, 0.045);
-  --shadow-shell: 0 10px 30px rgba(30, 41, 59, 0.065);
-  --shadow-modal: 0 16px 40px rgba(30, 41, 59, 0.18);
-  --shadow-end: 0 18px 46px rgba(30, 41, 59, 0.2);
-  --backdrop: rgba(30, 41, 59, 0.44);
+  --horizon-back: #E6E3EE;
+  --horizon-front: #D9D5E8;
+  --horizon-game: #DFDACB;
 }

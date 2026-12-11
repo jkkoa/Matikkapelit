@@ -162,7 +162,7 @@
   bottom: 10px;
   padding: 5px 8px;
   border-radius: var(--radius-control);
-  background: rgba(244, 247, 250, 0.94);
+  background: var(--bg-page-veil);
   border: 1.5px solid var(--border);
   display: flex;
   align-items: center;
