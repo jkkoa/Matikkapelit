@@ -1,7 +1,8 @@
-/* Matikkapelit — Hub & Setup Activity Icons (Bold Solid Blocks)
+/* Matikkapelit — Hub & Setup Activity Icons (Oil-Pastel Picture-Book Objects)
  * Style rules:
- * - Solid --brand rounded blocks with crisp white pips, symbols, or SIL Andika Bold numerals.
- * - Zero thin wireframe borders, zero decorative floating dots or dashed lines.
+ * - Multi-color matte oil-pastel fills from shared/palette.css with warm charcoal outlines (var(--ink)),
+ *   matching the warm hand-drawn hand assets (img/hands/*.webp).
+ * - Crisp authentic SIL Andika Bold numerals; zero decorative floating dots or dashed lines.
  * - Varied postures across games (avoid repeating identical tilt/stagger on every tile).
  */
 window.MatikkaHubIcons = (() => {
@@ -19,106 +20,110 @@ window.MatikkaHubIcons = (() => {
     '?': 'M-27 -24C-24 -42 -12 -51 2 -51C20 -51 31 -40 31 -24C31 -12 24 -4 14 3C8 7 7 11 7 17L7 20L-10 20L-10 15C-10 5 -6 -2 3 -9C10 -14 13 -18 13 -24C13 -31 8 -36 0 -36C-7 -36 -12 -32 -15 -23Z M-11.5 39.5A10.5 10.5 0 1 0 9.5 39.5A10.5 10.5 0 1 0 -11.5 39.5Z'
   };
 
-  function glyph(ch, x, y, h, fill = '#FFFFFF') {
+  function glyph(ch, x, y, h, fill = 'var(--ink)') {
     return `<path d="${GLYPHS[ch]}" fill="${fill}" transform="translate(${x} ${y}) scale(${(h / 100).toFixed(3)})" />`;
   }
 
-  function diePips(cx, cy, s, n, fill = '#FFFFFF') {
-    const d = s * 0.24;
-    const r = s * 0.095;
-    const pts = n === 1
-      ? [[0, 0]]
-      : n === 3
-        ? [[-d, d], [0, 0], [d, -d]]
-        : [[-d, -d], [d, -d], [0, 0], [-d, d], [d, d]];
-    return pts.map(([px, py]) =>
-      `<circle cx="${(cx + px).toFixed(1)}" cy="${(cy + py).toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" />`
-    ).join('');
-  }
-
   const ICONS = {
-    /* Subitisaatio — Solid dusty-violet 5-dot die (gentle +6° rightward tilt) */
+    /* Subitisaatio — Hand-drawn warm ivory wooden die with oil-pastel pips (+5° tilt) */
     subitisaatio() {
       return `
         <svg class="hub-svg hub-svg--subitisaatio" viewBox="0 0 120 120" aria-hidden="true">
-          <g transform="rotate(6 60 60)">
-            <rect x="23" y="23" width="74" height="74" rx="18" fill="var(--brand)" />
-            ${diePips(60, 60, 74, 5)}
+          <g transform="rotate(5 60 60)">
+            <path d="M25 32 C25 23 35 22 60 22 C85 22 95 24 95 34 C96 58 95 83 92 90 C89 96 74 97 58 96 C34 96 24 94 24 83 C23 63 24 42 25 32 Z"
+                  fill="var(--surface)" stroke="var(--ink)" stroke-width="3.8" stroke-linejoin="round" />
+            <circle cx="43" cy="43" r="6.8" fill="var(--pastel-terracotta)" stroke="var(--ink)" stroke-width="2.4" />
+            <circle cx="77" cy="43" r="6.8" fill="var(--pastel-sky)" stroke="var(--ink)" stroke-width="2.4" />
+            <circle cx="60" cy="60" r="7.2" fill="var(--ochre)" stroke="var(--ink)" stroke-width="2.4" />
+            <circle cx="43" cy="77" r="6.8" fill="var(--sage)" stroke="var(--ink)" stroke-width="2.4" />
+            <circle cx="77" cy="77" r="6.8" fill="var(--pastel-berry)" stroke="var(--ink)" stroke-width="2.4" />
           </g>
         </svg>`;
     },
 
-    /* Vertailu — Standalone numeral 1 < existing in-game 3-finger hand asset */
+    /* Vertailu — Painted terracotta numeral card 1 < existing in-game 3-finger hand asset */
     'lukumaarien-vertailu'() {
       const hand3 = `${HANDS_BASE}hand-3.webp`;
       return `
         <svg class="hub-svg hub-svg--lukumaarien-vertailu" viewBox="0 0 120 120" aria-hidden="true">
-          <g transform="rotate(-4 24 61)">
-            ${glyph('1', 24, 61, 44, 'var(--brand)')}
+          <g transform="rotate(-5 26 62)">
+            <rect x="9" y="34" width="34" height="54" rx="12" fill="var(--pastel-terracotta-soft)" stroke="var(--ink)" stroke-width="3.4" stroke-linejoin="round" />
+            ${glyph('1', 26, 61, 28, 'var(--pastel-terracotta-ink)')}
           </g>
-          <polyline points="59,50 47,60 59,70" fill="none" stroke="var(--brand-deep)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
-          <g transform="rotate(4 90 60)">
-            <image href="${hand3}" x="66" y="25" width="48" height="70" preserveAspectRatio="xMidYMid meet" />
+          <polyline points="63,50 51,60 63,70" fill="none" stroke="var(--ink)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+          <g transform="rotate(4 92 60)">
+            <image href="${hand3}" x="68" y="24" width="48" height="72" preserveAspectRatio="xMidYMid meet" />
           </g>
         </svg>`;
     },
 
-    /* Lukusuora — Clean level (0°) number line 1 — 2 — 3 */
+    /* Lukusuora — Gently organic charcoal number line with 3 oil-pastel stepping medallions (1 — 2 — 3) */
     lukusuora() {
       return `
         <svg class="hub-svg hub-svg--lukusuora" viewBox="0 0 120 120" aria-hidden="true">
-          <rect x="14" y="68" width="92" height="7" rx="3.5" fill="var(--brand)" />
-          <rect x="23" y="59" width="6" height="24" rx="3" fill="var(--brand)" />
-          <rect x="57" y="59" width="6" height="24" rx="3" fill="var(--brand)" />
-          <rect x="91" y="59" width="6" height="24" rx="3" fill="var(--brand)" />
-          ${glyph('1', 26, 41, 22, 'var(--brand-ink)')}
-          ${glyph('2', 60, 41, 22, 'var(--brand-ink)')}
-          ${glyph('3', 94, 41, 22, 'var(--brand-ink)')}
+          <path d="M13 76 Q60 72 107 76" fill="none" stroke="var(--ink)" stroke-width="4.8" stroke-linecap="round" />
+          <path d="M26 66 L26 84 M60 64 L60 83 M94 66 L94 84" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" />
+          <circle cx="26" cy="44" r="14.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="3.2" />
+          <circle cx="60" cy="42" r="14.5" fill="var(--ochre-soft)" stroke="var(--ink)" stroke-width="3.2" />
+          <circle cx="94" cy="44" r="14.5" fill="var(--pastel-blueberry-soft)" stroke="var(--ink)" stroke-width="3.2" />
+          ${glyph('1', 26, 44.5, 16, 'var(--ink)')}
+          ${glyph('2', 60, 42.5, 16, 'var(--ink)')}
+          ${glyph('3', 94, 44.5, 16, 'var(--ink)')}
         </svg>`;
     },
 
-    /* Lukujonot — Three solid ascending number tiles (1, 2, ?) */
+    /* Lukujonot — Three ascending painted woodblocks (1, 2, ?) with warm charcoal outlines */
     lukujonot() {
       return `
         <svg class="hub-svg hub-svg--lukujonot" viewBox="0 0 120 120" aria-hidden="true">
-          <rect x="9" y="54" width="30" height="36" rx="8" fill="var(--brand)" />
-          ${glyph('1', 24, 72, 18, '#FFFFFF')}
-          <rect x="45" y="42" width="30" height="36" rx="8" fill="var(--brand)" />
-          ${glyph('2', 60, 60, 18, '#FFFFFF')}
-          <rect x="81" y="30" width="30" height="36" rx="8" fill="var(--brand-deep)" />
-          ${glyph('?', 96, 48, 19, '#FFFFFF')}
+          <g transform="rotate(-3 24 72)">
+            <rect x="9" y="54" width="30" height="36" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="3.4" stroke-linejoin="round" />
+            ${glyph('1', 24, 72, 18, 'var(--ink)')}
+          </g>
+          <g transform="rotate(2 60 60)">
+            <rect x="45" y="42" width="30" height="36" rx="10" fill="var(--pastel-sky-soft)" stroke="var(--ink)" stroke-width="3.4" stroke-linejoin="round" />
+            ${glyph('2', 60, 60, 18, 'var(--ink)')}
+          </g>
+          <g transform="rotate(4 96 48)">
+            <rect x="81" y="30" width="30" height="36" rx="10" fill="var(--ochre)" stroke="var(--ink)" stroke-width="3.4" stroke-linejoin="round" />
+            ${glyph('?', 96, 48, 19, 'var(--surface)')}
+          </g>
         </svg>`;
     },
 
-    /* Sarjoittaminen — Playful 2x2 solid geometric pattern (heart, diamond, star, triangle) */
+    /* Sarjoittaminen — Playful 2x2 oil-pastel pattern (berry heart, ochre diamond, blueberry star, terracotta triangle) */
     sarjoittaminen() {
       return `
         <svg class="hub-svg hub-svg--sarjoittaminen" viewBox="0 0 120 120" aria-hidden="true">
           <g transform="rotate(-3 60 60)">
-            <!-- Top-left: Heart -->
-            <path d="M36 53 C34.8 53 18 42.6 18 30.2 C18 23.6 23 19 28.8 19 C32.3 19 34.7 20.9 36 23.2 C37.3 20.9 39.7 19 43.2 19 C49 19 54 23.6 54 30.2 C54 42.6 37.2 53 36 53 Z" fill="var(--brand)" />
-            <!-- Top-right: Diamond -->
-            <rect x="70.5" y="22.5" width="27" height="27" rx="6" fill="var(--brand-deep)" transform="rotate(45 84 36)" />
-            <!-- Bottom-left: Star -->
-            <path d="M36 65.5 C37.5 65.5 40.5 74.3 41.9 75.7 C43.3 76.9 52.6 77.8 53.6 79.3 C54.5 80.7 47.5 86.8 47 88.7 C46.5 90.6 48.4 99.6 47 100.9 C45.6 102 37.9 97.2 36 97.2 C34.1 97.2 26.4 102 25 100.9 C23.6 99.6 25.5 90.6 25 88.7 C24.5 86.8 17.5 80.7 18.4 79.3 C19.4 77.8 28.7 76.9 30.1 75.7 C31.5 74.3 34.5 65.5 36 65.5 Z" fill="var(--brand-deep)" />
-            <!-- Bottom-right: Rounded Triangle -->
-            <path d="M84 66.5 C85.8 66.5 87.2 67.6 88.1 69.3 L102 95.3 C103.3 97.8 101.6 100.8 98.7 100.8 L69.3 100.8 C66.4 100.8 64.7 97.8 66 95.3 L79.9 69.3 C80.8 67.6 82.2 66.5 84 66.5 Z" fill="var(--brand)" />
+            <!-- Top-left: Berry Heart -->
+            <path d="M36 53 C34.8 53 18 42.6 18 30.2 C18 23.6 23 19 28.8 19 C32.3 19 34.7 20.9 36 23.2 C37.3 20.9 39.7 19 43.2 19 C49 19 54 23.6 54 30.2 C54 42.6 37.2 53 36 53 Z"
+                  fill="var(--pastel-berry)" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round" />
+            <!-- Top-right: Ochre Diamond -->
+            <rect x="70.5" y="22.5" width="27" height="27" rx="7"
+                  fill="var(--ochre)" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round" transform="rotate(45 84 36)" />
+            <!-- Bottom-left: Dusty-Sky Star -->
+            <path d="M36 65.5 C37.5 65.5 40.5 74.3 41.9 75.7 C43.3 76.9 52.6 77.8 53.6 79.3 C54.5 80.7 47.5 86.8 47 88.7 C46.5 90.6 48.4 99.6 47 100.9 C45.6 102 37.9 97.2 36 97.2 C34.1 97.2 26.4 102 25 100.9 C23.6 99.6 25.5 90.6 25 88.7 C24.5 86.8 17.5 80.7 18.4 79.3 C19.4 77.8 28.7 76.9 30.1 75.7 C31.5 74.3 34.5 65.5 36 65.5 Z"
+                  fill="var(--pastel-sky)" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round" />
+            <!-- Bottom-right: Terracotta Rounded Triangle -->
+            <path d="M84 66.5 C85.8 66.5 87.2 67.6 88.1 69.3 L102 95.3 C103.3 97.8 101.6 100.8 98.7 100.8 L69.3 100.8 C66.4 100.8 64.7 97.8 66 95.3 L79.9 69.3 C80.8 67.6 82.2 66.5 84 66.5 Z"
+                  fill="var(--pastel-terracotta)" stroke="var(--ink)" stroke-width="3.2" stroke-linejoin="round" />
           </g>
         </svg>`;
     },
 
-    /* Laskut (planned) — Offset diagonal + and − solid blocks */
+    /* Laskut (planned) — Offset diagonal + (sage) and − (terracotta) woodblocks */
     'yhteen-ja-vahennyslasku'() {
       return `
         <svg class="hub-svg hub-svg--laskut" viewBox="0 0 120 120" aria-hidden="true">
           <g transform="rotate(5 38 40)">
-            <rect x="15" y="17" width="46" height="46" rx="13" fill="var(--brand)" />
-            <rect x="34.5" y="27" width="7" height="26" rx="3.5" fill="#FFFFFF" />
-            <rect x="25" y="36.5" width="26" height="7" rx="3.5" fill="#FFFFFF" />
+            <rect x="15" y="17" width="46" height="46" rx="13" fill="var(--sage)" stroke="var(--ink)" stroke-width="3.6" stroke-linejoin="round" />
+            <rect x="34.5" y="27" width="7" height="26" rx="3.5" fill="var(--surface)" />
+            <rect x="25" y="36.5" width="26" height="7" rx="3.5" fill="var(--surface)" />
           </g>
           <g transform="rotate(-4 82 80)">
-            <rect x="59" y="57" width="46" height="46" rx="13" fill="var(--brand-deep)" />
-            <rect x="69" y="76.5" width="26" height="7" rx="3.5" fill="#FFFFFF" />
+            <rect x="59" y="57" width="46" height="46" rx="13" fill="var(--pastel-terracotta)" stroke="var(--ink)" stroke-width="3.6" stroke-linejoin="round" />
+            <rect x="69" y="76.5" width="26" height="7" rx="3.5" fill="var(--surface)" />
           </g>
         </svg>`;
     }

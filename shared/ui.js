@@ -602,12 +602,13 @@ window.MatikkaUI = (() => {
     return { open, close };
   }
 
-  /* Clean rounded star round-completion emblem (zero praise text, zero decorative dots/dashes) */
+  /* Hand-drawn oil-pastel round-completion emblem (zero praise text, zero decorative dots/dashes) */
   const END_BADGE = `
     <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-      <circle cx="60" cy="60" r="52" fill="var(--brand-soft)" />
+      <path d="M61 9 C90 8 111 29 111 59 C112 89 90 111 60 111 C30 112 9 91 9 61 C8 31 31 10 61 9 Z"
+            fill="var(--brand-soft)" stroke="var(--outline-soft)" stroke-width="3" />
       <path d="M60 22 C62.8 22 68.5 39.2 71.2 41.8 C74 44 92 45.8 94 48.6 C95.8 51.4 82.2 63.2 81.2 66.8 C80.2 70.5 84 87.8 81.2 90.4 C78.5 92.4 63.6 83.2 60 83.2 C56.4 83.2 41.5 92.4 38.8 90.4 C36 87.8 39.8 70.5 38.8 66.8 C37.8 63.2 24.2 51.4 26 48.6 C28 45.8 46 44 48.8 41.8 C51.5 39.2 57.2 22 60 22 Z"
-            fill="var(--ochre)" />
+            fill="var(--ochre)" stroke="var(--ink)" stroke-width="3.4" stroke-linejoin="round" />
     </svg>`;
 
   return {

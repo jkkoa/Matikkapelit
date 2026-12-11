@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fi" data-theme="cool">
+<html lang="fi" data-theme="matikka">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sibling Design System — Visual Specimen (Dev Only)</title>
+  <title>Unified Oil-Pastel Design System — Visual Specimen (Dev Only)</title>
   <link rel="icon" type="image/svg+xml" href="../icons/icon-192.svg" />
   <link rel="stylesheet" href="./palette.css" />
   <link rel="stylesheet" href="./style.css" />
@@ -27,7 +27,7 @@
       top: 0;
       z-index: 20;
       background: var(--bg-page);
-      border-bottom: 1.5px solid var(--border);
+      border-bottom: 2px solid var(--border);
       padding: 14px 0;
       display: flex;
       align-items: center;
@@ -41,7 +41,7 @@
     }
     .spec-section {
       background: var(--surface);
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--outline-soft);
       border-radius: var(--radius-card);
       padding: 22px 24px;
       box-shadow: var(--shadow-shell);
@@ -51,9 +51,7 @@
     }
     .spec-section h2 {
       margin: 0;
-      font-size: 1.05rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-size: 1.08rem;
       color: var(--ink-soft);
     }
     .spec-row {
@@ -67,6 +65,27 @@
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 16px;
     }
+    .spec-swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+    }
+    .spec-swatch {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-control);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .spec-swatch-chip {
+      height: 40px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--outline-soft);
+    }
     .spec-stage-demo {
       height: 150px;
       width: 100%;
@@ -76,7 +95,7 @@
       height: 140px;
       border-radius: var(--radius-art);
       background: var(--bg-page);
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--outline-soft);
       overflow: hidden;
       flex: 1 1 320px;
     }
@@ -99,7 +118,7 @@
       height: 140px;
       padding: 14px;
       border-radius: var(--radius-art);
-      background: var(--brand-soft);
+      background: var(--pastel-terracotta-soft);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -129,7 +148,7 @@
     .spec-cvd-tile {
       aspect-ratio: 1 / 1;
       border-radius: var(--radius-tile);
-      border: 2.5px solid var(--border-strong);
+      border: 2.5px solid var(--outline-soft);
       background: var(--surface);
       padding: 10px;
       display: flex;
@@ -170,12 +189,27 @@
 
   <div class="spec-wrap">
     <header class="spec-bar">
-      <h1>Sibling Visual Specimen (Dev Only)</h1>
+      <h1>Unified Oil-Pastel Visual Specimen (Dev Only)</h1>
       <div class="seg-row" role="group" aria-label="Teema">
-        <button type="button" class="seg-btn" id="btn-warm">Kirjainpelit (Warm)</button>
-        <button type="button" class="seg-btn active" id="btn-cool">Matikkapelit (Cool)</button>
+        <button type="button" class="seg-btn" id="btn-kirjain">Kirjainpelit</button>
+        <button type="button" class="seg-btn active" id="btn-matikka">Matikkapelit</button>
       </div>
     </header>
+
+    <section class="spec-section">
+      <h2>Shared Oil-Pastel Crayon Box &amp; Warm Paper Ground</h2>
+      <div class="spec-swatches">
+        <div class="spec-swatch"><div class="spec-swatch-chip" style="background: var(--surface)"></div>Paper #FDFBF4</div>
+        <div class="spec-swatch"><div class="spec-swatch-chip" style="background: var(--bg-page)"></div>Page #F6F0E3</div>
+        <div class="spec-swatch"><div class="spec-swatch-chip" style="background: var(--ink)"></div>Ink #2F2924</div>
+        <div class="spec-swatch"><div class="spec-swatch-chip" style="background: var(--pastel-terracotta)"></div>Terracotta</div>
+        <div class="spec-swatch"><div class="spec-swatch-chip" style="background: var(--pastel-blueberry)"></div>Blueberry</div>
+        <div class="spec-swatch"><div class="spec-swatch-chip" style="background: var(--pastel-sky)"></div>Dusty Sky</div>
+        <div class="spec-swatch"><div class="spec-swatch-chip" style="background: var(--sage)"></div>Sage (Correct)</div>
+        <div class="spec-swatch"><div class="spec-swatch-chip" style="background: var(--ochre)"></div>Ochre (Retry)</div>
+        <div class="spec-swatch"><div class="spec-swatch-chip" style="background: var(--pastel-berry)"></div>Berry Rose</div>
+      </div>
+    </section>
 
     <section class="spec-section">
       <h2>Buttons &amp; Tactile 3D Keycaps (Default / Pressed / Disabled + Dark ✓)</h2>
@@ -196,13 +230,16 @@
     </section>
 
     <section class="spec-section">
-      <h2>Setup Pills &amp; Tiles (Solid Active Fill + Framed Numerot Icon)</h2>
-      <div class="spec-row">
-        <button type="button" class="seg-btn active" aria-pressed="true">0–20</button>
-        <button type="button" class="seg-btn" aria-pressed="false">0–100</button>
-        <button type="button" class="seg-btn active" aria-pressed="true">iPad</button>
-        <button type="button" class="seg-btn" aria-pressed="false">Taulu</button>
-        <button type="button" class="seg-btn" disabled>Disabled</button>
+      <h2>Setup Pills &amp; Tiles (Sentence-Case Labels + Solid Active Fill)</h2>
+      <div class="setup-group">
+        <span class="setup-label">Luvut</span>
+        <div class="seg-row">
+          <button type="button" class="seg-btn active" aria-pressed="true">0–20</button>
+          <button type="button" class="seg-btn" aria-pressed="false">0–100</button>
+          <button type="button" class="seg-btn active" aria-pressed="true">iPad</button>
+          <button type="button" class="seg-btn" aria-pressed="false">Taulu</button>
+          <button type="button" class="seg-btn" disabled>Disabled</button>
+        </div>
       </div>
       <div class="spec-row">
         <button type="button" class="seg-btn seg-tile active" aria-pressed="true">
@@ -221,7 +258,14 @@
     </section>
 
     <section class="spec-section">
-      <h2>Stage Card States</h2>
+      <h2>Stage Card States &amp; Pebble Progress Beads</h2>
+      <div class="progress-dots">
+        <span class="prog-dot done"></span>
+        <span class="prog-dot done"></span>
+        <span class="prog-dot current"></span>
+        <span class="prog-dot"></span>
+        <span class="prog-dot"></span>
+      </div>
       <div class="spec-grid-4">
         <div class="stage-card spec-stage-demo"><strong>Default</strong></div>
         <div class="stage-card state-correct spec-stage-demo"><strong>Correct (--sage)</strong></div>
@@ -231,7 +275,7 @@
     </section>
 
     <section class="spec-section">
-      <h2>Calm Exit Modal &amp; Themed End Badges</h2>
+      <h2>Calm Exit Modal &amp; Hand-Drawn Oil-Pastel End Badges</h2>
       <div class="spec-row">
         <div class="modal-card">
           <h3 class="modal-title">Lopeta?</h3>
@@ -242,38 +286,45 @@
         </div>
         <div class="end-art">
           <div class="end-art-badge">
-            <svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="52" fill="var(--brand-soft)" /><path d="M60 22 C62.8 22 68.5 39.2 71.2 41.8 C74 44 92 45.8 94 48.6 C95.8 51.4 82.2 63.2 81.2 66.8 C80.2 70.5 84 87.8 81.2 90.4 C78.5 92.4 63.6 83.2 60 83.2 C56.4 83.2 41.5 92.4 38.8 90.4 C36 87.8 39.8 70.5 38.8 66.8 C37.8 63.2 24.2 51.4 26 48.6 C28 45.8 46 44 48.8 41.8 C51.5 39.2 57.2 22 60 22 Z" fill="var(--ochre)" /></svg>
+            <svg viewBox="0 0 120 120" width="100%" height="100%">
+              <path d="M61 9 C90 8 111 29 111 59 C112 89 90 111 60 111 C30 112 9 91 9 61 C8 31 31 10 61 9 Z" fill="var(--brand-soft)" stroke="var(--outline-soft)" stroke-width="3" />
+              <path d="M60 22 C62.8 22 68.5 39.2 71.2 41.8 C74 44 92 45.8 94 48.6 C95.8 51.4 82.2 63.2 81.2 66.8 C80.2 70.5 84 87.8 81.2 90.4 C78.5 92.4 63.6 83.2 60 83.2 C56.4 83.2 41.5 92.4 38.8 90.4 C36 87.8 39.8 70.5 38.8 66.8 C37.8 63.2 24.2 51.4 26 48.6 C28 45.8 46 44 48.8 41.8 C51.5 39.2 57.2 22 60 22 Z" fill="var(--ochre)" stroke="var(--ink)" stroke-width="3.4" stroke-linejoin="round" />
+            </svg>
           </div>
         </div>
         <div class="end-art end-art--compact">
           <div class="end-art-badge">
-            <svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="52" fill="var(--brand-soft)" /><path d="M60 22 C62.8 22 68.5 39.2 71.2 41.8 C74 44 92 45.8 94 48.6 C95.8 51.4 82.2 63.2 81.2 66.8 C80.2 70.5 84 87.8 81.2 90.4 C78.5 92.4 63.6 83.2 60 83.2 C56.4 83.2 41.5 92.4 38.8 90.4 C36 87.8 39.8 70.5 38.8 66.8 C37.8 63.2 24.2 51.4 26 48.6 C28 45.8 46 44 48.8 41.8 C51.5 39.2 57.2 22 60 22 Z" fill="var(--ochre)" /></svg>
+            <svg viewBox="0 0 120 120" width="100%" height="100%">
+              <path d="M61 9 C90 8 111 29 111 59 C112 89 90 111 60 111 C30 112 9 91 9 61 C8 31 31 10 61 9 Z" fill="var(--brand-soft)" stroke="var(--outline-soft)" stroke-width="3" />
+              <path d="M60 22 C62.8 22 68.5 39.2 71.2 41.8 C74 44 92 45.8 94 48.6 C95.8 51.4 82.2 63.2 81.2 66.8 C80.2 70.5 84 87.8 81.2 90.4 C78.5 92.4 63.6 83.2 60 83.2 C56.4 83.2 41.5 92.4 38.8 90.4 C36 87.8 39.8 70.5 38.8 66.8 C37.8 63.2 24.2 51.4 26 48.6 C28 45.8 46 44 48.8 41.8 C51.5 39.2 57.2 22 60 22 Z" fill="var(--ochre)" stroke="var(--ink)" stroke-width="3.4" stroke-linejoin="round" />
+            </svg>
           </div>
         </div>
       </div>
     </section>
 
     <section class="spec-section">
-      <h2>Horizon Waves (Warm Layered Cubic vs Cool Quadratic Arch)</h2>
+      <h2>Horizon Hills (Kirjainpelit Meadow Hills vs. Matikkapelit Misty Arches)</h2>
       <div class="spec-row">
-        <div class="spec-wave-box" data-theme="warm">
-          <span>Warm (--horizon-back + --horizon-front #E9D5C9)</span>
+        <div class="spec-wave-box" data-theme="kirjain">
+          <span>Kirjainpelit (--horizon-back + --horizon-front)</span>
           <svg viewBox="0 0 1440 170" preserveAspectRatio="none">
             <path d="M0,78 C290,14 620,118 980,82 C1190,62 1340,34 1440,46 L1440,170 L0,170 Z" fill="var(--horizon-back)" />
             <path d="M0,124 C340,76 740,146 1120,104 C1280,86 1380,94 1440,102 L1440,170 L0,170 Z" fill="var(--horizon-front)" />
           </svg>
         </div>
-        <div class="spec-wave-box" data-theme="cool">
-          <span>Cool (--horizon-back)</span>
+        <div class="spec-wave-box" data-theme="matikka">
+          <span>Matikkapelit (--horizon-back + --horizon-front)</span>
           <svg viewBox="0 0 1440 170" preserveAspectRatio="none">
-            <path d="M0,118 Q720,10 1440,118 L1440,170 L0,170 Z" fill="var(--horizon-back)" />
+            <path d="M0,104 C280,58 580,26 880,68 C1110,100 1300,52 1440,66 L1440,170 L0,170 Z" fill="var(--horizon-back)" />
+            <path d="M0,132 Q720,44 1440,126 L1440,170 L0,170 Z" fill="var(--horizon-front)" />
           </svg>
         </div>
       </div>
     </section>
 
     <section class="spec-section">
-      <h2>Tavutus TA–VU Icon &amp; Lukujonot Unit-Block Order Cue</h2>
+      <h2>Tavutus Oil-Pastel Woodblocks &amp; Lukujonot Unit-Block Order Cue</h2>
       <div class="spec-row">
         <div class="spec-icon-box" id="tavutus-icon-demo"></div>
         <div class="spec-cue-box" id="cue-asc"></div>
@@ -295,34 +346,34 @@
 
   <script>
     const html = document.documentElement;
-    const btnWarm = document.getElementById('btn-warm');
-    const btnCool = document.getElementById('btn-cool');
+    const btnKirjain = document.getElementById('btn-kirjain');
+    const btnMatikka = document.getElementById('btn-matikka');
     function setTheme(t) {
       html.setAttribute('data-theme', t);
-      btnWarm.classList.toggle('active', t === 'warm');
-      btnCool.classList.toggle('active', t === 'cool');
+      btnKirjain.classList.toggle('active', t === 'kirjain');
+      btnMatikka.classList.toggle('active', t === 'matikka');
     }
-    btnWarm.onclick = () => setTheme('warm');
-    btnCool.onclick = () => setTheme('cool');
+    btnKirjain.onclick = () => setTheme('kirjain');
+    btnMatikka.onclick = () => setTheme('matikka');
 
-    // Tavutus TA-VU icon preview (18px glyph height, centered)
+    // Tavutus TA-VU oil-pastel woodblock preview
     const G = {
       T: 'M-40.2 -50L40.2 -50L40.2 -32.9Q36.5 -33.8 32.6 -34Q28.7 -34.2 24.5 -34.2L9.6 -34.2L9.6 21.7Q9.6 31.3 9.9 38.7Q10.1 46.1 11 50L-11.3 50Q-10.4 46.1 -10.1 38.7Q-9.9 31.3 -9.9 21.7L-9.9 -34.2L-24.5 -34.2Q-28.6 -34.2 -32.6 -34Q-36.5 -33.8 -40.2 -32.9L-40.2 -50Z',
       A: 'M-26 50L-46.4 50Q-44.6 45.8 -42.7 40.6Q-40.8 35.4 -37.5 25.7L-12.2 -50L12.2 -50L37.5 25.7Q40.8 35.3 42.7 40.6Q44.7 45.9 46.4 50L26.4 50L18.8 25.7L-18.5 25.7L-26 50ZM14.1 11L0 -34.1L-14 11L14.1 11Z',
       V: 'M26.9 -50L47.8 -50Q45.9 -45.8 43.8 -40.4Q41.7 -35 38.2 -25L11.5 50L-11.5 50L-38.2 -25Q-41.7 -34.9 -43.9 -40.4Q-46.1 -45.8 -47.8 -50L-26.9 -50L0 32.2L26.9 -50Z',
       U: 'M19.3 -50.9L39.9 -50.9Q39.2 -46.7 39 -39.2Q38.9 -31.7 38.9 -21.1L38.9 13.9Q38.9 30.6 29.1 40.7Q19.4 50.9 0.2 50.9Q-19.3 50.9 -29.1 40.7Q-38.9 30.6 -38.9 13.9L-38.9 -21.1Q-38.9 -31.2 -39 -39Q-39.1 -46.7 -39.9 -50.9L-19.3 -50.9L-19.3 10.8Q-19.3 18.2 -17.6 23.7Q-15.9 29.1 -11.7 32.2Q-7.4 35.2 0.2 35.2Q7.6 35.2 11.8 32.2Q15.9 29.1 17.6 23.7Q19.3 18.2 19.3 10.8L19.3 -50.9Z'
     };
-    const gl = (c, x, y, h) => `<path d="${G[c]}" fill="#FFFFFF" transform="translate(${x} ${y}) scale(${(h/100).toFixed(3)})" />`;
+    const gl = (c, x, y, h, fill) => `<path d="${G[c]}" fill="${fill}" transform="translate(${x} ${y}) scale(${(h/100).toFixed(3)})" />`;
     document.getElementById('tavutus-icon-demo').innerHTML = `
       <svg viewBox="0 0 120 120" width="112" height="112">
         <g transform="rotate(-5 28 62)">
-          <rect x="7" y="40" width="42" height="42" rx="12" fill="var(--brand)" />
-          ${gl('T', 19.6, 61, 18)}${gl('A', 35.4, 61, 18)}
+          <rect x="7" y="40" width="42" height="42" rx="13" fill="var(--pastel-terracotta)" stroke="var(--ink)" stroke-width="3.6" stroke-linejoin="round" />
+          ${gl('T', 19.6, 61, 18, 'var(--surface)')}${gl('A', 35.4, 61, 18, 'var(--surface)')}
         </g>
-        <rect x="54.5" y="58.4" width="11" height="3.2" rx="1.6" fill="var(--brand-deep)" />
+        <path d="M55 60 Q60 58.2 65 60" fill="none" stroke="var(--ink)" stroke-width="4.2" stroke-linecap="round" />
         <g transform="rotate(4 92 58)">
-          <rect x="71" y="37" width="42" height="42" rx="12" fill="var(--brand)" />
-          ${gl('V', 83.6, 58, 18)}${gl('U', 101.8, 58, 18)}
+          <rect x="71" y="37" width="42" height="42" rx="13" fill="var(--ochre)" stroke="var(--ink)" stroke-width="3.6" stroke-linejoin="round" />
+          ${gl('V', 83.6, 58, 18, 'var(--ink)')}${gl('U', 101.8, 58, 18, 'var(--ink)')}
         </g>
       </svg>`;
 
